@@ -13,7 +13,10 @@ Free, mobile, no-login lookup: "can I take off or land here, and where is the ne
 python3 scripts/build.py
 cd app && python3 -m http.server 8000   # open http://localhost:8000, or ?lat=37.4275&long=-122.1697
 ```
-Geolocation needs https or localhost. For phone testing, deploy to static hosting [Netlify / GitHub Pages, not set up].
+Geolocation needs https or localhost.
+
+## Deploy
+Vercel project imported from this repo; `vercel.json` serves `app/` with no build step. Live at https://launch.natwong.dev (noindex while in beta). Every push to `main` redeploys. `geolocation=(self)` in the Permissions-Policy header is required for "Use my location"; don't copy the `geolocation=()` value from the other natwong.dev projects.
 
 ## Rules the app enforces
 - Three states: Prohibited / Permitted or Permit needed / Not verified.
