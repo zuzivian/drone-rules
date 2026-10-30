@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>About · Can I launch here?</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  body { margin:0; font:16px/1.55 -apple-system, system-ui, sans-serif; color:#101828; background:#f8f9fb; }
+  main { max-width:680px; margin:0 auto; padding:20px 18px 48px; }
+  h1 { font-size:24px; margin:8px 0 4px; } h2 { font-size:17px; margin:26px 0 6px; }
+  .card { background:#fff; border-radius:12px; padding:14px 16px; box-shadow:0 1px 2px #10182814; }
+  li { margin:4px 0; } a { color:#1849a9; } .muted { color:#475467; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Back to the map</a></p>
+  <h1>About this beta</h1>
+  <p class="muted">A free tool for drone pilots in the Palo Alto area: can I take off or land here, and where is the nearest place I can? Built by Nat Wong (Stanford GSB). Data checked October 29, 2026.</p>
+
+  <h2>How to read an answer</h2>
+  <div class="card"><ul>
+    <li><b>Prohibited:</b> the landowner's rule bans drone takeoff and landing. We show the quoted rule and source.</li>
+    <li><b>Permit or membership needed:</b> allowed only with the landowner's permission, a permit, or club membership.</li>
+    <li><b>Allowed:</b> the landowner allows it. You still need to clear airspace.</li>
+    <li><b>Not verified:</b> we haven't confirmed the rule. This never means it is allowed.</li>
+  </ul>
+  <p>We only show something as allowed if we have a citation, high or medium confidence, a check within the last 180 days, and no seasonal closure. Takeoff and landing are shown separately from flying over a place, because many local rules only cover the ground.</p></div>
+
+  <h2>Sources</h2>
+  <div class="card"><ul>
+    <li><b>Local rules:</b> each answer links to the ordinance, regulation, policy or official page we read, with the date we checked it.</li>
+    <li><b>Park and campus boundaries:</b> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (ODbL). A few outlines are drawn by hand and are labeled approximate.</li>
+    <li><b>Airspace:</b> FAA UAS Facility Maps (LAANC ceilings), FAA National Security UAS Flight Restrictions (e.g. Moffett), and the stadium game-day TFR around Stanford Stadium.</li>
+    <li><b>Live TFRs:</b> checked from the FAA TFR feed (tfr.faa.gov) when you open the map, refreshed every 10 minutes. If we can't reach it, the app says so. Always check again right before you fly.</li>
+    <li><b>Public land owners:</b> California Protected Areas Database (CPAD 2026a, GreenInfo Network, <a href="https://www.calands.org">calands.org</a>). Stanford lands: Santa Clara County Planning.</li>
+    <li><b>Places you can fly:</b> club and agency rules we read (Stanford Flight Club, SCCMAS, Open Space Authority, State Parks, NPS). Most need membership or a permit, and we say which.</li>
+    <li><b>Map tiles and address search:</b> OpenStreetMap and Nominatim.</li>
+  </ul></div>
+
+  <h2>Privacy</h2>
+  <div class="card"><ul>
+    <li>No accounts, no cookies.</li>
+    <li>Your location and the spots you check stay on your device. The one exception: when you search for an address, that search text is sent to OpenStreetMap's Nominatim service.</li>
+    <li>We count page views with Vercel Web Analytics, which does not use cookies or track you across sites.</li>
+    <li>Reports open your own email app. Nothing is sent unless you send that email.</li>
+  </ul></div>
+
+  <h2>Not legal advice</h2>
+  <div class="card">
+    <p>This is a research prototype, provided as is, with no warranty. Rules change, signs can say more than the code, and park boundaries on this map may be wrong. You are responsible for following federal, state and local law, landowner rules and posted signs, and for every flight you make. Checking this tool is not permission to fly.</p>
+    <p class="muted">[This disclaimer has not yet been reviewed by a lawyer.]</p>
+  </div>
+
+  <h2>Found a mistake?</h2>
+  <div class="card"><p>Use "Report a problem" on any spot, especially if you were stopped or a sign says something different. A photo of the sign helps most.</p></div>
+</main>
+</body>
+</html>

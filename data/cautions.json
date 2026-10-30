@@ -1,0 +1,13 @@
+[
+  {
+    "id": "stanford-stadium-tfr",
+    "name": "Stanford Stadium game-day TFR",
+    "severity": "event",
+    "when": "Stanford home football games (1 hr before to 1 hr after)",
+    "detail": "Drones are prohibited within 3 nautical miles of Stanford Stadium, up to 3,000 ft, from one hour before an NCAA Division I football game until one hour after it ends (FAA FDC NOTAM 4/3621 sporting-event TFR). Check the game schedule.",
+    "source_url": "https://www.faa.gov/sites/faa.gov/files/uas/resources/policy_library/Sports_TFR-UAS_Handout.pdf",
+    "lat": 37.4345,
+    "lon": -122.161108,
+    "radius_m": 5556
+  }
+]
