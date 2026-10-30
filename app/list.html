@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Can I launch here? (Peninsula beta)</title>
+<style>
+  :root { --bad:#b42318; --ok:#067647; --permit:#b54708; --unk:#475467; --bg:#f8f9fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:#101828; }
+  header { padding:16px; background:#101828; color:#fff; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.8; }
+  main { padding:12px; max-width:640px; margin:0 auto; }
+  button, select { font:inherit; padding:12px; border-radius:10px; border:1px solid #d0d5dd; background:#fff; width:100%; margin:6px 0; }
+  button.primary { background:#1849a9; color:#fff; border:0; font-weight:600; }
+  .card { background:#fff; border-radius:12px; padding:14px; margin:12px 0; box-shadow:0 1px 2px rgba(16,24,40,.08); }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .muted { color:#475467; font-size:13px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; color:#fff; font-size:13px; font-weight:600; }
+  .Prohibited { background:var(--bad); } .Permitted { background:var(--ok); }
+  .Permit-needed { background:var(--permit); } .Not-verified { background:var(--unk); }
+  .row { margin:8px 0; } .row b { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:#475467; }
+  blockquote { margin:6px 0; padding:6px 10px; border-left:3px solid #d0d5dd; color:#344054; font-size:14px; }
+  a { color:#1849a9; }
+  .warn { background:#fffaeb; border:1px solid #fedf89; }
+  ul.list { list-style:none; padding:0; margin:0; } ul.list li { padding:10px 0; border-bottom:1px solid #eaecf0; cursor:pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Can I take off or land here?</h1>
+  <p>Local park rules for the Peninsula, with citations. Beta. Federal airspace rules still apply. <a href="index.html" style="color:#9ec5fe">Map view</a></p>
+</header>
+<main>
+  <button class="primary" id="locate">Use my location</button>
+  <select id="pick"><option value="">Or pick a place...</option></select>
+  <div id="out"></div>
+
+  <div class="card warn">
+    <b>This is not legal advice.</b>
+    <div class="muted">Local rules only cover where you take off and land, plus any overflight limits we found. You still need to check federal airspace (B4UFLY / LAANC) and any posted signs. Places marked "Not verified" are not known to be allowed.</div>
+  </div>
+  <div class="card">
+    <b>Nearby places</b>
+    <ul class="list" id="list"></ul>
+  </div>
+</main>
+<script src="data.js"></script>
+<script>
+const LABEL = {"Prohibited":"Prohibited","Permitted":"Permitted","Permit needed":"Permit needed","Not verified":"Not verified"};
+const cls = s => (s || "Not verified").replace(/ /g, "-");
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function km(a, b) {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const mi = k => (k * 0.621371).toFixed(1) + " mi";
+
+// closed_dates is "MM-DD/MM-DD" (inclusive), e.g. a nesting-season closure.
+function seasonallyClosed(p, d = new Date()) {
+  if (!p.closed_dates) return false;
+  const [a, b] = p.closed_dates.split("/");
+  const md = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return a <= b ? md >= a && md <= b : md >= a || md <= b;
+}
+// Unverified, low-confidence or seasonally closed entries are never shown as allowed.
+function statusOf(p) {
+  if (p.takeoff_landing !== "Permitted") return p.takeoff_landing;
+  if (p.confidence === "low") return "Not verified";
+  if (seasonallyClosed(p)) return "Prohibited";
+  return "Permitted";
+}
+
+function placeCard(p, heading) {
+  const status = statusOf(p);
+  return `<div class="card">
+    ${heading ? `<div class="muted">${esc(heading)}</div>` : ""}
+    <h2>${esc(p.unit_name)}</h2>
+    <div class="muted">${esc(p.landowner)} · ${esc(p.jurisdiction_type)}</div>
+    <div class="row"><b>Take off / land</b><span class="badge ${cls(status)}">${esc(LABEL[status] || status)}</span></div>
+    <div class="row"><b>Flying over</b>${esc(p.overflight_note || "[not documented]")}</div>
+    ${p.permit_path ? `<div class="row"><b>Permit path</b>${esc(p.permit_path)}</div>` : ""}
+    ${p.quote ? `<blockquote>"${esc(p.quote)}"</blockquote>` : ""}
+    <div class="row"><b>Source</b>${p.source_url ? `<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.section_cite || p.source_url)}</a>` : "[none]"}</div>
+    <div class="muted">Last verified ${esc(p.verified_on || "[never]")} · confidence ${esc(p.confidence || "[none]")}</div>
+  </div>`;
+}
+
+function show(here, label) {
+  const ranked = PLACES.filter(p => p.radius_m > 0).map(p => ({ p, d: km(here, p) })).sort((a, b) => a.d - b.d);
+  const inside = ranked.find(x => x.d * 1000 <= (x.p.radius_m || 0));
+  const legal = ranked.find(x => statusOf(x.p) === "Permitted");
+  let html = "";
+  if (inside) {
+    html += placeCard(inside.p, "You appear to be at");
+  } else {
+    html += `<div class="card"><h2>${esc(label || "Your location")}</h2>
+      <span class="badge Not-verified">Not verified</span>
+      <div class="muted" style="margin-top:6px">We have no verified local rule for this exact spot. That does not mean it is allowed. Nearest place we track: ${esc(ranked[0].p.unit_name)} (${mi(ranked[0].d)}).</div></div>`;
+  }
+  html += legal
+    ? placeCard(legal.p, `Nearest verified legal launch spot · ${mi(legal.d)}`)
+    : `<div class="card"><b>Nearest verified legal launch spot</b><div class="muted">None in our data yet. We only list a spot once we have a citation.</div></div>`;
+  html += `<div class="card"><b>Federal airspace</b><div class="muted">Check airspace at
+    <a target="_blank" rel="noopener" href="https://airaware.aloft.ai/?lat=${here.lat}&long=${here.lon}">Aloft Air Aware</a> (B4UFLY partner) before flying.</div></div>`;
+  document.getElementById("out").innerHTML = html;
+  document.getElementById("list").innerHTML = ranked.slice(0, 12).map(x =>
+    `<li data-id="${esc(x.p.id)}"><span class="badge ${cls(statusOf(x.p))}">${esc(statusOf(x.p))}</span> ${esc(x.p.unit_name)} <span class="muted">· ${mi(x.d)}</span></li>`).join("");
+  log("lookup", { lat: here.lat.toFixed(3), lon: here.lon.toFixed(3), result: inside ? inside.p.id : "none" });
+}
+
+// Usage counts only, kept on this device until a backend exists. [decide on analytics before launch]
+function log(event, data) {
+  try { const k = "usage"; const a = JSON.parse(localStorage.getItem(k) || "[]"); a.push({ t: Date.now(), event, ...data }); localStorage.setItem(k, JSON.stringify(a.slice(-500))); } catch (e) {}
+}
+
+const byId = id => PLACES.find(p => p.id === id);
+const pick = document.getElementById("pick");
+[...PLACES].filter(p => p.radius_m > 0).sort((a, b) => a.unit_name.localeCompare(b.unit_name))
+  .forEach(p => pick.add(new Option(p.unit_name, p.id)));
+pick.onchange = () => { const p = byId(pick.value); if (p) show({ lat: p.lat, lon: p.lon }, p.unit_name); };
+document.getElementById("list").onclick = e => { const li = e.target.closest("li"); const p = li && byId(li.dataset.id); if (p) show({ lat: p.lat, lon: p.lon }, p.unit_name); };
+document.getElementById("locate").onclick = () => {
+  if (!navigator.geolocation) return alert("Location is not available in this browser.");
+  navigator.geolocation.getCurrentPosition(
+    pos => show({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+    () => alert("Could not get your location. Pick a place instead."),
+    { enableHighAccuracy: true, timeout: 10000 });
+};
+// Same URL pattern as Aloft: ?lat=&long=
+const q = new URLSearchParams(location.search);
+if (q.get("lat") && q.get("long")) show({ lat: +q.get("lat"), lon: +q.get("long") }, "Shared location");
+</script>
+</body>
+</html>
