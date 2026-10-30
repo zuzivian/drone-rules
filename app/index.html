@@ -4,207 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="theme-color" content="#101828">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Can I launch?">
 <title>Can I launch here? Palo Alto map (beta)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<style>
-  :root { --bad:#d92d20; --ok:#12b76a; --permit:#f79009; --unk:#667085; --ink:#101828; }
-  * { box-sizing:border-box; }
-  html, body { margin:0; height:100%; font:15px/1.4 -apple-system, system-ui, sans-serif; color:var(--ink); }
-  #map { position:fixed; inset:0; }
-  .top { position:fixed; top:0; left:0; right:0; z-index:1000; padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;
-    background:linear-gradient(#101828ee, #10182800); color:#fff; pointer-events:none; }
-  .top h1 { margin:0; font-size:17px; } .top p { margin:2px 0 0; font-size:12px; opacity:.85; }
-  .fab { position:fixed; right:12px; z-index:1000; display:flex; flex-direction:column; gap:8px; top:calc(env(safe-area-inset-top) + 64px); }
-  .fab button { width:44px; height:44px; border-radius:12px; border:0; background:#fff; box-shadow:0 2px 6px #10182833; font-size:20px; cursor:pointer; }
-  .fab button.on { background:#1849a9; color:#fff; }
-  .legend { position:fixed; left:12px; top:calc(env(safe-area-inset-top) + 64px); z-index:1000; background:#fffffff0; border-radius:12px;
-    padding:8px 10px; font-size:12px; box-shadow:0 2px 6px #10182822; }
-  .legend div { display:flex; align-items:center; gap:6px; margin:2px 0; }
-  .sw { width:14px; height:14px; border-radius:4px; display:inline-block; }
-  .sheet { position:fixed; left:0; right:0; bottom:0; z-index:1001; background:#fff; border-radius:16px 16px 0 0;
-    box-shadow:0 -4px 16px #10182826; max-height:55vh; overflow:auto; padding:10px 16px calc(env(safe-area-inset-bottom) + 14px); }
-  @media (min-width:760px) { .sheet { left:auto; right:12px; bottom:12px; width:380px; border-radius:16px; max-height:70vh; } }
-  .grab { width:40px; height:4px; background:#d0d5dd; border-radius:4px; margin:0 auto 8px; }
-  .sheet h2 { margin:0; font-size:18px; } .muted { color:#475467; font-size:13px; }
-  .status { display:flex; align-items:center; gap:10px; margin:10px 0 6px; padding:10px 12px; border-radius:12px; color:#fff; font-weight:700; font-size:16px; }
-  .status small { display:block; font-weight:500; font-size:12px; opacity:.9; }
-  .Prohibited { background:var(--bad); } .Permitted { background:var(--ok); } .Permit-needed { background:var(--permit); } .Not-verified { background:var(--unk); }
-  .row { margin:9px 0; } .row b { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#475467; margin-bottom:1px; }
-  blockquote { margin:6px 0; padding:6px 10px; border-left:3px solid #d0d5dd; color:#344054; font-size:13px; }
-  a { color:#1849a9; }
-  .chip { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#f2f4f7; margin:2px 4px 2px 0; }
-  .note { font-size:12px; color:#475467; border-top:1px solid #eaecf0; margin-top:10px; padding-top:8px; }
-  .basemap { filter:grayscale(.85) brightness(1.04) contrast(.92); }
-  .ceil { background:none; border:0; color:#7a2e0e; font:700 11px/1 system-ui; text-align:center; text-shadow:0 0 3px #fff, 0 0 3px #fff; }
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><h1>Can I take off or land here?</h1><p>Palo Alto area beta · local rules with citations · tap the map</p></div>
-<div class="legend" id="legend">
-  <div><span class="sw" style="background:var(--bad)"></span>Prohibited</div>
-  <div><span class="sw" style="background:var(--permit)"></span>Permit needed</div>
-  <div><span class="sw" style="background:var(--ok)"></span>Permitted</div>
-  <div><span class="sw" style="background:#fff;border:2px dashed var(--unk)"></span>Not verified</div>
-  <div id="lg-air"><span class="sw" style="background:#fdb02255;border:1px solid #dc6803"></span>FAA grid (ft)</div>
-</div>
+
+<header class="top">
+  <div class="title"><h1>Can I launch here?</h1><span class="beta">Palo Alto beta</span></div>
+  <form id="search" class="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Search a park or address" aria-label="Search a park or address" enterkeyhint="search">
+    <ul id="results" class="results" hidden></ul>
+  </form>
+  <div class="seg" role="group" aria-label="Pilot type">
+    <button type="button" data-pilot="rec" aria-pressed="true">Recreational</button>
+    <button type="button" data-pilot="107" aria-pressed="false">Part 107</button>
+  </div>
+</header>
+
 <div class="fab">
   <button id="btn-locate" title="Use my location" aria-label="Use my location">◎</button>
-  <button id="btn-air" class="on" title="Toggle FAA airspace grid" aria-label="Toggle FAA airspace grid">✈︎</button>
+  <button id="btn-air" class="on" title="Show FAA airspace grid" aria-label="Toggle FAA airspace grid">✈︎</button>
+  <button id="btn-legend" title="Legend" aria-label="Legend">?</button>
 </div>
-<div class="sheet" id="sheet"><div class="grab"></div>
-  <h2>Tap anywhere to check a spot</h2>
-  <div class="muted" style="margin-top:4px">Colored areas are parks, preserves and campuses we have rules for. Gray dashed means we have not verified the rule yet. That never means it is allowed.</div>
-  <div class="note">Not legal advice. Local rules cover where you take off and land. You still need federal airspace clearance (B4UFLY / LAANC) and must follow posted signs. <a href="list.html">List view</a></div>
+
+<div class="legend" id="legend" hidden>
+  <div><span class="sw" style="background:var(--bad)"></span>Prohibited</div>
+  <div><span class="sw" style="background:var(--permit)"></span>Permit or membership needed</div>
+  <div><span class="sw" style="background:var(--ok)"></span>Allowed by landowner</div>
+  <div><span class="sw dashed"></span>Not verified (not known to be allowed)</div>
+  <div><span class="sw" style="background:#fdb02255;border:1px solid #dc6803"></span>FAA grid: LAANC ceiling in ft</div>
+  <div><span class="pin-dot"></span>Place you can fly (with conditions)</div>
 </div>
+
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="grab"></div>
+  <div id="sheet-body">
+    <h2>Tap the map to check a spot</h2>
+    <p class="muted">You'll get one answer that combines the landowner's rule and FAA airspace, with the source. Gray means we haven't verified the rule, which never means it's allowed.</p>
+    <div id="intro-spots"></div>
+    <p class="fine">Not legal advice. Follow posted signs. <a href="about.html">About and sources</a> · <a href="list.html">List view</a></p>
+  </div>
+</section>
+
+<dialog id="report">
+  <form method="dialog" id="report-form">
+    <h3>Report a problem</h3>
+    <p class="muted" id="report-where"></p>
+    <fieldset>
+      <label><input type="radio" name="kind" value="Rule is wrong" required> The rule shown is wrong</label>
+      <label><input type="radio" name="kind" value="Boundary is wrong"> The boundary is in the wrong place</label>
+      <label><input type="radio" name="kind" value="I was stopped or told no"> I was stopped or told no here</label>
+      <label><input type="radio" name="kind" value="I flew here with no issue"> I flew here with no issue</label>
+      <label><input type="radio" name="kind" value="Other"> Something else</label>
+    </fieldset>
+    <textarea name="details" rows="3" placeholder="What happened? What does the posted sign say?"></textarea>
+    <input name="contact" type="text" placeholder="Your email or phone (optional, for follow-up)">
+    <p class="fine">This opens your email app with the details filled in. Attach a photo of any sign before sending.</p>
+    <div class="actions">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button id="report-copy" type="button">Copy text</button>
+      <button id="report-send" value="send" class="primary">Open email</button>
+    </div>
+  </form>
+</dialog>
+
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data.js"></script>
 <script src="map-data.js"></script>
-<script>
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const cls = s => (s || "Not verified").replace(/ /g, "-");
-const COLOR = { "Prohibited":"#d92d20", "Permit needed":"#f79009", "Permitted":"#12b76a", "Not verified":"#667085" };
-const SUB = { "Prohibited":"Do not take off or land here", "Permit needed":"Only with a permit from the landowner",
-  "Permitted":"Allowed by the landowner, check airspace", "Not verified":"We have not verified the rule. Do not assume it is allowed." };
-
-// Unverified, low-confidence or seasonally closed entries are never shown as allowed.
-function seasonallyClosed(r, d = new Date()) {
-  if (!r.closed_dates) return false;
-  const [a, b] = r.closed_dates.split("/");
-  const md = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  return a <= b ? md >= a && md <= b : md >= a || md <= b;
-}
-function statusOf(r) {
-  if (!r) return "Not verified";
-  if (r.takeoff_landing !== "Permitted") return r.takeoff_landing;
-  if (r.confidence === "low") return "Not verified";
-  return seasonallyClosed(r) ? "Prohibited" : "Permitted";
-}
-
-// ---------- geometry ----------
-function inRing([x, y], ring) {
-  let c = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i], [xj, yj] = ring[j];
-    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-}
-const inArea = (pt, a) => a.outer.some(r => inRing(pt, r)) && !a.inner.some(r => inRing(pt, r));
-const ringArea = r => Math.abs(r.reduce((s, [x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + x1 * y2 - x2 * y1; }, 0)) / 2;
-MAP.areas.forEach(a => a.size = a.outer.reduce((s, r) => s + ringArea(r), 0));
-function km(a, b) {
-  const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
-  const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon/2)**2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-const mi = k => (k * 0.621371).toFixed(1) + " mi";
-
-// ---------- map ----------
-const [W, S, E, N] = MAP.meta.bbox;
-const map = L.map("map", { zoomControl:false, maxBounds:[[S - .08, W - .12], [N + .08, E + .12]], minZoom:11 })
-  .fitBounds([[37.40, -122.20], [37.47, -122.10]]);
-L.control.zoom({ position:"bottomleft" }).addTo(map);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom:19, className:"basemap",
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · FAA UAS Facility Maps'
-}).addTo(map);
-
-const cityLayer = L.layerGroup(MAP.cities.map(c => L.polygon(c.ring.map(([x, y]) => [y, x]),
-  { color:"#98a2b3", weight:1, dashArray:"2 6", fill:false, interactive:false }))).addTo(map);
-
-const airLayer = L.layerGroup();
-const airLabels = L.layerGroup();
-const ceilStyle = c => c === 0 ? ["#7a271a", .30] : c <= 100 ? ["#e04f16", .22] : c <= 300 ? ["#fdb022", .18] : ["#fde272", .10];
-MAP.faa.forEach(([x1, y1, x2, y2, ceil, apt]) => {
-  const [col, op] = ceilStyle(ceil);
-  L.rectangle([[y1, x1], [y2, x2]], { color:"#dc6803", weight:.5, opacity:.5, fillColor:col, fillOpacity:op, interactive:false }).addTo(airLayer);
-  L.marker([(y1 + y2) / 2, (x1 + x2) / 2], { interactive:false,
-    icon:L.divIcon({ className:"ceil", html:String(ceil), iconSize:[30, 12] }) }).addTo(airLabels);
-});
-airLayer.addTo(map);
-const syncLabels = () => { const show = map.hasLayer(airLayer) && map.getZoom() >= 14;
-  show ? airLabels.addTo(map) : airLabels.remove(); };
-map.on("zoomend", syncLabels); syncLabels();
-
-const areaLayers = [];
-[...MAP.areas].sort((a, b) => b.size - a.size).forEach(a => {
-  const st = statusOf(MAP.rules[a.rule]);
-  const rings = [...a.outer, ...a.inner].map(r => r.map(([x, y]) => [y, x]));
-  const layer = L.polygon(rings, {
-    color:COLOR[st], weight: st === "Not verified" ? 1.2 : 1.5, dashArray: st === "Not verified" ? "4 4" : null,
-    fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .08 : .25, interactive:false
-  }).addTo(map);
-  areaLayers.push(layer);
-});
-
-// ---------- lookup ----------
-let pin = null;
-function airspaceAt(pt) {
-  const cell = MAP.faa.find(([x1, y1, x2, y2]) => pt[0] >= x1 && pt[0] <= x2 && pt[1] >= y1 && pt[1] <= y2);
-  if (!cell) return `Not in an FAA facility map grid here. Still check <a target="_blank" rel="noopener" href="https://www.faa.gov/uas/getting_started/b4ufly">B4UFLY</a> for TFRs and other restrictions.`;
-  const [, , , , ceil, apt] = cell;
-  return ceil === 0
-    ? `Controlled airspace near ${esc(apt)}. Facility map ceiling is <strong>0 ft</strong>: LAANC will not auto-approve here.`
-    : `Controlled airspace near ${esc(apt)}. LAANC authorization required, up to <strong>${ceil} ft</strong>.`;
-}
-function nearestLegal(here) {
-  return PLACES.filter(p => statusOf(p) === "Permitted").map(p => ({ p, d:km(here, p) })).sort((a, b) => a.d - b.d)[0];
-}
-function check(lat, lon, how) {
-  const pt = [lon, lat];
-  const hits = MAP.areas.filter(a => inArea(pt, a)).sort((a, b) => a.size - b.size);
-  const top = hits[0], r = top ? MAP.rules[top.rule] : null, st = statusOf(r);
-  if (pin) pin.remove();
-  pin = L.circleMarker([lat, lon], { radius:8, color:"#fff", weight:3, fillColor:"#1849a9", fillOpacity:1 }).addTo(map);
-  const others = hits.slice(1).filter(h => h.rule !== top.rule);
-  const legal = nearestLegal({ lat, lon });
-  let h = `<div class="grab"></div>`;
-  if (top) {
-    h += `<h2>${esc(top.name)}</h2><div class="muted">${esc(r.landowner)} · ${esc(r.jurisdiction_type)}</div>
-      <div class="status ${cls(st)}"><div>Take off / land: ${esc(st)}<small>${esc(SUB[st])}</small></div></div>
-      <div class="row"><b>Flying over</b>${esc(r.overflight_note || "[not documented]")}</div>
-      ${r.permit_path ? `<div class="row"><b>Permit path</b>${esc(r.permit_path)}</div>` : ""}
-      ${r.quote ? `<blockquote>"${esc(r.quote)}"</blockquote>` : ""}
-      <div class="row"><b>Source</b>${r.source_url ? `<a target="_blank" rel="noopener" href="${esc(r.source_url)}">${esc(r.section_cite || r.source_url)}</a>` : "[no source yet]"}
-        <div class="muted">Verified ${esc(r.verified_on || "[never]")} · confidence ${esc(r.confidence)}</div></div>
-      ${r.flags ? `<div class="row"><b>Caveats</b><span class="muted">${esc(r.flags)}</span></div>` : ""}`;
-    if (others.length) h += `<div class="row"><b>Also inside</b>${others.map(o => `<span class="chip">${esc(o.name)}: ${esc(statusOf(MAP.rules[o.rule]))}</span>`).join("")}</div>`;
-  } else {
-    h += `<h2>No park or campus mapped here</h2><div class="muted">${how === "gps" ? "Your location" : "Dropped pin"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</div>
-      <div class="status Not-verified"><div>Take off / land: Not verified<small>Probably private property, a street or other public land. You need the landowner's permission.</small></div></div>`;
-  }
-  h += `<div class="row"><b>Airspace (FAA)</b>${airspaceAt(pt)}</div>
-    <div class="row"><b>Nearest verified legal launch spot</b>${legal
-      ? `${esc(legal.p.unit_name)} · ${mi(legal.d)}<div class="muted">No public park in the Palo Alto area has a verified legal launch spot yet.</div>`
-      : "None in our data yet."}</div>
-    <div class="note">${top ? `Boundary: ${esc(top.geom_source)}. ` : ""}Not legal advice. Always follow posted signs. <a href="list.html?lat=${lat.toFixed(5)}&long=${lon.toFixed(5)}">List view</a> · <a target="_blank" rel="noopener" href="https://airaware.aloft.ai/?lat=${lat}&long=${lon}">Open in Aloft</a></div>`;
-  const sheet = document.getElementById("sheet");
-  sheet.innerHTML = h; sheet.scrollTop = 0;
-  history.replaceState(null, "", `?lat=${lat.toFixed(5)}&long=${lon.toFixed(5)}`);
-  log({ lat:lat.toFixed(3), lon:lon.toFixed(3), area: top ? top.id : "none", how });
-}
-
-// Usage counts only, kept on this device until a backend exists. [decide on analytics before launch]
-function log(data) {
-  try { const k = "usage"; const a = JSON.parse(localStorage.getItem(k) || "[]"); a.push({ t:Date.now(), ...data }); localStorage.setItem(k, JSON.stringify(a.slice(-500))); } catch (e) {}
-}
-
-map.on("click", e => check(e.latlng.lat, e.latlng.lng, "tap"));
-document.getElementById("btn-air").onclick = e => {
-  const on = !map.hasLayer(airLayer);
-  on ? airLayer.addTo(map) : airLayer.remove();
-  e.currentTarget.classList.toggle("on", on); document.getElementById("lg-air").style.opacity = on ? 1 : .35; syncLabels();
-};
-document.getElementById("btn-locate").onclick = () => {
-  if (!navigator.geolocation) return alert("Location is not available in this browser.");
-  navigator.geolocation.getCurrentPosition(p => {
-    const { latitude:lat, longitude:lon } = p.coords;
-    map.setView([lat, lon], Math.max(map.getZoom(), 15)); check(lat, lon, "gps");
-  }, () => alert("Could not get your location. Tap the map instead."), { enableHighAccuracy:true, timeout:10000 });
-};
-const q = new URLSearchParams(location.search);
-if (q.get("lat") && q.get("long")) { const lat = +q.get("lat"), lon = +q.get("long"); map.setView([lat, lon], 15); check(lat, lon, "link"); }
-</script>
+<script src="app.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,2636 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-10-30T01:51:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 5060845968,
+  "lat": 37.4255487,
+  "lon": -122.1732737,
+  "tags": {
+    "amenity": "bbq",
+    "fuel": "charcoal"
+  }
+},
+{
+  "type": "node",
+  "id": 5060845969,
+  "lat": 37.4255517,
+  "lon": -122.1732422,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 5086696112,
+  "lat": 37.4272743,
+  "lon": -122.1735914,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6333458708,
+  "lat": 37.4276795,
+  "lon": -122.1724624,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467628851,
+  "lat": 37.4272541,
+  "lon": -122.1715278,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467634234,
+  "lat": 37.4284725,
+  "lon": -122.1706808,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467634235,
+  "lat": 37.4284184,
+  "lon": -122.1707398,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467634236,
+  "lat": 37.4284658,
+  "lon": -122.1706365,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467634237,
+  "lat": 37.4284613,
+  "lon": -122.1706132,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467634238,
+  "lat": 37.4285884,
+  "lon": -122.1712684,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 6467634239,
+  "lat": 37.4285650,
+  "lon": -122.1712775,
+  "tags": {
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 7419956809,
+  "lat": 37.4296878,
+  "lon": -122.1707853,
+  "tags": {
+    "covered": "no",
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "node",
+  "id": 7419956810,
+  "lat": 37.4299199,
+  "lon": -122.1708711,
+  "tags": {
+    "covered": "no",
+    "leisure": "picnic_table"
+  }
+},
+{
+  "type": "way",
+  "id": 8930678,
+  "bounds": {
+    "minlat": 37.3964110,
+    "minlon": -122.1575726,
+    "maxlat": 37.3971756,
+    "maxlon": -122.1521702
+  },
+  "nodes": [
+    706921308,
+    6331812285,
+    4913189267,
+    706920965,
+    706920966,
+    289658916,
+    706920967,
+    322708798,
+    706920968,
+    65439022,
+    448825671,
+    448825672,
+    706920866,
+    706920867,
+    706920869,
+    6352773974,
+    322708800,
+    322708801,
+    6672558256
+  ],
+  "geometry": [
+    { "lat": 37.3971756, "lon": -122.1575726 },
+    { "lat": 37.3971085, "lon": -122.1574773 },
+    { "lat": 37.3970264, "lon": -122.1573698 },
+    { "lat": 37.3969055, "lon": -122.1571834 },
+    { "lat": 37.3967797, "lon": -122.1569178 },
+    { "lat": 37.3966796, "lon": -122.1566147 },
+    { "lat": 37.3966135, "lon": -122.1562848 },
+    { "lat": 37.3965858, "lon": -122.1559737 },
+    { "lat": 37.3965880, "lon": -122.1556652 },
+    { "lat": 37.3966221, "lon": -122.1553621 },
+    { "lat": 37.3967648, "lon": -122.1544153 },
+    { "lat": 37.3967925, "lon": -122.1541578 },
+    { "lat": 37.3968053, "lon": -122.1539003 },
+    { "lat": 37.3967989, "lon": -122.1536428 },
+    { "lat": 37.3967734, "lon": -122.1533666 },
+    { "lat": 37.3967584, "lon": -122.1532872 },
+    { "lat": 37.3967180, "lon": -122.1530715 },
+    { "lat": 37.3966242, "lon": -122.1527470 },
+    { "lat": 37.3964110, "lon": -122.1521702 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 8954597,
+  "bounds": {
+    "minlat": 37.4029006,
+    "minlon": -122.1572187,
+    "maxlat": 37.4029116,
+    "maxlon": -122.1570334
+  },
+  "nodes": [
+    6096629115,
+    6096629114
+  ],
+  "geometry": [
+    { "lat": 37.4029006, "lon": -122.1572187 },
+    { "lat": 37.4029116, "lon": -122.1570334 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "maxspeed": "25 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 42785345,
+  "bounds": {
+    "minlat": 37.3949843,
+    "minlon": -122.1610081,
+    "maxlat": 37.3967872,
+    "maxlon": -122.1591647
+  },
+  "nodes": [
+    1335885713,
+    65641713,
+    706921619,
+    706921620,
+    65641712,
+    302465088,
+    93375189,
+    302465091,
+    3981411660
+  ],
+  "geometry": [
+    { "lat": 37.3949843, "lon": -122.1610081 },
+    { "lat": 37.3952221, "lon": -122.1609329 },
+    { "lat": 37.3954500, "lon": -122.1608390 },
+    { "lat": 37.3956610, "lon": -122.1607155 },
+    { "lat": 37.3958699, "lon": -122.1605334 },
+    { "lat": 37.3960574, "lon": -122.1603484 },
+    { "lat": 37.3962321, "lon": -122.1601311 },
+    { "lat": 37.3964068, "lon": -122.1598575 },
+    { "lat": 37.3967872, "lon": -122.1591647 }
+  ],
+  "tags": {
+    "cycleway": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 52114411,
+  "bounds": {
+    "minlat": 37.3942358,
+    "minlon": -122.1614772,
+    "maxlat": 37.3975960,
+    "maxlon": -122.1580093
+  },
+  "nodes": [
+    301503417,
+    2664682890,
+    2664682891,
+    302465095,
+    301503413,
+    2664682889,
+    302465085,
+    301503446,
+    706921571,
+    706921572,
+    301503415,
+    706921589,
+    706922228,
+    706922229
+  ],
+  "geometry": [
+    { "lat": 37.3975960, "lon": -122.1580093 },
+    { "lat": 37.3970644, "lon": -122.1589749 },
+    { "lat": 37.3967703, "lon": -122.1595046 },
+    { "lat": 37.3965231, "lon": -122.1599230 },
+    { "lat": 37.3963623, "lon": -122.1601832 },
+    { "lat": 37.3961942, "lon": -122.1603858 },
+    { "lat": 37.3960459, "lon": -122.1605655 },
+    { "lat": 37.3958948, "lon": -122.1607052 },
+    { "lat": 37.3957200, "lon": -122.1608393 },
+    { "lat": 37.3954803, "lon": -122.1609868 },
+    { "lat": 37.3952363, "lon": -122.1610909 },
+    { "lat": 37.3946288, "lon": -122.1612842 },
+    { "lat": 37.3943839, "lon": -122.1613848 },
+    { "lat": 37.3942358, "lon": -122.1614772 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 70806419,
+  "bounds": {
+    "minlat": 37.4062520,
+    "minlon": -122.1558807,
+    "maxlat": 37.4063569,
+    "maxlon": -122.1557785
+  },
+  "nodes": [
+    2172124200,
+    357530159
+  ],
+  "geometry": [
+    { "lat": 37.4062520, "lon": -122.1558807 },
+    { "lat": 37.4063569, "lon": -122.1557785 }
+  ],
+  "tags": {
+    "cycleway": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 70806420,
+  "bounds": {
+    "minlat": 37.4050248,
+    "minlon": -122.1568622,
+    "maxlat": 37.4063661,
+    "maxlon": -122.1560144
+  },
+  "nodes": [
+    357530615,
+    4305511350,
+    706923571,
+    706923572,
+    301503429,
+    706923573,
+    706923574,
+    9279765264,
+    301503438
+  ],
+  "geometry": [
+    { "lat": 37.4063661, "lon": -122.1560144 },
+    { "lat": 37.4062571, "lon": -122.1561005 },
+    { "lat": 37.4061222, "lon": -122.1562088 },
+    { "lat": 37.4059165, "lon": -122.1563577 },
+    { "lat": 37.4057312, "lon": -122.1564891 },
+    { "lat": 37.4055384, "lon": -122.1566085 },
+    { "lat": 37.4053423, "lon": -122.1567158 },
+    { "lat": 37.4051207, "lon": -122.1568176 },
+    { "lat": 37.4050248, "lon": -122.1568622 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 118836327,
+  "bounds": {
+    "minlat": 37.3974808,
+    "minlon": -122.1579049,
+    "maxlat": 37.4017953,
+    "maxlon": -122.1562419
+  },
+  "nodes": [
+    65439020,
+    706921519,
+    706922059,
+    93375210,
+    706922060,
+    302465098,
+    93375186,
+    706922061,
+    370228772,
+    65641710,
+    706922062,
+    706922063,
+    370228775,
+    93375237,
+    6077437983
+  ],
+  "geometry": [
+    { "lat": 37.3974808, "lon": -122.1579049 },
+    { "lat": 37.3977536, "lon": -122.1574167 },
+    { "lat": 37.3978814, "lon": -122.1572075 },
+    { "lat": 37.3980433, "lon": -122.1570010 },
+    { "lat": 37.3982223, "lon": -122.1568159 },
+    { "lat": 37.3984120, "lon": -122.1566523 },
+    { "lat": 37.3986208, "lon": -122.1565101 },
+    { "lat": 37.3988275, "lon": -122.1564001 },
+    { "lat": 37.3990427, "lon": -122.1563250 },
+    { "lat": 37.3992686, "lon": -122.1562687 },
+    { "lat": 37.3994902, "lon": -122.1562419 },
+    { "lat": 37.3996969, "lon": -122.1562446 },
+    { "lat": 37.3999099, "lon": -122.1562714 },
+    { "lat": 37.4001188, "lon": -122.1563224 },
+    { "lat": 37.4017953, "lon": -122.1568099 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 385238618,
+  "bounds": {
+    "minlat": 37.4029006,
+    "minlon": -122.1572307,
+    "maxlat": 37.4032711,
+    "maxlon": -122.1572187
+  },
+  "nodes": [
+    3885930482,
+    706921679,
+    6096629117,
+    6096629115
+  ],
+  "geometry": [
+    { "lat": 37.4032711, "lon": -122.1572307 },
+    { "lat": 37.4031861, "lon": -122.1572307 },
+    { "lat": 37.4030708, "lon": -122.1572280 },
+    { "lat": 37.4029006, "lon": -122.1572187 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "reverse;left|through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 385238622,
+  "bounds": {
+    "minlat": 37.4046467,
+    "minlon": -122.1569981,
+    "maxlat": 37.4050248,
+    "maxlon": -122.1568622
+  },
+  "nodes": [
+    301503438,
+    706923421,
+    664114482
+  ],
+  "geometry": [
+    { "lat": 37.4050248, "lon": -122.1568622 },
+    { "lat": 37.4048960, "lon": -122.1569156 },
+    { "lat": 37.4046467, "lon": -122.1569981 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 385243481,
+  "bounds": {
+    "minlat": 37.3972599,
+    "minlon": -122.1583043,
+    "maxlat": 37.3974808,
+    "maxlon": -122.1579049
+  },
+  "nodes": [
+    3885976645,
+    2674894469,
+    65439020
+  ],
+  "geometry": [
+    { "lat": 37.3972599, "lon": -122.1583043 },
+    { "lat": 37.3974275, "lon": -122.1579915 },
+    { "lat": 37.3974808, "lon": -122.1579049 }
+  ],
+  "tags": {
+    "cycleway": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "reverse|through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 385243509,
+  "bounds": {
+    "minlat": 37.3972021,
+    "minlon": -122.1579049,
+    "maxlat": 37.3974808,
+    "maxlon": -122.1576092
+  },
+  "nodes": [
+    289658915,
+    2674894468,
+    6331812599,
+    65439020
+  ],
+  "geometry": [
+    { "lat": 37.3972021, "lon": -122.1576092 },
+    { "lat": 37.3973959, "lon": -122.1578162 },
+    { "lat": 37.3974083, "lon": -122.1578291 },
+    { "lat": 37.3974808, "lon": -122.1579049 }
+  ],
+  "tags": {
+    "bicycle:lanes:forward": "no|no|designated|no",
+    "highway": "secondary",
+    "lanes": "4",
+    "lanes:backward": "1",
+    "lanes:forward": "3",
+    "name": "Deer Creek Road",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:forward": "left|left|right"
+  }
+},
+{
+  "type": "way",
+  "id": 385243760,
+  "bounds": {
+    "minlat": 37.3974808,
+    "minlon": -122.1580093,
+    "maxlat": 37.3975960,
+    "maxlon": -122.1579049
+  },
+  "nodes": [
+    65439020,
+    301503417
+  ],
+  "geometry": [
+    { "lat": 37.3974808, "lon": -122.1579049 },
+    { "lat": 37.3975960, "lon": -122.1580093 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "name": "Deer Creek Road",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 385243761,
+  "bounds": {
+    "minlat": 37.3983096,
+    "minlon": -122.1572187,
+    "maxlat": 37.4029006,
+    "maxlon": -122.1564382
+  },
+  "nodes": [
+    6096629115,
+    706921676,
+    706921677,
+    301503425,
+    2664682897,
+    301503400,
+    706922180,
+    706922181,
+    706922182,
+    301503414,
+    370228773,
+    301503428,
+    706922183,
+    302465101,
+    706922184
+  ],
+  "geometry": [
+    { "lat": 37.4029006, "lon": -122.1572187 },
+    { "lat": 37.4026002, "lon": -122.1571919 },
+    { "lat": 37.4023349, "lon": -122.1571476 },
+    { "lat": 37.4020472, "lon": -122.1570819 },
+    { "lat": 37.4010735, "lon": -122.1568043 },
+    { "lat": 37.4000976, "lon": -122.1565240 },
+    { "lat": 37.3998888, "lon": -122.1564717 },
+    { "lat": 37.3997013, "lon": -122.1564489 },
+    { "lat": 37.3994989, "lon": -122.1564382 },
+    { "lat": 37.3992922, "lon": -122.1564596 },
+    { "lat": 37.3990802, "lon": -122.1565019 },
+    { "lat": 37.3988745, "lon": -122.1565743 },
+    { "lat": 37.3986753, "lon": -122.1566735 },
+    { "lat": 37.3984814, "lon": -122.1568009 },
+    { "lat": 37.3983096, "lon": -122.1569386 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 385243762,
+  "bounds": {
+    "minlat": 37.3975960,
+    "minlon": -122.1580093,
+    "maxlat": 37.3983096,
+    "maxlon": -122.1569386
+  },
+  "nodes": [
+    706922184,
+    301503422,
+    706922185,
+    706921512,
+    2674894470,
+    301503417
+  ],
+  "geometry": [
+    { "lat": 37.3983096, "lon": -122.1569386 },
+    { "lat": 37.3981266, "lon": -122.1571362 },
+    { "lat": 37.3979828, "lon": -122.1573226 },
+    { "lat": 37.3978603, "lon": -122.1575144 },
+    { "lat": 37.3976780, "lon": -122.1578643 },
+    { "lat": 37.3975960, "lon": -122.1580093 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "left|through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 393469132,
+  "bounds": {
+    "minlat": 37.3971756,
+    "minlon": -122.1576092,
+    "maxlat": 37.3972021,
+    "maxlon": -122.1575726
+  },
+  "nodes": [
+    706921308,
+    289658915
+  ],
+  "geometry": [
+    { "lat": 37.3971756, "lon": -122.1575726 },
+    { "lat": 37.3972021, "lon": -122.1576092 }
+  ],
+  "tags": {
+    "highway": "secondary",
+    "lanes": "2",
+    "name": "Deer Creek Road",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 393469133,
+  "bounds": {
+    "minlat": 37.3927704,
+    "minlon": -122.1483391,
+    "maxlat": 37.3932389,
+    "maxlon": -122.1480740
+  },
+  "nodes": [
+    3966612181,
+    6135673165,
+    324507734,
+    65439032
+  ],
+  "geometry": [
+    { "lat": 37.3932389, "lon": -122.1483391 },
+    { "lat": 37.3928526, "lon": -122.1481191 },
+    { "lat": 37.3928352, "lon": -122.1481091 },
+    { "lat": 37.3927704, "lon": -122.1480740 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:forward": "2",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:forward": "left|right"
+  }
+},
+{
+  "type": "way",
+  "id": 395230064,
+  "bounds": {
+    "minlat": 37.3967872,
+    "minlon": -122.1591647,
+    "maxlat": 37.3972229,
+    "maxlon": -122.1583358
+  },
+  "nodes": [
+    3981411660,
+    744502830
+  ],
+  "geometry": [
+    { "lat": 37.3967872, "lon": -122.1591647 },
+    { "lat": 37.3972229, "lon": -122.1583358 }
+  ],
+  "tags": {
+    "cycleway": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 395230065,
+  "bounds": {
+    "minlat": 37.3972229,
+    "minlon": -122.1583358,
+    "maxlat": 37.3972599,
+    "maxlon": -122.1583043
+  },
+  "nodes": [
+    744502830,
+    3885976645
+  ],
+  "geometry": [
+    { "lat": 37.3972229, "lon": -122.1583358 },
+    { "lat": 37.3972599, "lon": -122.1583043 }
+  ],
+  "tags": {
+    "cycleway": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 395235017,
+  "bounds": {
+    "minlat": 37.4059187,
+    "minlon": -122.1561559,
+    "maxlat": 37.4062520,
+    "maxlon": -122.1558807
+  },
+  "nodes": [
+    6077304461,
+    65382374,
+    6096319589,
+    6094004760,
+    2172124200
+  ],
+  "geometry": [
+    { "lat": 37.4059187, "lon": -122.1561559 },
+    { "lat": 37.4060689, "lon": -122.1560399 },
+    { "lat": 37.4061617, "lon": -122.1559764 },
+    { "lat": 37.4061718, "lon": -122.1559652 },
+    { "lat": 37.4062520, "lon": -122.1558807 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "4",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "left|left|through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 417248191,
+  "bounds": {
+    "minlat": 37.4090229,
+    "minlon": -122.1536298,
+    "maxlat": 37.4095343,
+    "maxlon": -122.1532195
+  },
+  "nodes": [
+    4178292539,
+    2584533750,
+    65462761
+  ],
+  "geometry": [
+    { "lat": 37.4090229, "lon": -122.1536298 },
+    { "lat": 37.4093841, "lon": -122.1533400 },
+    { "lat": 37.4095343, "lon": -122.1532195 }
+  ],
+  "tags": {
+    "bicycle:lanes:forward": "no|no|designated|yes",
+    "change:lanes": "yes|not_right|no",
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes:forward": "through|through|through|right",
+    "vehicle:lanes:forward": "yes|yes|no|yes",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 417248212,
+  "bounds": {
+    "minlat": 37.4070158,
+    "minlon": -122.1554781,
+    "maxlat": 37.4072368,
+    "maxlon": -122.1552953
+  },
+  "nodes": [
+    4178292538,
+    2664682898,
+    4178292537
+  ],
+  "geometry": [
+    { "lat": 37.4072368, "lon": -122.1552953 },
+    { "lat": 37.4070617, "lon": -122.1554404 },
+    { "lat": 37.4070158, "lon": -122.1554781 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "4",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "left|left|through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 417248222,
+  "bounds": {
+    "minlat": 37.4095939,
+    "minlon": -122.1533352,
+    "maxlat": 37.4104747,
+    "maxlon": -122.1526135
+  },
+  "nodes": [
+    4178292540,
+    2584533752,
+    5767014240,
+    301503445
+  ],
+  "geometry": [
+    { "lat": 37.4104747, "lon": -122.1526135 },
+    { "lat": 37.4097008, "lon": -122.1532499 },
+    { "lat": 37.4096864, "lon": -122.1532615 },
+    { "lat": 37.4095939, "lon": -122.1533352 }
+  ],
+  "tags": {
+    "change:lanes": "no|not_left|yes",
+    "cycleway:right": "lane",
+    "highway": "primary",
+    "lanes": "3",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "left|through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 417248253,
+  "bounds": {
+    "minlat": 37.4067033,
+    "minlon": -122.1557351,
+    "maxlat": 37.4070158,
+    "maxlon": -122.1554781
+  },
+  "nodes": [
+    4178292537,
+    6093802049
+  ],
+  "geometry": [
+    { "lat": 37.4070158, "lon": -122.1554781 },
+    { "lat": 37.4067033, "lon": -122.1557351 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "5",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "left|left|through|through|right",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 417248264,
+  "bounds": {
+    "minlat": 37.4073302,
+    "minlon": -122.1552174,
+    "maxlat": 37.4095939,
+    "maxlon": -122.1533352
+  },
+  "nodes": [
+    301503445,
+    6077289584,
+    301503419,
+    6093593316,
+    2664682899
+  ],
+  "geometry": [
+    { "lat": 37.4095939, "lon": -122.1533352 },
+    { "lat": 37.4091687, "lon": -122.1537053 },
+    { "lat": 37.4075709, "lon": -122.1550086 },
+    { "lat": 37.4075150, "lon": -122.1550542 },
+    { "lat": 37.4073302, "lon": -122.1552174 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "change:lanes": "yes|yes",
+    "cycleway:right": "lane",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 514274658,
+  "bounds": {
+    "minlat": 37.4063661,
+    "minlon": -122.1560144,
+    "maxlat": 37.4064641,
+    "maxlon": -122.1559299
+  },
+  "nodes": [
+    357530173,
+    357530615
+  ],
+  "geometry": [
+    { "lat": 37.4064641, "lon": -122.1559299 },
+    { "lat": 37.4063661, "lon": -122.1560144 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 517642509,
+  "bounds": {
+    "minlat": 37.3956797,
+    "minlon": -122.1506311,
+    "maxlat": 37.3958344,
+    "maxlon": -122.1502758
+  },
+  "nodes": [
+    1296869117,
+    322708802,
+    706920938,
+    5051067006
+  ],
+  "geometry": [
+    { "lat": 37.3958344, "lon": -122.1506311 },
+    { "lat": 37.3957553, "lon": -122.1504336 },
+    { "lat": 37.3956935, "lon": -122.1503021 },
+    { "lat": 37.3956797, "lon": -122.1502758 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:backward": "left|"
+  }
+},
+{
+  "type": "way",
+  "id": 517642510,
+  "bounds": {
+    "minlat": 37.3940861,
+    "minlon": -122.1499418,
+    "maxlat": 37.3954884,
+    "maxlon": -122.1487544
+  },
+  "nodes": [
+    6476781394,
+    4908818207,
+    322708803,
+    706920940,
+    4908818205,
+    706920941,
+    706920953,
+    4908818206,
+    1296869075,
+    1296869103,
+    6732375472
+  ],
+  "geometry": [
+    { "lat": 37.3954884, "lon": -122.1499418 },
+    { "lat": 37.3954506, "lon": -122.1498833 },
+    { "lat": 37.3953499, "lon": -122.1497402 },
+    { "lat": 37.3951986, "lon": -122.1495606 },
+    { "lat": 37.3950836, "lon": -122.1494347 },
+    { "lat": 37.3949685, "lon": -122.1493272 },
+    { "lat": 37.3947623, "lon": -122.1491501 },
+    { "lat": 37.3946441, "lon": -122.1490672 },
+    { "lat": 37.3945437, "lon": -122.1490039 },
+    { "lat": 37.3941578, "lon": -122.1487933 },
+    { "lat": 37.3940861, "lon": -122.1487544 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 534495116,
+  "bounds": {
+    "minlat": 37.4024986,
+    "minlon": -122.1558688,
+    "maxlat": 37.4028793,
+    "maxlon": -122.1546457
+  },
+  "nodes": [
+    6251881466,
+    6151906748,
+    6386022543,
+    6251881465,
+    6386022544,
+    260283816,
+    6386022545,
+    260283817,
+    6386022546,
+    6216432610
+  ],
+  "geometry": [
+    { "lat": 37.4028793, "lon": -122.1558688 },
+    { "lat": 37.4028502, "lon": -122.1557015 },
+    { "lat": 37.4028207, "lon": -122.1555694 },
+    { "lat": 37.4027976, "lon": -122.1554738 },
+    { "lat": 37.4027639, "lon": -122.1553514 },
+    { "lat": 37.4027324, "lon": -122.1552463 },
+    { "lat": 37.4026941, "lon": -122.1551293 },
+    { "lat": 37.4026184, "lon": -122.1549320 },
+    { "lat": 37.4025490, "lon": -122.1547634 },
+    { "lat": 37.4024986, "lon": -122.1546457 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "lanes:backward": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "parking:lane:both": "parallel",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 646992529,
+  "bounds": {
+    "minlat": 37.4014912,
+    "minlon": -122.1464353,
+    "maxlat": 37.4015437,
+    "maxlon": -122.1458097
+  },
+  "nodes": [
+    1296873998,
+    6214438784,
+    6386074218,
+    704976080
+  ],
+  "geometry": [
+    { "lat": 37.4014965, "lon": -122.1464353 },
+    { "lat": 37.4014912, "lon": -122.1462042 },
+    { "lat": 37.4015142, "lon": -122.1459908 },
+    { "lat": 37.4015437, "lon": -122.1458097 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "lanes": "2",
+    "lit": "no",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 646993198,
+  "bounds": {
+    "minlat": 37.4014965,
+    "minlon": -122.1464353,
+    "maxlat": 37.4017251,
+    "maxlon": -122.1454387
+  },
+  "nodes": [
+    1318320095,
+    13021466140,
+    6077191802,
+    1296873998
+  ],
+  "geometry": [
+    { "lat": 37.4017251, "lon": -122.1454387 },
+    { "lat": 37.4016950, "lon": -122.1455715 },
+    { "lat": 37.4015745, "lon": -122.1461026 },
+    { "lat": 37.4014965, "lon": -122.1464353 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "oneway": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 646993706,
+  "bounds": {
+    "minlat": 37.4063569,
+    "minlon": -122.1557785,
+    "maxlat": 37.4087130,
+    "maxlon": -122.1538784
+  },
+  "nodes": [
+    357530159,
+    6093996364,
+    3695764645,
+    412566450,
+    3695764646,
+    1309636526,
+    1309636525,
+    6093535216
+  ],
+  "geometry": [
+    { "lat": 37.4063569, "lon": -122.1557785 },
+    { "lat": 37.4064628, "lon": -122.1556911 },
+    { "lat": 37.4073699, "lon": -122.1549665 },
+    { "lat": 37.4074078, "lon": -122.1549363 },
+    { "lat": 37.4074392, "lon": -122.1549098 },
+    { "lat": 37.4082092, "lon": -122.1543034 },
+    { "lat": 37.4083885, "lon": -122.1541540 },
+    { "lat": 37.4087130, "lon": -122.1538784 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 647004230,
+  "bounds": {
+    "minlat": 37.4019624,
+    "minlon": -122.1541711,
+    "maxlat": 37.4022984,
+    "maxlon": -122.1519658
+  },
+  "nodes": [
+    6077291685,
+    704975969,
+    6386022547,
+    704975970,
+    6386022548,
+    704975971,
+    6386022549,
+    260283818,
+    6386022550,
+    6386022551,
+    6080319233,
+    6080319232,
+    6080319234,
+    6386022552,
+    260283901
+  ],
+  "geometry": [
+    { "lat": 37.4022984, "lon": -122.1541711 },
+    { "lat": 37.4022365, "lon": -122.1540182 },
+    { "lat": 37.4021786, "lon": -122.1538604 },
+    { "lat": 37.4021221, "lon": -122.1536803 },
+    { "lat": 37.4020874, "lon": -122.1535496 },
+    { "lat": 37.4020486, "lon": -122.1533692 },
+    { "lat": 37.4020178, "lon": -122.1531994 },
+    { "lat": 37.4019921, "lon": -122.1530124 },
+    { "lat": 37.4019799, "lon": -122.1528963 },
+    { "lat": 37.4019721, "lon": -122.1527868 },
+    { "lat": 37.4019646, "lon": -122.1526464 },
+    { "lat": 37.4019624, "lon": -122.1525587 },
+    { "lat": 37.4019700, "lon": -122.1522581 },
+    { "lat": 37.4019819, "lon": -122.1521272 },
+    { "lat": 37.4019994, "lon": -122.1519658 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd",
+    "turn:lanes:backward": "none|merge_to_left"
+  }
+},
+{
+  "type": "way",
+  "id": 647006844,
+  "bounds": {
+    "minlat": 37.4029116,
+    "minlon": -122.1570385,
+    "maxlat": 37.4047073,
+    "maxlon": -122.1567719
+  },
+  "nodes": [
+    6096629114,
+    706921678,
+    706921680,
+    706921985,
+    65641709,
+    706923409,
+    6077309326,
+    706921996,
+    664114495
+  ],
+  "geometry": [
+    { "lat": 37.4029116, "lon": -122.1570334 },
+    { "lat": 37.4031892, "lon": -122.1570385 },
+    { "lat": 37.4032919, "lon": -122.1570329 },
+    { "lat": 37.4037133, "lon": -122.1570090 },
+    { "lat": 37.4039690, "lon": -122.1569715 },
+    { "lat": 37.4042034, "lon": -122.1569232 },
+    { "lat": 37.4043287, "lon": -122.1568893 },
+    { "lat": 37.4044612, "lon": -122.1568534 },
+    { "lat": 37.4047073, "lon": -122.1567719 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 647023653,
+  "bounds": {
+    "minlat": 37.4017953,
+    "minlon": -122.1568919,
+    "maxlat": 37.4021160,
+    "maxlon": -122.1568099
+  },
+  "nodes": [
+    6077437983,
+    289658954
+  ],
+  "geometry": [
+    { "lat": 37.4017953, "lon": -122.1568099 },
+    { "lat": 37.4021160, "lon": -122.1568919 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 647449719,
+  "bounds": {
+    "minlat": 37.4021160,
+    "minlon": -122.1569927,
+    "maxlat": 37.4026364,
+    "maxlon": -122.1568919
+  },
+  "nodes": [
+    289658954,
+    6080308468,
+    706921675
+  ],
+  "geometry": [
+    { "lat": 37.4021160, "lon": -122.1568919 },
+    { "lat": 37.4023977, "lon": -122.1569483 },
+    { "lat": 37.4026364, "lon": -122.1569927 }
+  ],
+  "tags": {
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 647449720,
+  "bounds": {
+    "minlat": 37.4026364,
+    "minlon": -122.1570334,
+    "maxlat": 37.4029116,
+    "maxlon": -122.1569927
+  },
+  "nodes": [
+    706921675,
+    2674894471,
+    6096629116,
+    6096629114
+  ],
+  "geometry": [
+    { "lat": 37.4026364, "lon": -122.1569927 },
+    { "lat": 37.4028019, "lon": -122.1570231 },
+    { "lat": 37.4028134, "lon": -122.1570244 },
+    { "lat": 37.4029116, "lon": -122.1570334 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "through|through",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 647450345,
+  "bounds": {
+    "minlat": 37.4029116,
+    "minlon": -122.1570334,
+    "maxlat": 37.4029274,
+    "maxlon": -122.1566411
+  },
+  "nodes": [
+    6096629114,
+    1295531608,
+    6096629118,
+    260283900
+  ],
+  "geometry": [
+    { "lat": 37.4029116, "lon": -122.1570334 },
+    { "lat": 37.4029165, "lon": -122.1569272 },
+    { "lat": 37.4029174, "lon": -122.1569082 },
+    { "lat": 37.4029274, "lon": -122.1566411 }
+  ],
+  "tags": {
+    "bicycle:lanes:backward": "no|no|designated|yes",
+    "highway": "tertiary",
+    "lanes": "4",
+    "lanes:backward": "3",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd",
+    "turn:lanes:backward": "left|left|right"
+  }
+},
+{
+  "type": "way",
+  "id": 647450519,
+  "bounds": {
+    "minlat": 37.4014863,
+    "minlon": -122.1519658,
+    "maxlat": 37.4022471,
+    "maxlon": -122.1464353
+  },
+  "nodes": [
+    260283901,
+    704975974,
+    6386038345,
+    6386038346,
+    6386038347,
+    260283902,
+    6386038348,
+    6386038350,
+    6386038349,
+    260283903,
+    6386038352,
+    6386038351,
+    6386038355,
+    704975975,
+    6386038354,
+    6386038353,
+    6386074205,
+    65593923,
+    6386038356,
+    704975976,
+    6386038357,
+    6386038358,
+    704975685,
+    6386038360,
+    6386038359,
+    6386038363,
+    704975686,
+    6386038362,
+    6386038361,
+    260283904,
+    6386038365,
+    6386038364,
+    260283819,
+    6386038366,
+    6386074206,
+    704976075,
+    6386074207,
+    6386074208,
+    704976076,
+    6386074209,
+    6386074210,
+    6386074211,
+    522271914,
+    6386074212,
+    6386074213,
+    704976077,
+    6386074214,
+    65593926,
+    6386074216,
+    6386074215,
+    6386074217,
+    1296873998
+  ],
+  "geometry": [
+    { "lat": 37.4019994, "lon": -122.1519658 },
+    { "lat": 37.4020359, "lon": -122.1517295 },
+    { "lat": 37.4020937, "lon": -122.1513896 },
+    { "lat": 37.4021376, "lon": -122.1511238 },
+    { "lat": 37.4021927, "lon": -122.1507814 },
+    { "lat": 37.4022126, "lon": -122.1506516 },
+    { "lat": 37.4022310, "lon": -122.1504903 },
+    { "lat": 37.4022359, "lon": -122.1504453 },
+    { "lat": 37.4022391, "lon": -122.1503943 },
+    { "lat": 37.4022428, "lon": -122.1503223 },
+    { "lat": 37.4022460, "lon": -122.1502356 },
+    { "lat": 37.4022471, "lon": -122.1501685 },
+    { "lat": 37.4022468, "lon": -122.1500814 },
+    { "lat": 37.4022448, "lon": -122.1499999 },
+    { "lat": 37.4022405, "lon": -122.1499153 },
+    { "lat": 37.4022349, "lon": -122.1498353 },
+    { "lat": 37.4022283, "lon": -122.1497578 },
+    { "lat": 37.4022201, "lon": -122.1496809 },
+    { "lat": 37.4022012, "lon": -122.1495424 },
+    { "lat": 37.4021673, "lon": -122.1493603 },
+    { "lat": 37.4021357, "lon": -122.1492190 },
+    { "lat": 37.4021140, "lon": -122.1491343 },
+    { "lat": 37.4020868, "lon": -122.1490411 },
+    { "lat": 37.4020634, "lon": -122.1489639 },
+    { "lat": 37.4020421, "lon": -122.1489019 },
+    { "lat": 37.4020126, "lon": -122.1488175 },
+    { "lat": 37.4019827, "lon": -122.1487401 },
+    { "lat": 37.4019577, "lon": -122.1486799 },
+    { "lat": 37.4019379, "lon": -122.1486381 },
+    { "lat": 37.4018543, "lon": -122.1484637 },
+    { "lat": 37.4018237, "lon": -122.1483942 },
+    { "lat": 37.4017998, "lon": -122.1483392 },
+    { "lat": 37.4017561, "lon": -122.1482294 },
+    { "lat": 37.4017059, "lon": -122.1480836 },
+    { "lat": 37.4016848, "lon": -122.1480213 },
+    { "lat": 37.4016638, "lon": -122.1479545 },
+    { "lat": 37.4016329, "lon": -122.1478481 },
+    { "lat": 37.4016131, "lon": -122.1477746 },
+    { "lat": 37.4015961, "lon": -122.1477012 },
+    { "lat": 37.4015761, "lon": -122.1476114 },
+    { "lat": 37.4015540, "lon": -122.1475083 },
+    { "lat": 37.4015395, "lon": -122.1474284 },
+    { "lat": 37.4015300, "lon": -122.1473540 },
+    { "lat": 37.4015138, "lon": -122.1472200 },
+    { "lat": 37.4015049, "lon": -122.1471389 },
+    { "lat": 37.4014981, "lon": -122.1470579 },
+    { "lat": 37.4014900, "lon": -122.1469271 },
+    { "lat": 37.4014874, "lon": -122.1468111 },
+    { "lat": 37.4014863, "lon": -122.1467259 },
+    { "lat": 37.4014873, "lon": -122.1466489 },
+    { "lat": 37.4014898, "lon": -122.1465408 },
+    { "lat": 37.4014965, "lon": -122.1464353 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "4",
+    "lanes:backward": "2",
+    "lanes:forward": "2",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 647520162,
+  "bounds": {
+    "minlat": 37.4015437,
+    "minlon": -122.1458097,
+    "maxlat": 37.4016346,
+    "maxlon": -122.1454078
+  },
+  "nodes": [
+    704976080,
+    13021466139,
+    6094075720,
+    1318323495
+  ],
+  "geometry": [
+    { "lat": 37.4015437, "lon": -122.1458097 },
+    { "lat": 37.4016051, "lon": -122.1455360 },
+    { "lat": 37.4016127, "lon": -122.1455021 },
+    { "lat": 37.4016346, "lon": -122.1454078 }
+  ],
+  "tags": {
+    "highway": "residential",
+    "lanes": "3",
+    "maxspeed": "25 mph",
+    "name": "Coyote Hill Road",
+    "oneway": "yes",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd",
+    "turn:lanes": "left|through|right"
+  }
+},
+{
+  "type": "way",
+  "id": 649255904,
+  "bounds": {
+    "minlat": 37.4087130,
+    "minlon": -122.1538784,
+    "maxlat": 37.4090229,
+    "maxlon": -122.1536298
+  },
+  "nodes": [
+    6093535216,
+    4178292539
+  ],
+  "geometry": [
+    { "lat": 37.4087130, "lon": -122.1538784 },
+    { "lat": 37.4090229, "lon": -122.1536298 }
+  ],
+  "tags": {
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 649263237,
+  "bounds": {
+    "minlat": 37.4072368,
+    "minlon": -122.1552953,
+    "maxlat": 37.4073302,
+    "maxlon": -122.1552174
+  },
+  "nodes": [
+    2664682899,
+    4178292538
+  ],
+  "geometry": [
+    { "lat": 37.4073302, "lon": -122.1552174 },
+    { "lat": 37.4072368, "lon": -122.1552953 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 649283824,
+  "bounds": {
+    "minlat": 37.4064641,
+    "minlon": -122.1559299,
+    "maxlat": 37.4067033,
+    "maxlon": -122.1557351
+  },
+  "nodes": [
+    6093802049,
+    2584533749,
+    6093997775,
+    357530173
+  ],
+  "geometry": [
+    { "lat": 37.4067033, "lon": -122.1557351 },
+    { "lat": 37.4065749, "lon": -122.1558405 },
+    { "lat": 37.4065644, "lon": -122.1558478 },
+    { "lat": 37.4064641, "lon": -122.1559299 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "bicycle:lanes": "yes|yes|no|no|designated|yes",
+    "highway": "primary",
+    "lanes": "5",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "reverse;left|left|through|through|through|right",
+    "vehicle:lanes": "yes|yes|yes|yes|no|yes",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 652082523,
+  "bounds": {
+    "minlat": 37.4095343,
+    "minlon": -122.1532195,
+    "maxlat": 37.4113286,
+    "maxlon": -122.1517224
+  },
+  "nodes": [
+    65462761,
+    5767013795,
+    3695874842,
+    6113941725,
+    3695874848,
+    6113943926,
+    4178292541
+  ],
+  "geometry": [
+    { "lat": 37.4095343, "lon": -122.1532195 },
+    { "lat": 37.4096235, "lon": -122.1531451 },
+    { "lat": 37.4104246, "lon": -122.1524771 },
+    { "lat": 37.4108696, "lon": -122.1521043 },
+    { "lat": 37.4111962, "lon": -122.1518312 },
+    { "lat": 37.4112752, "lon": -122.1517663 },
+    { "lat": 37.4113286, "lon": -122.1517224 }
+  ],
+  "tags": {
+    "change:lanes": "yes|yes",
+    "cycleway:right": "lane",
+    "highway": "primary",
+    "lanes": "2",
+    "maxspeed": "35 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "note": "Based on speed limit, number of entrances and exits, etc. doesnot seem to match other roads marked as trunk in the area.",
+    "official_name": "Page Mill Expressway",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 664008469,
+  "bounds": {
+    "minlat": 37.4029166,
+    "minlon": -122.1566411,
+    "maxlat": 37.4029295,
+    "maxlon": -122.1561882
+  },
+  "nodes": [
+    260283900,
+    6386015215,
+    6386015216,
+    6386015217,
+    704975978
+  ],
+  "geometry": [
+    { "lat": 37.4029274, "lon": -122.1566411 },
+    { "lat": 37.4029295, "lon": -122.1564923 },
+    { "lat": 37.4029281, "lon": -122.1563934 },
+    { "lat": 37.4029249, "lon": -122.1563167 },
+    { "lat": 37.4029166, "lon": -122.1561882 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "4",
+    "lanes:backward": "3",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd",
+    "turn:lanes:backward": "left|left|right"
+  }
+},
+{
+  "type": "way",
+  "id": 664158337,
+  "bounds": {
+    "minlat": 37.4022984,
+    "minlon": -122.1546457,
+    "maxlat": 37.4024986,
+    "maxlon": -122.1541711
+  },
+  "nodes": [
+    6216432610,
+    6077291685
+  ],
+  "geometry": [
+    { "lat": 37.4024986, "lon": -122.1546457 },
+    { "lat": 37.4022984, "lon": -122.1541711 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "lanes:backward": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 667705770,
+  "bounds": {
+    "minlat": 37.4028793,
+    "minlon": -122.1561882,
+    "maxlat": 37.4029166,
+    "maxlon": -122.1558688
+  },
+  "nodes": [
+    704975978,
+    6386022541,
+    6386022540,
+    6386022542,
+    6251881466
+  ],
+  "geometry": [
+    { "lat": 37.4029166, "lon": -122.1561882 },
+    { "lat": 37.4029108, "lon": -122.1561136 },
+    { "lat": 37.4029019, "lon": -122.1560328 },
+    { "lat": 37.4028904, "lon": -122.1559447 },
+    { "lat": 37.4028793, "lon": -122.1558688 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lanes": "2",
+    "lanes:backward": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Coyote Hill Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Coyote Hill",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 681653822,
+  "bounds": {
+    "minlat": 37.3958344,
+    "minlon": -122.1512262,
+    "maxlat": 37.3960589,
+    "maxlon": -122.1506311
+  },
+  "nodes": [
+    6383689154,
+    1296869117
+  ],
+  "geometry": [
+    { "lat": 37.3960589, "lon": -122.1512262 },
+    { "lat": 37.3958344, "lon": -122.1506311 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 681653823,
+  "bounds": {
+    "minlat": 37.3960589,
+    "minlon": -122.1516524,
+    "maxlat": 37.3962197,
+    "maxlon": -122.1512262
+  },
+  "nodes": [
+    65439026,
+    6383689154
+  ],
+  "geometry": [
+    { "lat": 37.3962197, "lon": -122.1516524 },
+    { "lat": 37.3960589, "lon": -122.1512262 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "2",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:backward": "left|"
+  }
+},
+{
+  "type": "way",
+  "id": 690345035,
+  "bounds": {
+    "minlat": 37.3954884,
+    "minlon": -122.1502758,
+    "maxlat": 37.3956797,
+    "maxlon": -122.1499418
+  },
+  "nodes": [
+    5051067006,
+    4908818208,
+    706920939,
+    6476781394
+  ],
+  "geometry": [
+    { "lat": 37.3956797, "lon": -122.1502758 },
+    { "lat": 37.3956110, "lon": -122.1501455 },
+    { "lat": 37.3955332, "lon": -122.1500111 },
+    { "lat": 37.3954884, "lon": -122.1499418 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd"
+  }
+},
+{
+  "type": "way",
+  "id": 709791664,
+  "bounds": {
+    "minlat": 37.3963833,
+    "minlon": -122.1521702,
+    "maxlat": 37.3964110,
+    "maxlon": -122.1520952
+  },
+  "nodes": [
+    6672558256,
+    6672558257
+  ],
+  "geometry": [
+    { "lat": 37.3964110, "lon": -122.1521702 },
+    { "lat": 37.3963833, "lon": -122.1520952 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "bridge": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "layer": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 709791665,
+  "bounds": {
+    "minlat": 37.3962197,
+    "minlon": -122.1520952,
+    "maxlat": 37.3963833,
+    "maxlon": -122.1516524
+  },
+  "nodes": [
+    6672558257,
+    65439026
+  ],
+  "geometry": [
+    { "lat": 37.3963833, "lon": -122.1520952 },
+    { "lat": 37.3962197, "lon": -122.1516524 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 717739247,
+  "bounds": {
+    "minlat": 37.3932389,
+    "minlon": -122.1486386,
+    "maxlat": 37.3938652,
+    "maxlon": -122.1483391
+  },
+  "nodes": [
+    6732375471,
+    3966612181
+  ],
+  "geometry": [
+    { "lat": 37.3938652, "lon": -122.1486386 },
+    { "lat": 37.3932389, "lon": -122.1483391 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 717739248,
+  "bounds": {
+    "minlat": 37.3938652,
+    "minlon": -122.1487544,
+    "maxlat": 37.3940861,
+    "maxlon": -122.1486386
+  },
+  "nodes": [
+    6732375472,
+    10872572580,
+    1296869031,
+    6732375471
+  ],
+  "geometry": [
+    { "lat": 37.3940861, "lon": -122.1487544 },
+    { "lat": 37.3939965, "lon": -122.1487054 },
+    { "lat": 37.3939313, "lon": -122.1486702 },
+    { "lat": 37.3938652, "lon": -122.1486386 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "cycleway": "lane",
+    "highway": "secondary",
+    "lanes": "3",
+    "lanes:backward": "1",
+    "lanes:both_ways": "1",
+    "lanes:forward": "1",
+    "maxspeed": "35 mph",
+    "name": "Deer Creek Road",
+    "surface": "asphalt",
+    "tiger:cfcc": "A41",
+    "tiger:county": "Santa Clara, CA",
+    "tiger:name_base": "Deer Creek",
+    "tiger:name_type": "Rd",
+    "turn:lanes:both_ways": "left"
+  }
+},
+{
+  "type": "way",
+  "id": 1005782550,
+  "bounds": {
+    "minlat": 37.4032711,
+    "minlon": -122.1572307,
+    "maxlat": 37.4046467,
+    "maxlon": -122.1569981
+  },
+  "nodes": [
+    664114482,
+    706923422,
+    706921991,
+    706921992,
+    301503441,
+    706921926,
+    3885930482
+  ],
+  "geometry": [
+    { "lat": 37.4046467, "lon": -122.1569981 },
+    { "lat": 37.4044539, "lon": -122.1570537 },
+    { "lat": 37.4042557, "lon": -122.1571060 },
+    { "lat": 37.4040426, "lon": -122.1571624 },
+    { "lat": 37.4037667, "lon": -122.1572012 },
+    { "lat": 37.4034919, "lon": -122.1572267 },
+    { "lat": 37.4032711, "lon": -122.1572307 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 1005782552,
+  "bounds": {
+    "minlat": 37.4048738,
+    "minlon": -122.1567010,
+    "maxlat": 37.4054342,
+    "maxlon": -122.1564589
+  },
+  "nodes": [
+    12603119243,
+    9791226763,
+    12603119242
+  ],
+  "geometry": [
+    { "lat": 37.4048738, "lon": -122.1567010 },
+    { "lat": 37.4053601, "lon": -122.1564939 },
+    { "lat": 37.4054342, "lon": -122.1564589 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "3",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "none|none|right",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 1357657104,
+  "bounds": {
+    "minlat": 37.4204373,
+    "minlon": -122.1785375,
+    "maxlat": 37.4244446,
+    "maxlon": -122.1738894
+  },
+  "nodes": [
+    12564263055,
+    12564263120,
+    12564263056,
+    12564263057,
+    12564263058,
+    12564263059,
+    12564263060,
+    12564263061,
+    12564263062,
+    12564263063,
+    12564263064,
+    12564263065,
+    12564263066,
+    12564263067,
+    12564263068,
+    12564263069,
+    12564263070,
+    12564263071,
+    12564263072,
+    12564263073,
+    12564263074,
+    12564263075,
+    12564263076,
+    12564263077,
+    12564263078,
+    12564263079,
+    12564263080,
+    12564263081,
+    12564263082,
+    12564263083,
+    12564263084,
+    12564263085,
+    12564263086,
+    12564263087,
+    12564263088,
+    12564263089,
+    12564263090,
+    12564263091,
+    12564263092,
+    12564263093,
+    12564263094,
+    12564263095,
+    12564263096,
+    12564263097,
+    12564263098,
+    12564263099,
+    12564263100,
+    12564263101,
+    12564263102,
+    12564263103,
+    12564263104,
+    12564263105,
+    12564263106,
+    12564263107,
+    12564263108,
+    12564263109,
+    12564263110,
+    12564263111,
+    12564263112,
+    12564263113,
+    12564263114,
+    12564263115,
+    12564263116,
+    12564263117,
+    12564263118,
+    12564263119,
+    12564263055
+  ],
+  "geometry": [
+    { "lat": 37.4244293, "lon": -122.1769263 },
+    { "lat": 37.4242947, "lon": -122.1765872 },
+    { "lat": 37.4240488, "lon": -122.1760601 },
+    { "lat": 37.4240166, "lon": -122.1759464 },
+    { "lat": 37.4235801, "lon": -122.1749475 },
+    { "lat": 37.4232125, "lon": -122.1741841 },
+    { "lat": 37.4231695, "lon": -122.1741381 },
+    { "lat": 37.4230814, "lon": -122.1740839 },
+    { "lat": 37.4226622, "lon": -122.1741489 },
+    { "lat": 37.4225375, "lon": -122.1741002 },
+    { "lat": 37.4222902, "lon": -122.1740325 },
+    { "lat": 37.4221139, "lon": -122.1740379 },
+    { "lat": 37.4219419, "lon": -122.1740541 },
+    { "lat": 37.4218495, "lon": -122.1740433 },
+    { "lat": 37.4217700, "lon": -122.1740190 },
+    { "lat": 37.4216066, "lon": -122.1739080 },
+    { "lat": 37.4215464, "lon": -122.1738894 },
+    { "lat": 37.4214797, "lon": -122.1739014 },
+    { "lat": 37.4212890, "lon": -122.1739774 },
+    { "lat": 37.4209856, "lon": -122.1744415 },
+    { "lat": 37.4210761, "lon": -122.1745356 },
+    { "lat": 37.4210974, "lon": -122.1746971 },
+    { "lat": 37.4209934, "lon": -122.1747543 },
+    { "lat": 37.4210428, "lon": -122.1749500 },
+    { "lat": 37.4210479, "lon": -122.1751673 },
+    { "lat": 37.4210116, "lon": -122.1752588 },
+    { "lat": 37.4210550, "lon": -122.1753808 },
+    { "lat": 37.4210388, "lon": -122.1755639 },
+    { "lat": 37.4210015, "lon": -122.1756439 },
+    { "lat": 37.4209560, "lon": -122.1756973 },
+    { "lat": 37.4208137, "lon": -122.1757710 },
+    { "lat": 37.4207724, "lon": -122.1758155 },
+    { "lat": 37.4207623, "lon": -122.1758892 },
+    { "lat": 37.4205231, "lon": -122.1759794 },
+    { "lat": 37.4204373, "lon": -122.1759947 },
+    { "lat": 37.4204403, "lon": -122.1762870 },
+    { "lat": 37.4204574, "lon": -122.1763975 },
+    { "lat": 37.4204857, "lon": -122.1764941 },
+    { "lat": 37.4205352, "lon": -122.1766110 },
+    { "lat": 37.4205937, "lon": -122.1767089 },
+    { "lat": 37.4206946, "lon": -122.1768258 },
+    { "lat": 37.4206980, "lon": -122.1769013 },
+    { "lat": 37.4209570, "lon": -122.1770233 },
+    { "lat": 37.4211444, "lon": -122.1773294 },
+    { "lat": 37.4212318, "lon": -122.1778255 },
+    { "lat": 37.4213830, "lon": -122.1781691 },
+    { "lat": 37.4213766, "lon": -122.1785375 },
+    { "lat": 37.4214224, "lon": -122.1785197 },
+    { "lat": 37.4215175, "lon": -122.1783054 },
+    { "lat": 37.4217100, "lon": -122.1783335 },
+    { "lat": 37.4217616, "lon": -122.1781399 },
+    { "lat": 37.4218513, "lon": -122.1780609 },
+    { "lat": 37.4219224, "lon": -122.1780402 },
+    { "lat": 37.4220387, "lon": -122.1780303 },
+    { "lat": 37.4222999, "lon": -122.1780325 },
+    { "lat": 37.4234582, "lon": -122.1780467 },
+    { "lat": 37.4236048, "lon": -122.1780325 },
+    { "lat": 37.4237236, "lon": -122.1780052 },
+    { "lat": 37.4237939, "lon": -122.1779702 },
+    { "lat": 37.4238677, "lon": -122.1779047 },
+    { "lat": 37.4240464, "lon": -122.1776938 },
+    { "lat": 37.4242130, "lon": -122.1774753 },
+    { "lat": 37.4243995, "lon": -122.1772000 },
+    { "lat": 37.4244316, "lon": -122.1771290 },
+    { "lat": 37.4244438, "lon": -122.1770657 },
+    { "lat": 37.4244446, "lon": -122.1770067 },
+    { "lat": 37.4244293, "lon": -122.1769263 }
+  ],
+  "tags": {
+    "intermittent": "yes",
+    "name": "Lake Lagunita",
+    "natural": "water",
+    "water": "basin",
+    "wikidata": "Q6476540",
+    "wikipedia": "en:Lake Lagunita"
+  }
+},
+{
+  "type": "way",
+  "id": 1361357824,
+  "bounds": {
+    "minlat": 37.4054342,
+    "minlon": -122.1564589,
+    "maxlat": 37.4059187,
+    "maxlon": -122.1561559
+  },
+  "nodes": [
+    12603119242,
+    9791226762,
+    6077304461
+  ],
+  "geometry": [
+    { "lat": 37.4054342, "lon": -122.1564589 },
+    { "lat": 37.4055540, "lon": -122.1564024 },
+    { "lat": 37.4059187, "lon": -122.1561559 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "5",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "turn:lanes": "left|left|none|none|right",
+    "wikidata": "Q109406117"
+  }
+},
+{
+  "type": "way",
+  "id": 1361357825,
+  "bounds": {
+    "minlat": 37.4047073,
+    "minlon": -122.1567719,
+    "maxlat": 37.4048738,
+    "maxlon": -122.1567010
+  },
+  "nodes": [
+    664114495,
+    12603119243
+  ],
+  "geometry": [
+    { "lat": 37.4047073, "lon": -122.1567719 },
+    { "lat": 37.4048738, "lon": -122.1567010 }
+  ],
+  "tags": {
+    "cycleway:right": "lane",
+    "expressway": "yes",
+    "highway": "trunk",
+    "lanes": "2",
+    "maxspeed": "50 mph",
+    "name": "Page Mill Road",
+    "name:etymology": "Page Mill",
+    "name:etymology:wikidata": "Q109406200",
+    "oneway": "yes",
+    "ref": "CR G3",
+    "surface": "asphalt",
+    "tiger:cfcc": "A11",
+    "tiger:county": "Santa Clara, CA",
+    "wikidata": "Q109406117"
+  }
+}
+
+  ]
+}

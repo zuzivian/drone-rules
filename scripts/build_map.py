@@ -1,9 +1,11 @@
-"""Build app/map-data.js for the Palo Alto map from raw OSM + FAA data.
+"""Build app/map-data.js for the Palo Alto map.
 
-Inputs (fetched once, see NOTES.md):
-  data/raw/osm_paloalto.json   Overpass export: parks, preserves, campuses, airport, city limits
-  data/raw/faa_uasfm.geojson   FAA UAS Facility Map grid (LAANC ceilings)
-  data/rules.csv               the sheet; each map area points at a rule row by id
+Inputs (fetched once, see NOTES.md for the queries):
+  data/raw/cpad_holdings.geojson  CPAD 2026a holdings (GreenInfo Network): public parks/open space with owning agency
+  data/raw/stanford_lands.geojson Santa Clara County "Government Jurisdictions On Stanford Lands" (union = all Stanford lands)
+  data/raw/osm_paloalto.json      OpenStreetMap: city limits, airport, and named parks that CPAD lacks
+  data/raw/faa_uasfm.geojson      FAA UAS Facility Map grid (LAANC ceilings)
+  data/rules.csv                  the sheet; each map area points at a rule row by id
 
 Usage: python3 -I scripts/build_map.py
 """
@@ -15,22 +17,38 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
+BBOX = [-122.24, 37.33, -122.09, 37.50]
 
-# Baylands Nature Preserve has no boundary in OSM. Hand-drawn from the basemap, so the
-# outline is approximate; the rule attached to it is the verified Baylands row.
-BAYLANDS_APPROX = [[-122.1215, 37.4670], [-122.1120, 37.4655], [-122.1030, 37.4630], [-122.0960, 37.4575],
-                   [-122.0905, 37.4490], [-122.0880, 37.4400], [-122.0960, 37.4380], [-122.1020, 37.4470],
-                   [-122.1060, 37.4540], [-122.1110, 37.4580], [-122.1190, 37.4605], [-122.1215, 37.4670]]
+# Flight Club sites from the club rules post. Coyote Hill: bounded by Coyote Hill Rd (N), Page Mill Rd (W),
+# Deer Creek Rd (S) and an unmapped dirt road (E), so the east edge is a guess. Lagunita: ~40 m around the BBQ pit.
+COYOTE_HILL_APPROX = [[-122.15722, 37.40290], [-122.15465, 37.40250], [-122.15197, 37.40200], [-122.15165, 37.39622],
+                      [-122.15757, 37.39718], [-122.15790, 37.39748], [-122.15694, 37.39831], [-122.15722, 37.40290]]
 
+# CPAD owning agency -> rule id. Named units can override (below).
+AGENCY_RULE = {
+    "Palo Alto, City of": "pa-city-parks", "Menlo Park, City of": "mp-city-parks", "Mountain View, City of": "mv-city-parks",
+    "Redwood City, City of": "redwood-city-parks", "East Palo Alto, City of": "epa-parks", "Los Altos, City of": "los-altos-parks",
+    "Los Altos Hills, Town of": "lah-parks", "Atherton, Town of": "atherton-parks", "Portola Valley, Town of": "pv-parks",
+    "Portola Valley, City of": "pv-parks", "Woodside, Town of": "woodside-parks",
+    "Midpeninsula Regional Open Space District": "midpen-district",
+    "Santa Clara County Parks and Recreation Dept., County of": "scc-parks",
+    "San Mateo County Parks and Recreation Dept., County of": "smc-parks",
+    "United States Fish and Wildlife Service": "usfws-don-edwards", "Stanford University": "stanford",
+    "National Audubon Society": "private-land", "Trust for Hidden Villa": "private-land",
+}
+UNIT_RULE = {
+    "Baylands Preserve": "pa-openspace-baylands", "Foothills Park": "pa-openspace-foothills",
+    "Enid Pearson-Arastradero Preserve": "pa-openspace-arastradero", "Esther Clark Park": "pa-openspace-other",
+    "Bedwell Bayfront Park": "mp-bedwell", "Windy Hill Open Space Preserve": "midpen-windy-hill",
+    "Rancho San Antonio Open Space Preserve": "midpen-rsa", "Byrne Reserve": "lah-byrne",
+    "Cooley Landing Park": "epa-cooley-landing", "Holbrook-Palmer Recreation Park": "atherton-holbrook",
+}
 CITY_RULE = {
     "Palo Alto": "pa-city-parks", "Menlo Park": "mp-city-parks", "Mountain View": "mv-city-parks",
     "Los Altos": "los-altos-parks", "Los Altos Hills": "lah-parks", "Atherton": "atherton-parks",
-    "East Palo Alto": "epa-parks", "Portola Valley": "pv-parks", "Woodside": "woodside-parks",
-    "Redwood City": "redwood-city-parks",
+    "East Palo Alto": "epa-parks", "Portola Valley": "pv-parks", "Woodside": "woodside-parks", "Redwood City": "redwood-city-parks",
 }
-PA_OPEN_SPACE = {"Foothills Nature Preserve": "pa-openspace-foothills", "Enid Pearson-Arastradero Preserve": "pa-openspace-arastradero",
-                 "Esther Clark Park": "pa-openspace-other", "Byxbee Park": "pa-openspace-other"}
-PRIVATE_OPERATORS = re.compile(r"^(Meta|Trust for Hidden Villa)$")
+PRIVATE_NAME = re.compile(r"\b(Meta|Facebook)\b")
 
 
 def simplify(pts, tol=0.00004):
@@ -59,7 +77,7 @@ def simplify(pts, tol=0.00004):
 
 
 def join_ways(ways):
-    """Assemble open way segments into closed rings."""
+    """Assemble open OSM way segments into closed rings."""
     segs = [list(w) for w in ways if len(w) > 1]
     rings = []
     while segs:
@@ -86,7 +104,7 @@ def join_ways(ways):
     return rings
 
 
-def rings_of(el):
+def osm_rings(el):
     """Return (outer_rings, inner_rings) as lists of [lon, lat] points."""
     if el["type"] == "way":
         g = [[p["lon"], p["lat"]] for p in el.get("geometry", [])]
@@ -98,6 +116,12 @@ def rings_of(el):
     return join_ways(outer), join_ways(inner)
 
 
+def geojson_rings(geom):
+    """GeoJSON Polygon/MultiPolygon -> (outer_rings, inner_rings)."""
+    polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+    return [p[0] for p in polys], [r for p in polys for r in p[1:]]
+
+
 def inside(pt, ring):
     x, y = pt
     c = False
@@ -107,115 +131,177 @@ def inside(pt, ring):
     return c
 
 
-def centroid(ring):
+def interior_point(ring):
+    """A point inside the ring (centroid if it is inside, else a scan)."""
     xs, ys = zip(*ring)
-    return [sum(xs) / len(xs), sum(ys) / len(ys)]
+    c = [sum(xs) / len(xs), sum(ys) / len(ys)]
+    if inside(c, ring):
+        return c
+    for i in range(1, 20):
+        for j in range(1, 20):
+            p = [min(xs) + (max(xs) - min(xs)) * i / 20, min(ys) + (max(ys) - min(ys)) * j / 20]
+            if inside(p, ring):
+                return p
+    return c
 
 
-def area(ring):
+def label_point(ring, n=14):
+    """Interior point farthest from the edge (coarse grid search), for search results and labels."""
+    xs, ys = zip(*ring)
+    ml = math.cos(math.radians(37.43))
+
+    def edge_d(pt):
+        best = float("inf")
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:]):
+            ax, ay, bx, by = (x1 - pt[0]) * ml, y1 - pt[1], (x2 - pt[0]) * ml, y2 - pt[1]
+            dx, dy = bx - ax, by - ay
+            L2 = dx * dx + dy * dy
+            t = max(0, min(1, -(ax * dx + ay * dy) / L2)) if L2 else 0
+            best = min(best, math.hypot(ax + t * dx, ay + t * dy))
+        return best
+    cands = [[min(xs) + (max(xs) - min(xs)) * (i + .5) / n, min(ys) + (max(ys) - min(ys)) * (j + .5) / n] for i in range(n) for j in range(n)]
+    cands = [c for c in cands if inside(c, ring)] or [interior_point(ring)]
+    b = max(cands, key=edge_d)
+    return [round(b[0], 5), round(b[1], 5)]
+
+
+def ring_area(ring):
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:]))) / 2
+
+
+def circle(lat, lon, r_m, n=24):
+    dlat = r_m / 111320
+    dlon = r_m / (111320 * math.cos(math.radians(lat)))
+    pts = [[round(lon + dlon * math.cos(2 * math.pi * i / n), 6), round(lat + dlat * math.sin(2 * math.pi * i / n), 6)] for i in range(n)]
+    return pts + [pts[0]]
+
+
+def in_bbox(ring):
+    xs, ys = zip(*ring)
+    return max(xs) >= BBOX[0] and min(xs) <= BBOX[2] and max(ys) >= BBOX[1] and min(ys) <= BBOX[3]
+
+
+def area_rec(id, name, rule, outer, inner, src, kind="park", owner="", access="", city=""):
+    return {"id": id, "name": name, "rule": rule, "kind": kind, "owner": owner, "access": access, "city": city,
+            "outer": [simplify(r) for r in outer], "inner": [simplify(r) for r in inner], "geom_source": src}
 
 
 def main():
     rules = {r["id"]: r for r in csv.DictReader(open(ROOT / "data" / "rules.csv", newline=""))}
     osm = json.load(open(RAW / "osm_paloalto.json"))["elements"]
+    areas, notes = [], []
 
-    cities, stanford = [], None
+    cities = []
     for el in osm:
-        t = el["tags"]
-        if t.get("admin_level") == "8":
-            outer, _ = rings_of(el)
-            cities += [(t["name"], r) for r in outer]
-        if el["id"] == 29268613:  # Stanford University main campus way
-            stanford = rings_of(el)[0][0]
+        if el["tags"].get("admin_level") == "8":
+            cities += [(el["tags"]["name"], r) for r in osm_rings(el)[0]]
+    city_at = lambda pt: next((n for n, r in cities if inside(pt, r)), "")
 
-    def city_at(pt):
-        for name, r in cities:
-            if inside(pt, r):
-                return name
-        return None
-
-    areas, skipped = [], []
-    for el in osm:
-        t = el["tags"]
-        kind = t.get("leisure") or t.get("boundary") or t.get("amenity") or t.get("aeroway")
-        if t.get("admin_level") == "8" or kind in ("dog_park", None):
+    # 1. CPAD: authoritative public lands with owning agency.
+    cpad_outers = []
+    for f in json.load(open(RAW / "cpad_holdings.geojson"))["features"]:
+        p, g = f["properties"], f["geometry"]
+        if not g:
             continue
-        name, op = t.get("name", ""), t.get("operator", "")
-        if kind == "university" and name != "Stanford University":
-            continue  # small private campuses: treat as private land (default)
-        outer, inner = rings_of(el)
-        if not outer:
-            skipped.append(name or el["id"])
-            continue
-        c = centroid(max(outer, key=area))
-        city = city_at(c)
-        if name == "Stanford University" or "Stanford" in t.get("owner", "") or (stanford and city is None and inside(c, stanford)):
-            rule = "stanford"
-        elif kind == "aerodrome":
-            rule = "pao-airport"
-        elif name in PA_OPEN_SPACE:
-            rule = PA_OPEN_SPACE[name]
-        elif name == "Bedwell Bayfront Park":
-            rule = "mp-bedwell"
-        elif name == "Rancho San Antonio County Park":
-            rule = "midpen-rsa"
-        elif name.startswith("Windy Hill"):
-            rule = "midpen-windy-hill"
-        elif op == "Midpeninsula Regional Open Space District" and name != "Cooley Landing Park":
-            rule = "midpen-district"
-        elif "County Park" in name and city in ("Menlo Park", "Atherton", None) and c[1] > 37.44:
-            rule = "smc-parks"  # San Mateo County side
-        elif "Fish and Wildlife" in op:
-            rule = "usfws-don-edwards"
-        elif PRIVATE_OPERATORS.match(op) or re.search(r"\b(Meta|Facebook)\b", name) or (kind == "protected_area" and t.get("owner", "").endswith("Society")):
-            rule = "private-land"
-        elif not name:
-            rule = "unknown-owner"  # unnamed green space: often HOA or corporate land, never assume a city park
-        elif city in CITY_RULE:
-            rule = CITY_RULE[city]
+        outer, inner = geojson_rings(g)
+        cpad_outers += outer
+        agency, unit = p["AGNCY_NAME"], p["UNIT_NAME"]
+        if agency in ("Santa Clara County Parks and Recreation Dept., County of",) and unit.startswith("Rancho San Antonio"):
+            rule = "midpen-rsa"  # county park run by Midpen under an operating agreement
         else:
-            rule = None
-        if rule is None:
-            skipped.append(f"{name or '(unnamed)'} [{city}]")
-            continue
-        areas.append({
-            "id": f"osm-{el['type'][0]}{el['id']}", "name": name or "Unnamed park", "rule": rule,
-            "city": city or "Unincorporated", "kind": kind,
-            "outer": [simplify(r) for r in outer], "inner": [simplify(r) for r in inner],
-            "geom_source": f"OpenStreetMap {el['type']}/{el['id']}",
-        })
-    areas.append({"id": "hand-baylands", "name": "Palo Alto Baylands Nature Preserve", "rule": "pa-openspace-baylands",
-                  "city": "Palo Alto", "kind": "nature_reserve", "outer": [BAYLANDS_APPROX], "inner": [],
-                  "geom_source": "Hand-drawn, approximate (not in OSM)"})
+            rule = UNIT_RULE.get(unit) or AGENCY_RULE.get(agency) or "other-public"
+        access = {"No Public Access": "CPAD lists no public access.", "Restricted Access": "CPAD lists restricted access."}.get(p["ACCESS_TYP"], "")
+        areas.append(area_rec(f"cpad-{p['HOLDING_ID']}", unit, rule, outer, inner, f"CPAD 2026a holding {p['HOLDING_ID']} (GreenInfo Network)",
+                              owner=agency, access=access, city=p.get("CITY") or ""))
 
+    # 2. Stanford University lands (all jurisdictions), as one area.
+    st_outer, st_inner = [], []
+    for f in json.load(open(RAW / "stanford_lands.geojson"))["features"]:
+        o, i = geojson_rings(f["geometry"])
+        st_outer += o
+        st_inner += i
+    areas.append(area_rec("stanford-lands", "Stanford University lands", "stanford", st_outer, st_inner,
+                          "Santa Clara County Planning, Government Jurisdictions On Stanford Lands (2023)", owner="Stanford University"))
+
+    # 3. OSM: the airport, and named parks CPAD doesn't have (often private or HOA land, so say so).
+    in_cpad = lambda pt: any(inside(pt, r) for r in cpad_outers)
+    for el in osm:
+        t = el["tags"]
+        kind = t.get("leisure") or t.get("aeroway")
+        if t.get("admin_level") == "8" or kind not in ("park", "nature_reserve", "aerodrome"):
+            continue
+        name = t.get("name", "")
+        outer, inner = osm_rings(el)
+        if not outer:
+            continue
+        pt = interior_point(max(outer, key=ring_area))
+        if kind == "aerodrome":
+            areas.append(area_rec(f"osm-{el['id']}", name, "pao-airport", outer, inner, f"OpenStreetMap way/{el['id']}", kind="airport"))
+            continue
+        if not name or in_cpad(pt):
+            continue  # unnamed green space with no public owner on record: falls through to "no park mapped"
+        if PRIVATE_NAME.search(name) or PRIVATE_NAME.search(t.get("operator", "")):
+            rule, owner = "private-land", t.get("operator", "Private")
+        elif "Midpeninsula Regional Open Space" in t.get("operator", "") and name != "Cooley Landing Park":
+            rule, owner = ("midpen-windy-hill" if name.startswith("Windy Hill") else "midpen-district"), t["operator"]
+        elif any(inside(pt, r) for r in st_outer):
+            rule, owner = "stanford", "Stanford University"
+        else:
+            rule, owner = CITY_RULE.get(city_at(pt), "unknown-owner"), t.get("operator", "")
+            if re.match(r"Holbro+k[- ]Palmer", name):
+                rule = "atherton-holbrook"
+        areas.append(area_rec(f"osm-{el['type'][0]}{el['id']}", name, rule, outer, inner,
+                              f"OpenStreetMap {el['type']}/{el['id']} (not in CPAD, so ownership is unconfirmed)", owner=owner, city=city_at(pt)))
+        notes.append(name)
+
+    # 4. Club launch sites (explicit exceptions inside Stanford lands).
+    areas.append(area_rec("club-coyote-hill", "Coyote Hill field (Flight Club)", "stanford-fc-coyote-hill", [COYOTE_HILL_APPROX], [],
+                          "Drawn from OSM roads per club description; east edge approximate", kind="launch_site", owner="Stanford University"))
+    areas.append(area_rec("club-lagunita", "Lake Lagunita launch area (Flight Club)", "stanford-fc-lagunita", [circle(37.42296, -122.17370, 40)], [],
+                          "40 m around the lakeside firepit (OSM node), approximate, per club rules", kind="launch_site", owner="Stanford University"))
+
+    areas = [a for a in areas if any(in_bbox(r) for r in a["outer"])]
+    for a in areas:
+        a["pt"] = label_point(max(a["outer"], key=ring_area))
     missing = sorted({a["rule"] for a in areas} - rules.keys())
     if missing:
         raise SystemExit(f"rules.csv is missing rule ids: {missing}")
 
-    faa = json.load(open(RAW / "faa_uasfm.geojson"))["features"]
     grid, eff = [], set()
-    for f in faa:
+    for f in json.load(open(RAW / "faa_uasfm.geojson"))["features"]:
         p = f["properties"]
         xs, ys = zip(*f["geometry"]["coordinates"][0])
-        grid.append([round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5), p["CEILING"], p.get("APT1_FAAID") or ""])
+        apts = [p.get(f"APT{i}_FAAID") for i in range(1, 6) if p.get(f"APT{i}_FAAID")]
+        air = sorted({p.get(f"AIRSPACE_{i}") for i in range(1, 6) if p.get(f"AIRSPACE_{i}")})
+        grid.append([round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5), p["CEILING"], "/".join(apts), "/".join(air)])
         eff.add(p.get("MAP_EFF"))
 
-    used = sorted({a["rule"] for a in areas} | {"pa-openspace-baylands"})
+    # Federal cautions: static event TFRs (data/cautions.json) plus FAA National Security UAS Flight Restrictions.
+    cautions = json.load(open(ROOT / "data" / "cautions.json"))
+    for f in json.load(open(RAW / "faa_nsufr.geojson"))["features"]:
+        p = f["properties"]
+        outer, inner = geojson_rings(f["geometry"])
+        site = p["FAA_ID"].split("-DOD-")[-1].replace("-", " ")
+        cautions.append({"id": p["FAA_ID"], "name": f"FAA national security restriction: {site}", "severity": "no",
+                         "detail": f"Drone flight is prohibited from the {p['Floor'].lower()} to {p['Ceiling']} (FAA National Security UAS Flight Restriction, 14 CFR 99.7). Applies to everyone, all the time.",
+                         "source_url": "https://www.faa.gov/uas/getting_started/where_can_i_fly/airspace_restrictions",
+                         "outer": [simplify(r) for r in outer], "inner": [simplify(r) for r in inner]})
+    spots = [r["id"] for r in rules.values() if r.get("spot") == "yes"]
+    used = sorted({a["rule"] for a in areas} | set(spots))
     out = {
         "areas": areas,
-        "cities": [{"name": n, "ring": simplify(r, 0.0002)} for n, r in cities if n in ("Palo Alto", "Menlo Park", "East Palo Alto", "Los Altos Hills", "Mountain View", "Los Altos", "Atherton", "Portola Valley")],
-        "faa": grid,
-        "rules": {k: rules[k] for k in used},
-        "meta": {"osm_fetched": "2026-10-29", "faa_effective": sorted(e for e in eff if e), "bbox": [-122.24, 37.33, -122.09, 37.50]},
+        "cities": [{"name": n, "ring": simplify(r, 0.0002)} for n, r in cities if n in CITY_RULE],
+        "faa": grid, "cautions": cautions,
+        "rules": {k: rules[k] for k in used}, "spots": spots,
+        "meta": {"osm_fetched": "2026-10-29", "cpad": "2026a", "faa_effective": sorted(e for e in eff if e), "bbox": BBOX},
     }
     (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n")
     by_rule = {}
     for a in areas:
         by_rule[a["rule"]] = by_rule.get(a["rule"], 0) + 1
-    print(f"{len(areas)} areas, {len(grid)} FAA cells, size {(ROOT / 'app' / 'map-data.js').stat().st_size // 1024} KB")
+    print(f"{len(areas)} areas, {len(grid)} FAA cells, {len(cautions)} cautions, size {(ROOT / 'app' / 'map-data.js').stat().st_size // 1024} KB")
     print("by rule:", dict(sorted(by_rule.items())))
-    print("skipped:", skipped)
+    print("OSM-only named parks:", notes)
 
 
 if __name__ == "__main__":
