@@ -19,11 +19,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 BBOX = [-122.24, 37.33, -122.09, 37.50]
 
-# Flight Club sites from the club rules post. Coyote Hill: bounded by Coyote Hill Rd (N), Page Mill Rd (W),
-# Deer Creek Rd (S) and an unmapped dirt road (E), so the east edge is a guess. Lagunita: ~40 m around the BBQ pit.
-COYOTE_HILL_APPROX = [[-122.15722, 37.40290], [-122.15465, 37.40250], [-122.15197, 37.40200], [-122.15165, 37.39622],
-                      [-122.15757, 37.39718], [-122.15790, 37.39748], [-122.15694, 37.39831], [-122.15722, 37.40290]]
-
 # CPAD owning agency -> rule id. Named units can override (below).
 AGENCY_RULE = {
     "Palo Alto, City of": "pa-city-parks", "Menlo Park, City of": "mp-city-parks", "Mountain View, City of": "mv-city-parks",
@@ -186,6 +181,37 @@ def area_rec(id, name, rule, outer, inner, src, kind="park", owner="", access=""
             "outer": [simplify(r) for r in outer], "inner": [simplify(r) for r in inner], "geom_source": src}
 
 
+def rule_history(path="data/rules.csv"):
+    """Per-rule change log from git history of the sheet (newest first). Machine-only columns are ignored."""
+    import subprocess
+    fields = {"takeoff_landing": "status", "confidence": "confidence", "quote": "quoted text", "source_url": "source",
+              "section_cite": "citation", "verified_on": "verified date"}
+    try:
+        log = subprocess.run(["git", "log", "--reverse", "--format=%H %ad", "--date=short", "--", path], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout.split("\n")
+    except Exception:  # noqa: BLE001 - no git (e.g. tarball build): skip history
+        return {}
+    hist, prev = {}, {}
+    for line in filter(None, log):
+        sha, day = line.split()
+        blob = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=ROOT, capture_output=True, text=True).stdout
+        cur = {r["id"]: r for r in csv.DictReader(blob.splitlines())}
+        for rid, r in cur.items():
+            old = prev.get(rid)
+            if old is None:
+                msg = f"added as {r.get('takeoff_landing', '?')}"
+            else:
+                diffs = []
+                for k, label in fields.items():
+                    if (old.get(k) or "") != (r.get(k) or ""):
+                        diffs.append(f"{label} {old.get(k) or '(none)'} to {r.get(k)}" if k in ("takeoff_landing", "confidence") else f"{label} updated")
+                msg = "; ".join(diffs)
+            if msg:
+                hist.setdefault(rid, []).insert(0, {"date": day, "change": msg})
+        prev = cur
+    return hist
+
+
 def main():
     rules = {r["id"]: r for r in csv.DictReader(open(ROOT / "data" / "rules.csv", newline=""))}
     osm = json.load(open(RAW / "osm_paloalto.json"))["elements"]
@@ -254,12 +280,6 @@ def main():
                               f"OpenStreetMap {el['type']}/{el['id']} (not in CPAD, so ownership is unconfirmed)", owner=owner, city=city_at(pt)))
         notes.append(name)
 
-    # 4. Club launch sites (explicit exceptions inside Stanford lands).
-    areas.append(area_rec("club-coyote-hill", "Coyote Hill field (Flight Club)", "stanford-fc-coyote-hill", [COYOTE_HILL_APPROX], [],
-                          "Drawn from OSM roads per club description; east edge approximate", kind="launch_site", owner="Stanford University"))
-    areas.append(area_rec("club-lagunita", "Lake Lagunita launch area (Flight Club)", "stanford-fc-lagunita", [circle(37.42296, -122.17370, 40)], [],
-                          "40 m around the lakeside firepit (OSM node), approximate, per club rules", kind="launch_site", owner="Stanford University"))
-
     areas = [a for a in areas if any(in_bbox(r) for r in a["outer"])]
     for a in areas:
         a["pt"] = label_point(max(a["outer"], key=ring_area))
@@ -293,9 +313,17 @@ def main():
         "cities": [{"name": n, "ring": simplify(r, 0.0002)} for n, r in cities if n in CITY_RULE],
         "faa": grid, "cautions": cautions,
         "rules": {k: rules[k] for k in used}, "spots": spots,
+        "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
+        "history": {k: v for k, v in rule_history().items() if k in used},
         "meta": {"osm_fetched": "2026-10-29", "cpad": "2026a", "faa_effective": sorted(e for e in eff if e), "bbox": BBOX},
     }
     (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n")
+    # Bump the service worker cache version whenever any shipped file changes, so phones pick up new rules.
+    import hashlib
+    shipped = sorted(p for p in (ROOT / "app").rglob("*") if p.is_file() and p.name != "sw.js")
+    digest = hashlib.sha256(b"".join(p.read_bytes() for p in shipped)).hexdigest()[:10]
+    sw = ROOT / "app" / "sw.js"
+    sw.write_text(re.sub(r'const VERSION = "[^"]*";', f'const VERSION = "{digest}";', sw.read_text()))
     by_rule = {}
     for a in areas:
         by_rule[a["rule"]] = by_rule.get(a["rule"], 0) + 1

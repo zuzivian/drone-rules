@@ -1,5 +1,6 @@
 /* Can I launch here? Palo Alto map beta. Plain JS, no build step. */
 "use strict";
+window.__initialSearch = location.search; // check() rewrites the URL; plan.js needs the original (card links)
 const REPORT_TO = "natwong@stanford.edu"; // where "Report a problem" emails go
 const STALE_DAYS = 90;    // show "re-check due" after this
 const EXPIRE_DAYS = 180;  // after this, "Permitted" is shown as Not verified
@@ -21,12 +22,14 @@ function seasonallyClosed(r, d = new Date()) {
   const md = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   return a <= b ? md >= a && md <= b : md >= a || md <= b;
 }
+// Last time the rule was confirmed: a human check, or the weekly job finding the quoted text still on the source page.
+const lastChecked = r => [r.verified_on, r.auto_status === "match" ? r.auto_checked_on : ""].filter(Boolean).sort().pop() || "";
 // Never show something as allowed unless it is cited, confident, current and in season.
 function statusOf(r) {
   if (!r) return "Not verified";
   const s = r.takeoff_landing;
   if (s === "Prohibited" || s === "Not verified") return s;
-  if (r.confidence === "low" || daysSince(r.verified_on) > EXPIRE_DAYS) return "Not verified";
+  if (r.confidence === "low" || daysSince(lastChecked(r)) > EXPIRE_DAYS) return "Not verified";
   if (seasonallyClosed(r)) return "Prohibited";
   return s;
 }
@@ -159,6 +162,7 @@ function verdict(st, r, cell, cautions) {
   return ["v-yes", `Yes, ${airTxt}.`, "The landowner allows it. Check TFRs on the day." + ev];
 }
 const ICON = { yes:"✓", no:"✕", cond:"!", unk:"?" };
+const AUTO_LABEL = { match:"quote still on page", baseline:"first automated check", unchanged:"page unchanged", changed:"page changed, review queued", "missing-quote":"quote not found, review queued", blocked:"site blocks automated checks", error:"check failed" };
 const landIc = st => ({ "Prohibited":"no", "Permitted":"yes", "Permit needed":"cond" }[st] || "unk");
 
 function spotsHtml(here, n = 4) {
@@ -167,11 +171,11 @@ function spotsHtml(here, n = 4) {
   return `<ul class="spots">${list.map(s => `<li>
     <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
     <span class="req">${esc(s.st === "Permitted" ? (s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
-    <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
+    <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
   </li>`).join("")}</ul>`;
 }
 
-// Which area decides the answer: a club launch site (an explicit exception) if you're in one,
+// Which area decides the answer: a designated launch site (an explicit exception) if you're in one,
 // otherwise the most restrictive area you're in (e.g. a city park on Stanford land follows Stanford's ban).
 const RANK = { "Prohibited":0, "Not verified":1, "Permit needed":2, "Permitted":3 };
 function decide(hits) {
@@ -187,7 +191,7 @@ function check(lat, lon, how, acc) {
   const hits = near.filter(a => inArea(pt, a)).sort((a, b) => a.size - b.size);
   const top = decide(hits), r = top ? MAP.rules[top.rule] : null, st = statusOf(r);
   const cell = cellAt(pt), cautions = cautionsAt(lat, lon);
-  last = { lat, lon, top, r, st, cell, how };
+  last = { lat, lon, top, r, st, cell, how, cautions };
 
   if (pin) pin.remove(); if (accCircle) accCircle.remove();
   pin = L.circleMarker([lat, lon], { radius:8, color:"#fff", weight:3, fillColor:"#1849a9", fillOpacity:1 }).addTo(map);
@@ -200,7 +204,8 @@ function check(lat, lon, how, acc) {
 
   const [vc, vt, vs] = verdict(st, r, cell, cautions);
   const air = airCheck(cell);
-  const stale = r && r.verified_on && daysSince(r.verified_on) > STALE_DAYS;
+  const stale = r && r.verified_on && daysSince(lastChecked(r)) > STALE_DAYS;
+  const hist = r ? (MAP.history || {})[r.id] || [] : [];
   const others = hits.filter(h => h !== top && h.rule !== top.rule);
   let h = top ? `<h2>${esc(top.name)}</h2><p class="muted">${esc(top.owner || r.landowner)} · ${esc(r.jurisdiction_type)}${top.city ? " · " + esc(top.city) : ""}</p>`
               : `<h2>No park or campus mapped here</h2><p class="muted">${how === "gps" ? "Your location" : "Dropped pin"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>`;
@@ -221,18 +226,22 @@ function check(lat, lon, how, acc) {
       ${r.permit_path ? `<div class="row"><b>Permit path</b>${esc(r.permit_path)}</div>` : ""}
       ${r.quote ? `<blockquote>"${esc(r.quote)}"</blockquote>` : ""}
       <div class="row"><b>Source</b>${r.source_url ? `<a target="_blank" rel="noopener" href="${esc(r.source_url)}">${esc(r.section_cite || r.source_url)}</a>` : "[no source yet]"}
-        <div class="muted">Verified ${esc(r.verified_on || "[never]")} · confidence ${esc(r.confidence)} ${stale ? `<span class="chip stale">Re-check due</span>` : ""}</div></div>
+        <div class="muted">Verified ${esc(r.verified_on || "[never]")}${r.auto_checked_on ? ` · source auto-checked ${esc(r.auto_checked_on)} (${esc(AUTO_LABEL[r.auto_status] || r.auto_status)})` : ""} · confidence ${esc(r.confidence)} ${stale ? `<span class="chip stale">Re-check due</span>` : ""}</div>
+        ${r.pilot_confirmed_on ? `<div class="muted">Last confirmed by a pilot report: ${esc(r.pilot_confirmed_on)}</div>` : ""}</div>
       ${r.flags || top.access ? `<div class="row"><b>Caveats</b><span class="muted">${esc([top.access, r.flags].filter(Boolean).join(" "))}</span></div>` : ""}
       ${others.length ? `<div class="row"><b>Also inside</b>${others.map(o => `<span class="chip">${esc(o.name)}: ${esc(statusOf(MAP.rules[o.rule]))}</span>`).join("")}</div>` : ""}
       <div class="row"><b>Boundary</b><span class="muted">${esc(top.geom_source)}</span></div>
+      ${hist.length ? `<div class="row"><b>History</b>${hist.slice(0, 5).map(x => `<div class="muted">${esc(x.date)}: ${esc(x.change)}</div>`).join("")}</div>` : ""}
     </details>`;
   }
   h += `<h3>Places you can fly nearby</h3>${spotsHtml({ lat, lon })}
-    <div class="btns"><button type="button" id="btn-report">Report a problem</button><button type="button" id="btn-share">Share this spot</button></div>
+    <div class="btns"><button type="button" id="btn-plan" class="primary-btn">Plan a flight</button><button type="button" id="btn-share">Share</button></div>
+    <div class="btns"><button type="button" id="btn-report">Report a problem</button><button type="button" id="btn-offer">Offer a launch spot</button></div>
     <p class="fine">Not legal advice. Always follow posted signs. <a href="about.html">About and sources</a> · <a target="_blank" rel="noopener" href="https://airaware.aloft.ai/?lat=${lat}&long=${lon}">Open in Aloft</a></p>`;
   $("#sheet-body").innerHTML = h; $("#sheet").scrollTop = 0;
   history.replaceState(null, "", `?lat=${lat.toFixed(5)}&long=${lon.toFixed(5)}`);
-  log("check", { area: top ? top.id : "none", st, how });
+  last.verdict = vc; window.__last = last;
+  log("check", { area: top ? top.id : "none", rule: r ? r.id : "", st, how, verdict: vc.slice(2), lat, lon });
 }
 
 // ---------- search ----------
@@ -247,6 +256,7 @@ function showResults(items) {
   ul.innerHTML = items.map((it, i) => `<li data-i="${i}">${esc(it.name)}<small>${esc(it.sub)}</small></li>`).join("");
   ul.hidden = !items.length; ul._items = items;
 }
+$("#q").addEventListener("change", () => log("search", {}));
 $("#q").addEventListener("input", e => {
   const q = e.target.value.trim().toLowerCase();
   showResults(q.length < 2 ? [] : INDEX.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8));
@@ -297,14 +307,18 @@ $("#btn-locate").onclick = () => {
 };
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-spot]");
-  if (s) { e.preventDefault(); const sp = SPOTS.find(x => x.r.id === s.dataset.spot); if (sp) { map.setView([sp.lat, sp.lon], 15); check(sp.lat, sp.lon, "spot"); } }
+  if (s) { e.preventDefault(); const sp = SPOTS.find(x => x.r.id === s.dataset.spot); if (sp) { log("spot", { spot:sp.r.id }); map.setView([sp.lat, sp.lon], 15); check(sp.lat, sp.lon, "spot"); } }
+  const d = e.target.closest("[data-dir]"); if (d) log("directions", { spot:d.dataset.dir });
   if (e.target.id === "btn-share") share();
   if (e.target.id === "btn-report") openReport();
+  if (e.target.id === "btn-offer") openReport("I can offer a launch spot");
+  if (e.target.id === "btn-plan" && window.openPlan) { log("plan", {}); window.openPlan(last); }
 });
 
 // ---------- share + report ----------
 async function share() {
   const url = location.href;
+  log("share", {});
   try { if (navigator.share) await navigator.share({ title:"Can I launch here?", url }); else { await navigator.clipboard.writeText(url); alert("Link copied."); } } catch (e) {}
 }
 function reportText(f) {
@@ -315,27 +329,65 @@ function reportText(f) {
     `Pilot type: ${pilot === "rec" ? "Recreational" : "Part 107"}`, `Contact: ${f.get("contact") || "(none)"}`,
     `Link: ${location.href}`, `Data: ${MAP.meta.osm_fetched}`].join("\n");
 }
-function openReport() {
+function openReport(kind) {
+  $("#report-form").reset();
+  if (kind) $(`#report-form input[value="${kind}"]`).checked = true;
   $("#report-where").textContent = last ? `${last.top ? last.top.name : "Unmapped spot"} · ${last.lat.toFixed(4)}, ${last.lon.toFixed(4)}` : "";
+  $("#report-status").textContent = "";
   $("#report").showModal();
 }
-$("#report-send").onclick = e => {
+function reportPayload(f) {
+  const l = last || {};
+  return { kind:f.get("kind"), details:f.get("details") || "", contact:f.get("contact") || "", lat:l.lat, lon:l.lon,
+    area:l.top ? l.top.name : "", area_id:l.top ? l.top.id : "", rule:l.r ? l.r.id : "", app_said:l.st || "",
+    verified_on:l.r ? l.r.verified_on : "", pilot, v:MAP.meta.osm_fetched };
+}
+$("#report-send").onclick = async e => {
+  e.preventDefault();
   const form = $("#report-form");
-  if (!form.reportValidity()) { e.preventDefault(); return; }
+  if (!form.reportValidity()) return;
+  const f = new FormData(form);
+  $("#report-status").textContent = "Sending...";
+  try {
+    const res = await fetch("/api/report", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(reportPayload(f)) });
+    if (!res.ok) throw new Error(res.status);
+    log("report", { st:f.get("kind").slice(0, 16) });
+    $("#report-status").textContent = "Thanks, it's in. To add a photo of the sign, use Email photo.";
+  } catch (err) {
+    $("#report-status").textContent = "Couldn't send (offline?). Use Email photo instead, or Copy text.";
+  }
+};
+$("#report-email").onclick = () => {
+  const form = $("#report-form");
+  if (!form.reportValidity()) return;
   const f = new FormData(form);
   location.href = `mailto:${REPORT_TO}?subject=${encodeURIComponent("Launch map report: " + f.get("kind"))}&body=${encodeURIComponent(reportText(f) + "\n\n[Attach a photo of the sign if you have one]")}`;
-  log("report", { kind:f.get("kind") });
 };
 $("#report-copy").onclick = async () => {
   try { await navigator.clipboard.writeText(reportText(new FormData($("#report-form")))); $("#report-copy").textContent = "Copied"; } catch (e) {}
 };
 
-// Usage log stays on this device. Page views go to Vercel Web Analytics (cookieless).
+// Anonymous usage events, batched and sent with sendBeacon (see About > Privacy). Location is rounded to ~1 km.
+const DEVICE = store.get("device", null) || (() => { const id = Math.random().toString(36).slice(2, 12); store.set("device", id); return id; })();
+const SESSION = Math.random().toString(36).slice(2, 12);
+let queue = [];
 function log(event, data) {
-  const a = store.get("usage", []); a.push({ t:Date.now(), event, ...data }); store.set("usage", a.slice(-500));
+  const e = { t:Date.now(), event, pilot, ...data };
+  if (e.lat != null) { e.lat = Math.round(e.lat * 100) / 100; e.lon = Math.round(e.lon * 100) / 100; }
+  queue.push(e);
+  if (queue.length >= 10) flush();
 }
+window.logEvent = log;
+function flush() {
+  if (!queue.length || location.protocol === "file:") return;
+  const body = JSON.stringify({ v:MAP.meta.osm_fetched, device:DEVICE, session:SESSION, events:queue.splice(0) });
+  try { navigator.sendBeacon ? navigator.sendBeacon("/api/event", new Blob([body], { type:"application/json" })) : fetch("/api/event", { method:"POST", body, keepalive:true }); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+addEventListener("pagehide", flush);
 
 // ---------- start ----------
+log("open", { how:new URLSearchParams(location.search).has("lat") ? "link" : "home" });
 $("#intro-spots").innerHTML = `<h3>Places you can fly near Palo Alto</h3>${spotsHtml({ lat:37.4419, lon:-122.1430 }, 3)}`;
 const q0 = new URLSearchParams(location.search);
 if (q0.get("lat") && q0.get("long")) { const lat = +q0.get("lat"), lon = +q0.get("long"); map.setView([lat, lon], 15); check(lat, lon, "link"); }

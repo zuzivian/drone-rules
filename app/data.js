@@ -7,19 +7,25 @@ window.PLACES = [
   "jurisdiction_type": "Private university policy",
   "takeoff_landing": "Prohibited",
   "overflight_note": "Also prohibited: policy covers flights 'within or above University lands'.",
-  "permit_path": "Third parties: none. Stanford students/staff: UFV Committee certificate of approval (allow 10+ business days); recreational flying requires a sanctioned club (Stanford Flight Club, formerly SUAVE) at pre-approved locations.",
-  "contact": "ufvcommittee@stanford.edu",
+  "permit_path": "Third parties: none. Stanford students and staff: fly recreationally through Stanford Flight Club, whose trained members may fly at pre-approved campus locations; Fly Days are every other Saturday at 10am and open to all students. Anything else needs a UFV Committee certificate of approval (allow 10+ business days).",
+  "contact": "ufvcommittee@stanford.edu; Stanford Flight Club (flightclub.groups.stanford.edu/fly-days)",
   "source_url": "https://doresearch.stanford.edu/policies/research-policy-handbook/environmental-health-and-safety/operation-unmanned-flying-vehicles",
+  "quote_url": "",
   "section_cite": "Research Policy Handbook 7.10, \u00a71 and \u00a75 (current version Jan 28, 2026)",
   "quote": "This policy prohibits Third Party flights from within or above University lands.",
   "verified_on": "2026-10-29",
   "confidence": "high",
-  "flags": "Stanford FAQ (Feb 6, 2026): SUAVE renamed Stanford Flight Club; extra restrictions at the Oval, Main Quad, Memorial Court, Central Energy Facility, SLAC, and near roads, hospitals and airports. Club members fly at two designated sites (see map).",
+  "flags": "Stanford FAQ (Feb 6, 2026): SUAVE renamed Stanford Flight Club; extra restrictions at the Oval, Main Quad, Memorial Court, Central Energy Facility, SLAC, and near roads, hospitals and airports. Club flying locations are not published, so they are not shown here.",
   "lat": 37.4275,
   "lon": -122.1697,
   "radius_m": 2500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "4ed127fcf7100132",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pa-openspace-foothills",
@@ -32,6 +38,7 @@ window.PLACES = [
   "permit_path": "[none found]",
   "contact": "Foothills ranger 650-329-2423",
   "source_url": "https://www.paloalto.gov/Departments/Community-Services/Parks-Open-Space-Golf-Division/Open-Space-Preserves/Rules-Regulations",
+  "quote_url": "",
   "section_cite": "City open space Rules & Regulations web page, 'General Reminders' (no code section cited; undated)",
   "quote": "Remote-controlled devices are not permitted.",
   "verified_on": "2026-10-29",
@@ -41,7 +48,12 @@ window.PLACES = [
   "lon": -122.1813,
   "radius_m": 1500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "2287b450b0ab72b8",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pa-openspace-arastradero",
@@ -54,6 +66,7 @@ window.PLACES = [
   "permit_path": "[none found]",
   "contact": "[Arastradero ranger contact]",
   "source_url": "https://www.paloalto.gov/Departments/Community-Services/Parks-Open-Space-Golf-Division/Open-Space-Preserves/Rules-Regulations",
+  "quote_url": "",
   "section_cite": "City open space Rules & Regulations web page (no code section cited; undated)",
   "quote": "Remote-controlled devices are not permitted.",
   "verified_on": "2026-10-29",
@@ -63,7 +76,12 @@ window.PLACES = [
   "lon": -122.153,
   "radius_m": 800,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "2287b450b0ab72b8",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pa-openspace-baylands",
@@ -76,6 +94,7 @@ window.PLACES = [
   "permit_path": "[none found]",
   "contact": "Baylands ranger 650-617-3156",
   "source_url": "https://www.paloalto.gov/Departments/Community-Services/Parks-Open-Space-Golf-Division/Open-Space-Preserves/Rules-Regulations",
+  "quote_url": "",
   "section_cite": "City open space Rules & Regulations web page (no code section cited; undated)",
   "quote": "Remote-controlled devices are not permitted.",
   "verified_on": "2026-10-29",
@@ -85,7 +104,12 @@ window.PLACES = [
   "lon": -122.108,
   "radius_m": 1500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "2287b450b0ab72b8",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pa-city-parks",
@@ -98,6 +122,7 @@ window.PLACES = [
   "permit_path": "[unknown; penalty schedule wording 'Unauthorized models' suggests a permit path]",
   "contact": "[Palo Alto Community Services]",
   "source_url": "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694",
+  "quote_url": "",
   "section_cite": "PAMC 22.04.200 'Models, kites' (text not loaded); Reso 9639 lists '22.04.200 Unauthorized models and kites in parks. 100'",
   "quote": "",
   "verified_on": "",
@@ -107,7 +132,12 @@ window.PLACES = [
   "lon": -122.1155,
   "radius_m": 300,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "blocked",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "mp-city-parks",
@@ -120,6 +150,7 @@ window.PLACES = [
   "permit_path": "Code reportedly allows 'designated areas' [none found]. Public-safety drones exempt.",
   "contact": "City 650-330-6600",
   "source_url": "https://menlopark.granicus.com/DocumentViewer.php?file=menlopark_a81b7ec71ddee7f53e5d8e8faf359485.pdf&view=1",
+  "quote_url": "https://www.menlopark.gov/files/sharedassets/public/v/1/agendas-and-minutes/city-council/2016-meetings/agenda/20160823-cc-agenda-packet.pdf",
   "section_cite": "MPMC 8.28.130(5), as amended by Ord. 1017 (adopted Aug 30, 2016); violation is an infraction (MPMC 1.12.010(b))",
   "quote": "(5) Motor-driven vehicles or models, including drones and unmanned aircraft systems, except in designated areas;",
   "verified_on": "2026-10-29",
@@ -129,7 +160,12 @@ window.PLACES = [
   "lon": -122.183,
   "radius_m": 300,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "3853d7519ce5fc3d",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "mp-bedwell",
@@ -142,6 +178,7 @@ window.PLACES = [
   "permit_path": "[none found]",
   "contact": "City 650-330-6600",
   "source_url": "https://www.menlopark.gov/Parks/Bedwell-Bayfront-Park",
+  "quote_url": "",
   "section_cite": "Bedwell Bayfront Park page, 'Park rules'; basis MPMC 8.28.130(5)",
   "quote": "No drones or other unmanned aircraft systems (UAS)",
   "verified_on": "2026-10-29",
@@ -151,7 +188,12 @@ window.PLACES = [
   "lon": -122.1735,
   "radius_m": 700,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "52801b56ff185c9a",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "mv-shoreline",
@@ -164,6 +206,7 @@ window.PLACES = [
   "permit_path": "[unknown; possibly city film/photo permit for commercial]",
   "contact": "[Shoreline office]",
   "source_url": "https://www.mountainview.gov/our-city/departments/community-services/shoreline-at-mountain-view/use-guidelines-and-permits",
+  "quote_url": "",
   "section_cite": "Reportedly MVCC \u00a738.18(j) (text not loaded)",
   "quote": "",
   "verified_on": "",
@@ -173,7 +216,12 @@ window.PLACES = [
   "lon": -122.086,
   "radius_m": 1200,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "blocked",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "sv-baylands",
@@ -186,6 +234,7 @@ window.PLACES = [
   "permit_path": "[unknown] AMA lists a Bayside RC Club field here (multirotor/FPV allowed per club listing).",
   "contact": "[Sunnyvale Parks]",
   "source_url": "https://www.sunnyvale.ca.gov/recreation-and-community/parks-and-trails/park-use-rules",
+  "quote_url": "",
   "section_cite": "[unknown]",
   "quote": "",
   "verified_on": "",
@@ -195,7 +244,12 @@ window.PLACES = [
   "lon": -122.017,
   "radius_m": 600,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "blocked",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "lah-byrne",
@@ -208,6 +262,7 @@ window.PLACES = [
   "permit_path": "Only if authorized by the City Manager or designee.",
   "contact": "Town 650-941-7222",
   "source_url": "https://losaltoshills.ca.gov/AgendaCenter/ViewFile/Minutes/_05202021-1794",
+  "quote_url": "",
   "section_cite": "LAHMC 12-1.04, Ord. 593 (adopted May 20, 2021, 5-0)",
   "quote": "Prohibition on Remote Control Cars and Drones in Byrne Preserve",
   "verified_on": "2026-10-29",
@@ -217,7 +272,12 @@ window.PLACES = [
   "lon": -122.14,
   "radius_m": 400,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "8460c8a5585a0ef7",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "midpen-rsa",
@@ -230,6 +290,7 @@ window.PLACES = [
   "permit_path": "Written permit in theory; Midpen permits page says drone use is not permitted.",
   "contact": "Midpen 650-691-1200",
   "source_url": "https://www.openspace.org/sites/default/files/District_Regulations.pdf",
+  "quote_url": "",
   "section_cite": "Midpen Regulations \u00a7409.4 Model Craft (Ord. 24-02, Jul 24, 2024)",
   "quote": "No person shall operate, or possess any self-propelled or remote controlled drones, model airplanes ... on, over, or into any portion of District Lands",
   "verified_on": "2026-10-29",
@@ -239,7 +300,12 @@ window.PLACES = [
   "lon": -122.095,
   "radius_m": 1500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "ac17e78ace5fccae",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "rsa-model-field",
@@ -252,6 +318,7 @@ window.PLACES = [
   "permit_path": "Model airplanes only, per field rules. Not a drone spot.",
   "contact": "Midpen 650-691-1200",
   "source_url": "https://www.openspace.org/sites/default/files/Model_Aircraft_Rules.pdf",
+  "quote_url": "",
   "section_cite": "Model Aircraft Rules (updated Jun 6, 2016); preserve page confirms",
   "quote": "Drones are prohibited.",
   "verified_on": "2026-10-29",
@@ -261,7 +328,12 @@ window.PLACES = [
   "lon": -122.0865,
   "radius_m": 150,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "17b74b8c5e1d54a4",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "midpen-windy-hill",
@@ -274,6 +346,7 @@ window.PLACES = [
   "permit_path": "Unpowered RC gliders only, by Midpen permit. No drones.",
   "contact": "Midpen 650-691-1200",
   "source_url": "https://www.openspace.org/preserves/windy-hill",
+  "quote_url": "",
   "section_cite": "Windy Hill preserve page; Midpen Regulations \u00a7409.4",
   "quote": "Drones, model airplanes and model rockets are NOT allowed.",
   "verified_on": "2026-10-29",
@@ -283,7 +356,12 @@ window.PLACES = [
   "lon": -122.245,
   "radius_m": 1200,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "a41a2e7e7296dbf7",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "osa-coyote-valley",
@@ -296,6 +374,7 @@ window.PLACES = [
   "permit_path": "Apply to the Authority for a UAS permit under \u00a711.01.04 (discretionary): VLOS, insurance or AMA membership, no flying over people, a set launch area. No UAS form; request through openspaceauthority.org/contact.",
   "contact": "[OSA contact]",
   "source_url": "https://www.openspaceauthority.org/sites/default/files/2024-11/BRD-015-02%20--%20Access%20and%20Use%20Regulations%20--%2002-22-2018%20--%20Reso%2018-10.pdf",
+  "quote_url": "",
   "section_cite": "OSA Access and Use Regulations \u00a711.01.02(A)-(B) (Reso 18-10, Feb 22, 2018)",
   "quote": "Launching, landing, or operating UAS from or on Authority Land is prohibited unless a Permit is granted by the Authority.",
   "verified_on": "2026-10-29",
@@ -305,7 +384,12 @@ window.PLACES = [
   "lon": -121.73,
   "radius_m": 2000,
   "closed_dates": "",
-  "spot": "yes"
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "a24ade88c7592397",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "scc-parks",
@@ -318,6 +402,7 @@ window.PLACES = [
   "permit_path": "[County reportedly runs model airfields at Coyote Creek Parkway and Rancho San Antonio]",
   "contact": "[SCC Parks]",
   "source_url": "https://library.municode.com/ca/santa_clara_county/codes/code_of_ordinances",
+  "quote_url": "",
   "section_cite": "Ord. Code Div. B14, reportedly \u00a7B14-33.2 (not read)",
   "quote": "",
   "verified_on": "",
@@ -327,7 +412,12 @@ window.PLACES = [
   "lon": -121.964,
   "radius_m": 500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "blocked",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "smc-huddart",
@@ -340,6 +430,7 @@ window.PLACES = [
   "permit_path": "[none stated]",
   "contact": "[SMC Parks]",
   "source_url": "https://www.smcgov.org/parks/rules-regulations",
+  "quote_url": "",
   "section_cite": "SMC Parks rules page, Rule 16 (ordinance basis, likely Ch. 3.68, not read; page undated)",
   "quote": "The operation of drones or other self-propelled model vehicles ... is prohibited in San Mateo County Parks.",
   "verified_on": "2026-10-29",
@@ -349,7 +440,12 @@ window.PLACES = [
   "lon": -122.293,
   "radius_m": 1000,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "038960b145e3af5f",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "smc-edgewood",
@@ -362,6 +458,7 @@ window.PLACES = [
   "permit_path": "[none stated]",
   "contact": "[SMC Parks]",
   "source_url": "https://www.smcgov.org/parks/rules-regulations",
+  "quote_url": "",
   "section_cite": "SMC Parks rules page, Rule 16",
   "quote": "The operation of drones or other self-propelled model vehicles ... is prohibited in San Mateo County Parks.",
   "verified_on": "2026-10-29",
@@ -371,7 +468,12 @@ window.PLACES = [
   "lon": -122.284,
   "radius_m": 800,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "038960b145e3af5f",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "ebrpd-tilden",
@@ -384,6 +486,7 @@ window.PLACES = [
   "permit_path": "None for drones (film permits have no drone exception, 2015 release). Unpowered RC gliders in designated areas at Coyote Hills, Mission Peak, Del Valle.",
   "contact": "[EBRPD]",
   "source_url": "https://www.ebparks.org/sites/default/files/Ord38-09052023FINAL.pdf",
+  "quote_url": "",
   "section_cite": "EBRPD Ord. 38 \u00a7409.3 (rev. 4/19/2016; ordinance amended 9/5/2023)",
   "quote": "Operate self-propelled (motor driven) Unmanned Aircraft System (UAS aka \"drone\") model aircraft",
   "verified_on": "2026-10-29",
@@ -393,7 +496,12 @@ window.PLACES = [
   "lon": -122.244,
   "radius_m": 2500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "98b75133feba5241",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "ebrpd-mission-peak",
@@ -406,6 +514,7 @@ window.PLACES = [
   "permit_path": "None for drones (film permits have no drone exception, 2015 release). Unpowered RC gliders in designated areas at Coyote Hills, Mission Peak, Del Valle.",
   "contact": "[EBRPD]",
   "source_url": "https://www.ebparks.org/sites/default/files/Ord38-09052023FINAL.pdf",
+  "quote_url": "",
   "section_cite": "EBRPD Ord. 38 \u00a7409.3 (rev. 4/19/2016; ordinance amended 9/5/2023)",
   "quote": "Operate self-propelled (motor driven) Unmanned Aircraft System (UAS aka \"drone\") model aircraft",
   "verified_on": "2026-10-29",
@@ -415,7 +524,12 @@ window.PLACES = [
   "lon": -121.88,
   "radius_m": 2000,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "98b75133feba5241",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "ebrpd-coyote-hills",
@@ -428,6 +542,7 @@ window.PLACES = [
   "permit_path": "None for drones (film permits have no drone exception, 2015 release). Unpowered RC gliders in designated areas at Coyote Hills, Mission Peak, Del Valle.",
   "contact": "[EBRPD]",
   "source_url": "https://www.ebparks.org/sites/default/files/Ord38-09052023FINAL.pdf",
+  "quote_url": "",
   "section_cite": "EBRPD Ord. 38 \u00a7409.3 (rev. 4/19/2016; ordinance amended 9/5/2023)",
   "quote": "Operate self-propelled (motor driven) Unmanned Aircraft System (UAS aka \"drone\") model aircraft",
   "verified_on": "2026-10-29",
@@ -437,7 +552,12 @@ window.PLACES = [
   "lon": -122.09,
   "radius_m": 1200,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "98b75133feba5241",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "sf-ggp",
@@ -450,6 +570,7 @@ window.PLACES = [
   "permit_path": "Film permit: licensed pilot, $2M aviation liability insurance, ranger (3 hr min). Often straight up-and-down only. No recreational path stated.",
   "contact": "RPDReservations@sfgov.org, 415-831-5500 x4",
   "source_url": "https://sfrecpark.org/428/Film-Video-and-Photo",
+  "quote_url": "",
   "section_cite": "SF Rec & Park film/photo permit page (undated); Park Code \u00a73.09 text not loaded",
   "quote": "any UAS flight that is on, from, within or over",
   "verified_on": "2026-10-29",
@@ -459,7 +580,12 @@ window.PLACES = [
   "lon": -122.4862,
   "radius_m": 2500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "24fefac8b67b5e9e",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "ggnra-general",
@@ -472,6 +598,7 @@ window.PLACES = [
   "permit_path": "Written approval of the NPS Regional Director.",
   "contact": "GGNRA comms center 415-561-5510",
   "source_url": "https://www.nps.gov/goga/learn/management/superintendents-compendium.htm",
+  "quote_url": "",
   "section_cite": "GGNRA Superintendent's Compendium 2025 (approved Dec 30, 2025), under 36 CFR 1.5",
   "quote": "Launching, landing, or operating an unmanned aircraft from or on lands and waters administered by the National Park Service within the boundaries of Golden Gate National Recreation Area is prohibited except as approved in writing by the Regional Director.",
   "verified_on": "2026-10-29",
@@ -481,7 +608,12 @@ window.PLACES = [
   "lon": -122.466,
   "radius_m": 1500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "c9f1dfdfa14c434c",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "ggnra-fort-funston",
@@ -494,6 +626,7 @@ window.PLACES = [
   "permit_path": "No permit; designated area under the compendium.",
   "contact": "GGNRA comms center 415-561-5510",
   "source_url": "https://www.nps.gov/goga/learn/management/superintendents-compendium.htm",
+  "quote_url": "",
   "section_cite": "GGNRA Superintendent's Compendium 2025, UAS designated areas",
   "quote": "",
   "verified_on": "2026-10-29",
@@ -503,7 +636,12 @@ window.PLACES = [
   "lon": -122.502,
   "radius_m": 400,
   "closed_dates": "",
-  "spot": "yes"
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "unchanged",
+  "source_hash": "c9f1dfdfa14c434c",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "ggnra-tick-point",
@@ -516,6 +654,7 @@ window.PLACES = [
   "permit_path": "No permit; designated area, coast-side shoulder past mile marker 7.0.",
   "contact": "GGNRA comms center 415-561-5510",
   "source_url": "https://www.nps.gov/goga/learn/management/superintendents-compendium.htm",
+  "quote_url": "",
   "section_cite": "GGNRA Superintendent's Compendium 2025, UAS designated areas",
   "quote": "except between February 1 and July 31",
   "verified_on": "2026-10-29",
@@ -525,7 +664,12 @@ window.PLACES = [
   "lon": -122.597,
   "radius_m": 300,
   "closed_dates": "02-01/07-31",
-  "spot": "yes"
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "c9f1dfdfa14c434c",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pore",
@@ -538,6 +682,7 @@ window.PLACES = [
   "permit_path": "Written approval of the Superintendent.",
   "contact": "[PORE]",
   "source_url": "https://www.nps.gov/pore/learn/management/lawsandpolicies_superintendents_compendium.htm",
+  "quote_url": "",
   "section_cite": "PORE Superintendent's Compendium (updated Nov 2025)",
   "quote": "Launching, landing, or operating an unmanned aircraft ... within the boundaries of Point Reyes National Seashore is prohibited except as approved in writing by the Superintendent.",
   "verified_on": "2026-10-29",
@@ -547,7 +692,12 @@ window.PLACES = [
   "lon": -122.88,
   "radius_m": 8000,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "57c9a05b84413955",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "sp-mt-tam",
@@ -560,6 +710,7 @@ window.PLACES = [
   "permit_path": "Written exemption request to District Superintendent [unconfirmed for this order].",
   "contact": "415-388-2070",
   "source_url": "https://www.parks.ca.gov/?page_id=471",
+  "quote_url": "",
   "section_cite": "Superintendent's Order 22-660-002 (cited on park page; order text not read)",
   "quote": "DRONES are prohibited at Mount Tamalpais State Park per Superintendent's Order 22-660-002.",
   "verified_on": "2026-10-29",
@@ -569,7 +720,12 @@ window.PLACES = [
   "lon": -122.6,
   "radius_m": 3000,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "error",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "marin-osd",
@@ -582,6 +738,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "[Marin County Parks]",
   "source_url": "https://parks.marincounty.gov",
+  "quote_url": "",
   "section_cite": "Reportedly MCOSD Code Appendix A (not read)",
   "quote": "",
   "verified_on": "",
@@ -591,7 +748,12 @@ window.PLACES = [
   "lon": -122.595,
   "radius_m": 1500,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "blocked",
+  "source_hash": "e40a054ba7e7f509",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "sp-seacliff",
@@ -604,6 +766,7 @@ window.PLACES = [
   "permit_path": "No permit; designated field.",
   "contact": "831-685-6500",
   "source_url": "https://www.parks.ca.gov/?page_id=543",
+  "quote_url": "",
   "section_cite": "Seacliff SB page; Santa Cruz District Superintendent Order 715-001-17 (May 2, 2017)",
   "quote": "DRONES are only allowed above the field on the southern end of the primary day use parking lot.",
   "verified_on": "2026-10-29",
@@ -613,7 +776,12 @@ window.PLACES = [
   "lon": -121.909,
   "radius_m": 200,
   "closed_dates": "",
-  "spot": "yes"
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "error",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "midpen-district",
@@ -626,6 +794,7 @@ window.PLACES = [
   "permit_path": "Written permit in theory; Midpen permits page says drone use is not permitted.",
   "contact": "Midpen 650-691-1200",
   "source_url": "https://www.openspace.org/sites/default/files/District_Regulations.pdf",
+  "quote_url": "",
   "section_cite": "Midpen Regulations \u00a7409.4 Model Craft (Ord. 24-02, Jul 24, 2024)",
   "quote": "No person shall operate, or possess any self-propelled or remote controlled drones, model airplanes ... on, over, or into any portion of District Lands",
   "verified_on": "2026-10-29",
@@ -635,7 +804,12 @@ window.PLACES = [
   "lon": -122.19,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "ac17e78ace5fccae",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pa-openspace-other",
@@ -648,6 +822,7 @@ window.PLACES = [
   "permit_path": "[none found]",
   "contact": "[Palo Alto Open Space]",
   "source_url": "https://www.paloalto.gov/Departments/Community-Services/Parks-Open-Space-Golf-Division/Neighborhood-Parks/Esther-Clark-Park",
+  "quote_url": "",
   "section_cite": "Esther Clark Park page, posted Park Rules (undated); listed as an Open Space Preserve in Park and Open Space Regulations R1-18 (eff. Apr 15, 2023)",
   "quote": "No remote-control devices, including devices such as boats, planes, quadcopters",
   "verified_on": "2026-10-29",
@@ -657,7 +832,12 @@ window.PLACES = [
   "lon": -122.128,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "426bc1d8f8cb40dd",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "smc-parks",
@@ -670,6 +850,7 @@ window.PLACES = [
   "permit_path": "[none stated]",
   "contact": "[SMC Parks]",
   "source_url": "https://www.smcgov.org/parks/rules-regulations",
+  "quote_url": "",
   "section_cite": "SMC Parks rules page, Rule 16",
   "quote": "The operation of drones or other self-propelled model vehicles ... is prohibited in San Mateo County Parks.",
   "verified_on": "2026-10-29",
@@ -679,7 +860,12 @@ window.PLACES = [
   "lon": -122.178,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "038960b145e3af5f",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "mv-city-parks",
@@ -692,6 +878,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -701,7 +888,12 @@ window.PLACES = [
   "lon": -122.09,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "los-altos-parks",
@@ -714,6 +906,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -723,7 +916,12 @@ window.PLACES = [
   "lon": -122.114,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "lah-parks",
@@ -736,6 +934,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "Town 650-941-7222",
   "source_url": "https://ecode360.com/44000696",
+  "quote_url": "",
   "section_cite": "LAH code 'Parks, Preserves and Public Areas'",
   "quote": "",
   "verified_on": "",
@@ -745,7 +944,12 @@ window.PLACES = [
   "lon": -122.14,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "unchanged",
+  "source_hash": "31bfa480d77c6e02",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "atherton-parks",
@@ -758,6 +962,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "Town of Atherton",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -767,7 +972,12 @@ window.PLACES = [
   "lon": -122.195,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "epa-parks",
@@ -780,6 +990,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -789,7 +1000,12 @@ window.PLACES = [
   "lon": -122.13,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pv-parks",
@@ -802,6 +1018,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -811,7 +1028,12 @@ window.PLACES = [
   "lon": -122.22,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "woodside-parks",
@@ -824,6 +1046,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -833,7 +1056,12 @@ window.PLACES = [
   "lon": -122.25,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "redwood-city-parks",
@@ -846,6 +1074,7 @@ window.PLACES = [
   "permit_path": "[unknown]",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -855,7 +1084,12 @@ window.PLACES = [
   "lon": -122.22,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "usfws-don-edwards",
@@ -868,6 +1102,7 @@ window.PLACES = [
   "permit_path": "Special use permit from the Refuge Manager.",
   "contact": "sfbaynwrc@fws.gov",
   "source_url": "https://www.fws.gov/refuge/don-edwards-san-francisco-bay/what-we-do/laws-regulations",
+  "quote_url": "",
   "section_cite": "50 CFR 27.34 (aircraft); FWS refuge laws and regulations page",
   "quote": "Launching, landing or disturbing wildlife by Uncrewed Aircraft Systems (drones) on national wildlife refuges is prohibited.",
   "verified_on": "2026-10-29",
@@ -877,7 +1112,12 @@ window.PLACES = [
   "lon": -122.08,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "4115d80770d706c5",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "pao-airport",
@@ -890,6 +1130,7 @@ window.PLACES = [
   "permit_path": "Written permission from the Airport Manager, (650) 329-2100.",
   "contact": "PAO Airport Manager (650) 329-2100",
   "source_url": "https://www.paloalto.gov/files/assets/public/v/1/public-works/palo-alto-airport/rules-and-regulations-pao.pdf",
+  "quote_url": "",
   "section_cite": "PAO Rules and Regulations 3.18 (12/01/2017)",
   "quote": "notifying and obtaining written permission from the Airport Manager to fly UAV or UAS Aircraft within protected airspace",
   "verified_on": "2026-10-29",
@@ -899,7 +1140,12 @@ window.PLACES = [
   "lon": -122.115,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "error",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "private-land",
@@ -912,6 +1158,7 @@ window.PLACES = [
   "permit_path": "Ask the property owner.",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -921,7 +1168,12 @@ window.PLACES = [
   "lon": -122.16,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "unknown-owner",
@@ -934,6 +1186,7 @@ window.PLACES = [
   "permit_path": "Find the owner first: could be a city park, HOA common area or private campus.",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -943,51 +1196,12 @@ window.PLACES = [
   "lon": -122.17,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
- },
- {
-  "id": "stanford-fc-lagunita",
-  "region": "Peninsula",
-  "landowner": "Stanford University",
-  "unit_name": "Lake Lagunita launch area (Flight Club)",
-  "jurisdiction_type": "Private university, club designated site",
-  "takeoff_landing": "Permit needed",
-  "overflight_note": "Club members may fly over the lake; avoid walking onto the lakebed (environmentally sensitive). Below 400 ft AGL.",
-  "permit_path": "Flight-certified Stanford Flight Club members only. Daytime; request via /flyday at least 1 hour before; notify Stanford LifeFlight the day before and the day of; bring a fire extinguisher. Or just come to a club Fly Day (Saturdays 10am to 12pm, about every 2 weeks).",
-  "contact": "Stanford Flight Club, #fly-day on the club Slack",
-  "source_url": "https://stanfordflightclub.slack.com/archives/CJHTZE9T8/p1765031068832969",
-  "section_cite": "Stanford Flight Club rules post (Dec 6, 2025; 2026 UFV Certificate of Permission attached Oct 16, 2026), under Research Policy Handbook 7.10",
-  "quote": "We are allowed to fly in two locations, at Lake Lagunita and at the Coyote Hill field.",
-  "verified_on": "2026-10-29",
-  "confidence": "high",
-  "flags": "Club rules post is members-only. Take off and land at the beach near the BBQ pits (marked at the lakeside firepit, approximate). Signs at the lake say model aircraft prohibited: carry the club certificate. The lake is outside the FAA facility map grid, but 0 ft PAO Class D cells start just north of it (toward Main Quad and the hospital helipads), so do not drift north.",
-  "lat": 37.42296,
-  "lon": -122.1737,
-  "radius_m": 0,
-  "closed_dates": "",
-  "spot": "yes"
- },
- {
-  "id": "stanford-fc-coyote-hill",
-  "region": "Peninsula",
-  "landowner": "Stanford University",
-  "unit_name": "Coyote Hill field (Flight Club)",
-  "jurisdiction_type": "Private university, club designated site",
-  "takeoff_landing": "Permit needed",
-  "overflight_note": "Do not fly over the sensitive land east of the dirt road, or over the Matadero Creek Trail along Page Mill Rd. Below 400 ft AGL.",
-  "permit_path": "Flight-certified Stanford Flight Club members only. Same conditions as Lake Lagunita. The gate is locked; the club gives the combination to certified pilots.",
-  "contact": "Stanford Flight Club, #fly-day on the club Slack",
-  "source_url": "https://stanfordflightclub.slack.com/archives/CJHTZE9T8/p1765031068832969",
-  "section_cite": "Stanford Flight Club rules post (Dec 6, 2025; 2026 UFV Certificate of Permission attached Oct 16, 2026), under Research Policy Handbook 7.10",
-  "quote": "We are allowed to fly in two locations, at Lake Lagunita and at the Coyote Hill field.",
-  "verified_on": "2026-10-29",
-  "confidence": "high",
-  "flags": "Field outline approximate: the east boundary (a dirt road) is not mapped. Club rules post is members-only.",
-  "lat": 37.3999,
-  "lon": -122.1547,
-  "radius_m": 0,
-  "closed_dates": "",
-  "spot": "yes"
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "other-public",
@@ -1000,6 +1214,7 @@ window.PLACES = [
   "permit_path": "Ask the owning agency shown on the map.",
   "contact": "",
   "source_url": "",
+  "quote_url": "",
   "section_cite": "",
   "quote": "",
   "verified_on": "",
@@ -1009,7 +1224,12 @@ window.PLACES = [
   "lon": -122.15,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "",
+  "auto_status": "",
+  "source_hash": "",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "epa-cooley-landing",
@@ -1022,6 +1242,7 @@ window.PLACES = [
   "permit_path": "Midpen written permit (in practice not issued for drones).",
   "contact": "EPA Parks 650-853-3100",
   "source_url": "https://www.cityofepa.org/parksrec/page/cooley-landing-park",
+  "quote_url": "",
   "section_cite": "City page; Midpen Regulations \u00a7409.4",
   "quote": "Cooley Landing Park is on the Ravenswood Open Space Preserve which is owned and operated by Midpenisula Open Space",
   "verified_on": "2026-10-29",
@@ -1031,7 +1252,12 @@ window.PLACES = [
   "lon": -122.125,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "3f8cc0b94f0da736",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "sccmas-coyote-creek",
@@ -1044,6 +1270,7 @@ window.PLACES = [
   "permit_path": "SCCMAS membership ($130/yr) plus AMA. AMA guests can fly one day with a member sponsor.",
   "contact": "sccmas.org",
   "source_url": "https://www.modelaircraft.org/site/santa-clara-county-model-aircraft-monterey-rd",
+  "quote_url": "",
   "section_cite": "AMA site listing (allows Multi-Rotor); SCCMAS 2022 safety rules; SCCMAS membership page",
   "quote": "AMA coverage and a current SCCMAS membership card present at the field is required to fly.",
   "verified_on": "2026-10-29",
@@ -1053,7 +1280,12 @@ window.PLACES = [
   "lon": -121.6817,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": "yes"
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "missing-quote",
+  "source_hash": "b6a9cfe96efa923b",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  },
  {
   "id": "atherton-holbrook",
@@ -1066,6 +1298,7 @@ window.PLACES = [
   "permit_path": "Hobby flying: none. Civil/commercial operators: Town Civil UAS operating permit (fee proposed at $150/day in 2017).",
   "contact": "Town of Atherton",
   "source_url": "https://athertonca.gov/DocumentCenter/View/4385/ITEM-17",
+  "quote_url": "https://www.athertonca.gov/DocumentCenter/View/3887/Item-15",
   "section_cite": "Atherton Municipal Code 9.06.060 (effective Apr 14, 2017)",
   "quote": "No person shall operate any Model UAS in Holbrook-Palmer Park.",
   "verified_on": "2026-10-29",
@@ -1075,6 +1308,95 @@ window.PLACES = [
   "lon": -122.205,
   "radius_m": 0,
   "closed_dates": "",
-  "spot": ""
+  "spot": "",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "c747b92e67f60306",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
+ },
+ {
+  "id": "sacrc-union-city",
+  "region": "East Bay",
+  "landowner": "[not stated] (field run by SACRC)",
+  "unit_name": "SACRC Lou Haynie Field (Union City)",
+  "jurisdiction_type": "Club field, FAA FRIA",
+  "takeoff_landing": "Permit needed",
+  "overflight_note": "Multirotors fly from the far north end of the pit. FPV pilots must have an observer.",
+  "permit_path": "AMA membership plus SACRC badge. AMA guests may fly up to three visits with a SACRC member; only members get the gate code.",
+  "contact": "sacrc.org/field",
+  "source_url": "https://www.modelaircraft.org/site/southern-alameda-county-radio-controllers-lou-haynie-memorial-flying-field",
+  "quote_url": "",
+  "section_cite": "AMA site listing (Multi-Rotor); SACRC Field Operating Rules (Apr 2023)",
+  "quote": "Multirotors may be flown from the far north end of the pit",
+  "verified_on": "2026-10-30",
+  "confidence": "high",
+  "flags": "Quote is from the club field rules PDF (sacrc.org); landowner not stated.",
+  "lat": 37.586911,
+  "lon": -122.090026,
+  "radius_m": 0,
+  "closed_dates": "",
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "missing-quote",
+  "source_hash": "032dee186ee69936",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
+ },
+ {
+  "id": "ebrc-livermore",
+  "region": "East Bay",
+  "landowner": "[not stated] (field run by East Bay RC)",
+  "unit_name": "East Bay RC field, Laughlin Rd (Livermore)",
+  "jurisdiction_type": "Club field, FAA FRIA",
+  "takeoff_landing": "Permit needed",
+  "overflight_note": "Electric only. Multirotors are flown under the club heli rules.",
+  "permit_path": "EBRC membership (new members need a sponsor), or AMA guest with a member escort, two visits per year.",
+  "contact": "eastbayrc.net",
+  "source_url": "https://www.modelaircraft.org/site/east-bay-radio-controllers-laughlin-rd",
+  "quote_url": "",
+  "section_cite": "AMA site listing; EBRC Field Rules (Jul 21, 2013)",
+  "quote": "all rotor type aircraft are considered to be helis. Tri copter, quad, hex, etc.",
+  "verified_on": "2026-10-30",
+  "confidence": "medium",
+  "flags": "Club rules are from 2013. Quote is from the club rules PDF.",
+  "lat": 37.72313,
+  "lon": -121.704019,
+  "radius_m": 0,
+  "closed_dates": "",
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "missing-quote",
+  "source_hash": "40508f60c84df042",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
+ },
+ {
+  "id": "sfds-treasure-island",
+  "region": "San Francisco",
+  "landowner": "[not stated] (Treasure Island GAA Fields)",
+  "unit_name": "SF Drone School field (Treasure Island)",
+  "jurisdiction_type": "Club field, FAA FRIA",
+  "takeoff_landing": "Permit needed",
+  "overflight_note": "300 ft ceiling at the field. Gated.",
+  "permit_path": "AMA membership plus a club sponsor (small club, about 6 members).",
+  "contact": "sfdroneschool.com",
+  "source_url": "https://www.modelaircraft.org/club/sf-drone-school",
+  "quote_url": "",
+  "section_cite": "AMA club listing (activities include Multi-Rotor, FPV)",
+  "quote": "Open membership, Guest pilots welcome, AMA membership required, Club sponsor required",
+  "verified_on": "2026-10-30",
+  "confidence": "medium",
+  "flags": "Landowner and owner permission not confirmed.",
+  "lat": 37.827676,
+  "lon": -122.371598,
+  "radius_m": 0,
+  "closed_dates": "",
+  "spot": "yes",
+  "auto_checked_on": "2026-10-29",
+  "auto_status": "match",
+  "source_hash": "b380a85728130c8b",
+  "pilot_confirmed_on": "",
+  "pilot_reports": ""
  }
 ];

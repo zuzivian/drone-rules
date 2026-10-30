@@ -68,10 +68,25 @@ blockquote { margin:6px 0; padding:6px 10px; border-left:3px solid #d0d5dd; colo
 .spot-pin { width:22px; height:22px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); border:2px solid #fff; box-shadow:0 1px 4px #10182866; }
 
 /* report dialog */
-dialog { border:0; border-radius:16px; padding:16px; width:min(420px, 94vw); box-shadow:0 10px 40px #10182866; }
+dialog { border:0; border-radius:16px; padding:16px; width:min(420px, 94vw); box-shadow:0 10px 40px #10182866;
+  max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; }
 dialog::backdrop { background:#10182866; }
 dialog h3 { margin:0 0 4px; } fieldset { border:0; padding:0; margin:8px 0; } fieldset label { display:block; padding:6px 0; font-size:14px; }
 dialog textarea, dialog input[type=text] { width:100%; font:inherit; font-size:16px; padding:8px; border:1px solid #d0d5dd; border-radius:8px; margin:4px 0; }
 .actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
 .actions button { font:inherit; padding:9px 12px; border-radius:8px; border:1px solid #d0d5dd; background:#fff; }
 .actions .primary { background:var(--blue); color:#fff; border:0; }
+
+/* plan + card */
+.btns .primary-btn { background:var(--blue); color:#fff; border:0; font-weight:600; }
+#plan label { display:block; margin:6px 0 10px; } #plan input[type=datetime-local] { font:inherit; font-size:16px; padding:6px 8px; border:1px solid #d0d5dd; border-radius:8px; margin-left:6px; }
+.card-dialog { width:min(520px, 96vw); }
+.card-head { display:flex; justify-content:space-between; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:#475467; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:8px; }
+@media print {
+  body > *:not(#card) { display:none !important; }
+  #card { position:static; box-shadow:none; width:100%; max-width:none; padding:0; }
+  #card::backdrop { display:none; }
+  .no-print { display:none !important; }
+  .verdict, .ic { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+.card-dialog .muted, .card-dialog .fine { overflow-wrap:anywhere; }
