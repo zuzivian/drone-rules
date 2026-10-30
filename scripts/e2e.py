@@ -112,10 +112,13 @@ with sync_playwright() as p:
 
     # Live TFR over Lagunita, served by the fixture server on the next port
     tfr_base = BASE.replace(":8765", ":8766")
-    page.goto(tfr_base + "?lat=37.42296&long=-122.17370", wait_until="networkidle")
-    page.wait_for_function("document.querySelector('.verdict b') && document.querySelector('.verdict b').innerText.startsWith('No.')", timeout=8000)
-    ok("TEST VIP" in page.locator("#sheet").inner_text(), "active TFR fixture turns Lagunita into a No")
-    page.screenshot(path=f"{SHOTS}/e2e-tfr.png")
+    if "localhost" not in BASE:
+        print("SKIP active TFR fixture (local only)")
+    else:
+      page.goto(tfr_base + "?lat=37.42296&long=-122.17370", wait_until="networkidle")
+      page.wait_for_function("document.querySelector('.verdict b') && document.querySelector('.verdict b').innerText.startsWith('No.')", timeout=8000)
+      ok("TEST VIP" in page.locator("#sheet").inner_text(), "active TFR fixture turns Lagunita into a No")
+      page.screenshot(path=f"{SHOTS}/e2e-tfr.png")
 
     real = [e for e in errors if "_vercel/insights" not in e]
     ok(not real, f"no console/page errors {real[:3]}")
