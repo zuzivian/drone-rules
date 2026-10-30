@@ -7,7 +7,9 @@ Free, mobile, no-login lookup: "can I take off or land here, and where is the ne
 - `app/index.html`: map view (Palo Alto area). Tap anywhere: the smallest mapped area containing the point decides the answer.
 - `app/list.html`: the original list view (whole dataset).
 - `scripts/build_map.py`: turns `data/raw/` (CPAD public lands, Stanford lands, OSM, FAA facility map and national-security restrictions) plus `data/cautions.json` into `app/map-data.js`, assigning each area a rule id from `rules.csv`.
-- `app/app.js` / `app.css`: the map app. `app/sw.js`: offline cache. `api/tfr.js`: Vercel function that proxies live FAA TFRs (tfr.faa.gov has no CORS).
+- `app/app.js` / `app.css`: the map app. `app/plan.js`: flight plan + flight card. `app/sw.js`: offline cache (version set by the build).
+- `api/tfr.js`: live FAA TFR proxy. `api/event.js`, `api/report.js`: anonymous usage events and pilot reports into a private Vercel Blob store.
+- `scripts/weekly.py`, `scripts/blob_pull.js`, `.github/workflows/weekly.yml`: the automated weekly refresh, source re-check, usage roll-up, test, deploy and report.
 - `scripts/serve.py`: local server with production headers and a stubbed `/api/tfr`. `scripts/e2e.py`: Playwright test in installed Chrome (phone emulation, fake GPS, offline).
 - `docs/summary.md`: what was verified and what wasn't, plus risks.
 - `docs/interviews.md`: pilot interview script and outreach drafts.
@@ -26,10 +28,13 @@ Vercel project imported from this repo; `vercel.json` serves `app/` with no buil
 
 ## Map data
 - Public land: CPAD 2026a holdings (GreenInfo Network) with owning agency and access type. Stanford: SCC "Government Jurisdictions On Stanford Lands". OSM (ODbL) only for the airport and named parks CPAD lacks. Fetched 2026-10-29; queries in NOTES.md.
-- Decision rule: if you're inside a club launch site, it decides; otherwise the most restrictive area you're in decides (a city park on Stanford land follows Stanford).
+- Decision rule: if you're inside a designated launch site (kind `launch_site`), it decides; otherwise the most restrictive area you're in decides (a city park on Stanford land follows Stanford).
 - Airspace: FAA UAS Facility Map grid (effective 10/1/2026; refresh every 56-day cycle), FAA National Security UAS Flight Restrictions, Stanford Stadium sporting-event TFR (`data/cautions.json`), live TFRs via `/api/tfr`.
 - Basemap: tile.openstreetmap.org (fine for a low-traffic beta; switch to a keyed provider before real launch, per the OSM tile usage policy).
 - Assignment rules live in `build_map.py`: named city parks get their city's rule, Midpen-operated preserves get Midpen's, unnamed green space is "owner unknown", Meta/HOA-type land is private.
+
+## Weekly automation
+Runs every Monday in GitHub Actions (or Actions > weekly > Run workflow). It may refresh data and the machine columns in `rules.csv` (`auto_checked_on`, `auto_status`, `source_hash`, `pilot_confirmed_on`, `pilot_reports`) and deploy if tests pass. It never changes a rule's legal status; anything needing judgment goes to the weekly issue, or to a PR from the optional review agent.
 
 ## Rules the app enforces
 - Three states: Prohibited / Permitted or Permit needed / Not verified.

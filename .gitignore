@@ -2,5 +2,5 @@
 .env
 *.local
 __pycache__/
-dl/
 scripts/pdftxt.py
+node_modules/

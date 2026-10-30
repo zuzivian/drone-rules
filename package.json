@@ -1,0 +1,9 @@
+{
+  "name": "drone-rules",
+  "private": true,
+  "description": "Can I launch here? Vercel functions (api/) for live TFRs and anonymous usage/report logging.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@vercel/blob": "^2.8.2"
+  }
+}

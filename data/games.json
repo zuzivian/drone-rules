@@ -1,0 +1,32 @@
+[
+ {
+  "name": "Stanford vs. Hawai'i",
+  "kickoff": "2026-08-29T23:00:00+00:00",
+  "tbd": false
+ },
+ {
+  "name": "Stanford vs. Miami",
+  "kickoff": "2026-09-05T01:00:00+00:00",
+  "tbd": false
+ },
+ {
+  "name": "Stanford vs. Georgia Tech",
+  "kickoff": "2026-09-27T02:30:00+00:00",
+  "tbd": false
+ },
+ {
+  "name": "Stanford vs. Elon",
+  "kickoff": "2026-10-17T23:30:00+00:00",
+  "tbd": false
+ },
+ {
+  "name": "Stanford vs. North Carolina St.",
+  "kickoff": "2026-10-24T02:30:00+00:00",
+  "tbd": false
+ },
+ {
+  "name": "Stanford vs. SMU",
+  "kickoff": "2026-11-28T20:00:00+00:00",
+  "tbd": true
+ }
+]

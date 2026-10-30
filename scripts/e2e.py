@@ -4,6 +4,7 @@ Usage (server running via scripts/serve.py):
   uv run --with playwright python -I scripts/e2e.py [base_url] [shots_dir]
 Uses the installed Google Chrome (channel="chrome"), so no browser download.
 """
+import os
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -23,7 +24,9 @@ def verdict(page):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel="chrome", headless=True)
+    # Locally use the installed Chrome; in CI set E2E_CHANNEL="" to use Playwright's bundled Chromium.
+    channel = os.environ.get("E2E_CHANNEL", "chrome") or None
+    browser = p.chromium.launch(channel=channel, headless=True)
     phone = p.devices["iPhone 13"]
     ctx = browser.new_context(**phone, geolocation={"latitude": 37.44420, "longitude": -122.14130, "accuracy": 12},
                               permissions=["geolocation"], service_workers="allow")
@@ -45,8 +48,8 @@ with sync_playwright() as p:
 
     # Deep links: prohibited, club site with 0 ft conflict, club site in uncontrolled airspace
     cases = [("Foothills", "?lat=37.35270&long=-122.17300", "No."),
-             ("Lagunita club site", "?lat=37.42296&long=-122.17370", "Only with permission, then up to 400 ft"),
-             ("Coyote Hill club site", "?lat=37.39990&long=-122.15470", "Only with permission, then up to 400 ft"),
+             ("Lake Lagunita (Stanford land, club sites not published)", "?lat=37.42296&long=-122.17370", "No."),
+             ("Coyote Hill (Stanford land)", "?lat=37.39990&long=-122.15470", "No."),
              ("Bedwell", "?lat=37.49350&long=-122.17350", "No."),
              ("Downtown street", "?lat=37.44400&long=-122.16100", "Unknown")]
     for name, q, want in cases:
@@ -54,7 +57,7 @@ with sync_playwright() as p:
         v = verdict(page)
         ok(v.startswith(want), f"{name}: '{v}'")
     page.goto(BASE + "?lat=37.39990&long=-122.15470", wait_until="networkidle")
-    ok("football" in page.locator(".verdict").inner_text(), "Coyote Hill verdict notes the stadium game-day TFR")
+    ok("Stanford Stadium game-day TFR" in page.locator(".checks").inner_text(), "stadium game-day TFR listed within 3 nm")
     ok("none active nearby" in page.locator("#sheet").inner_text(), "live TFR status shown")
     page.screenshot(path=f"{SHOTS}/e2e-coyote.png")
     m = page.evaluate("() => { const c = MAP.cautions.find(c => c.outer && c.name.includes('Moffett')); const r = c.outer[0]; return r.reduce((s,p)=>[s[0]+p[0]/r.length,s[1]+p[1]/r.length],[0,0]); }")
@@ -92,13 +95,48 @@ with sync_playwright() as p:
     ok("Mitchell" in page.locator("#sheet h2").inner_text(), "search 'mitch' opens Mitchell Park")
     page.screenshot(path=f"{SHOTS}/e2e-search.png")
 
-    # Report dialog builds a mailto
+    # Report goes to /api/report
     page.click("#btn-report")
     page.check("input[value='I was stopped or told no']")
     page.fill("textarea[name=details]", "Ranger said no drones")
-    page.click("#report-copy")
-    ok(page.locator("#report-copy").inner_text() in ("Copied", "Copy text"), "report copy button responds")
+    page.click("#report-send")
+    page.wait_for_selector("#report-status:has-text('Thanks')", timeout=8000)
+    ok(True, "report sent to /api/report")
     page.keyboard.press("Escape")
+
+    # Flight plan + card at Foothills (prohibited): checklist, weather row, card opens
+    page.goto(BASE + "?lat=37.35270&long=-122.17300", wait_until="networkidle")
+    page.click("#btn-plan")
+    page.wait_for_selector("#plan-body .check", timeout=15000)
+    plan_text = page.locator("#plan-body").inner_text()
+    ok("Don't fly" in plan_text and "Daylight" in plan_text or "Night" in plan_text or "Twilight" in plan_text, "plan shows overall + daylight")
+    ok("Weather" in plan_text, "plan includes a weather row")
+    page.screenshot(path=f"{SHOTS}/e2e-plan.png")
+    page.click("#plan-card")
+    page.wait_for_selector("#card-body .card-head", timeout=10000)
+    ok("flight card" in page.locator("#card-body").inner_text().lower(), "flight card opens")
+    page.screenshot(path=f"{SHOTS}/e2e-card.png")
+    page.keyboard.press("Escape")
+
+    # Game day: plan at Rinconada (inside 3 nm of the stadium) during the next home game, if the schedule has one
+    g = page.evaluate("() => (MAP.games || []).find(g => !g.tbd && new Date(g.kickoff) > new Date(Date.now() - 864e5 * 400))")
+    if g:
+        page.goto(BASE + "?lat=37.44420&long=-122.14130", wait_until="networkidle")
+        page.click("#btn-plan")
+        page.wait_for_selector("#plan-body .check", timeout=15000)
+        page.evaluate("k => { const t = new Date(new Date(k).getTime() + 30*60000); const p = n => String(n).padStart(2,'0'); const el = document.querySelector('#plan-when'); el.value = `${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}T${p(t.getHours())}:${p(t.getMinutes())}`; el.dispatchEvent(new Event('change')); }", g["kickoff"])
+        page.wait_for_selector("#plan-body :text('Game day')", timeout=15000)
+        ok(True, f"game-day restriction shown for {g['name']}")
+        page.keyboard.press("Escape")
+
+    # Usage events reach /api/event (flushed when the page is hidden)
+    page.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+    page.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value:'hidden', configurable:true }); document.dispatchEvent(new Event('visibilitychange')); }")
+    if "localhost" in BASE:
+        posts = page.evaluate("async () => (await (await fetch('/api/_posts')).json())")
+        evs = [e for p in posts if p["path"].startswith("/api/event") for e in p["body"].get("events", [])]
+        ok(any(e["event"] == "check" for e in evs) and all(e.get("lat") is None or round(e["lat"], 2) == e["lat"] for e in evs), f"usage events posted, location rounded ({len(evs)} events)")
+        ok(any(p["path"].startswith("/api/report") for p in posts), "report payload received")
 
     # Offline: service worker should serve the app after one visit
     page.goto(BASE, wait_until="networkidle")
@@ -116,7 +154,7 @@ with sync_playwright() as p:
         print("SKIP active TFR fixture (local only)")
     else:
       page.goto(tfr_base + "?lat=37.42296&long=-122.17370", wait_until="networkidle")
-      page.wait_for_function("document.querySelector('.verdict b') && document.querySelector('.verdict b').innerText.startsWith('No.')", timeout=8000)
+      page.wait_for_selector(".verdict b:has-text('Federal flight restriction')", timeout=8000)
       ok("TEST VIP" in page.locator("#sheet").inner_text(), "active TFR fixture turns Lagunita into a No")
       page.screenshot(path=f"{SHOTS}/e2e-tfr.png")
 

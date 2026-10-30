@@ -8,16 +8,28 @@
   2. Nat approves the outreach drafts, then interviews (target 8 to 10).
   3. Swap point+radius for real park polygons. Add an error-report link. Phone-test "Use my location" on the live site.
 
+## Automation + next-5 (2026-10-30)
+- Weekly job: .github/workflows/weekly.yml (Mondays 14:17 UTC, or run manually). Steps: weekly.py fetch (OSM, CPAD, Stanford lands, FAA grid, NSUFR, FRIA, gostanford.com schedule), weekly.py check (re-open every source_url or quote_url; auto_status match/missing-quote/changed/blocked), blob_pull.js + weekly.py usage (anonymous events + reports from the private Vercel Blob store), rebuild, Playwright e2e, weekly.py report, commit + deploy hook, summary issue (label weekly). If a data fetch fails or shrinks >20%, it holds the refresh in a PR instead of deploying.
+- The job never changes takeoff_landing/quote/confidence/verified_on. Optional review job (needs ANTHROPIC_API_KEY secret) researches flagged rows and opens a PR; never merges.
+- Staleness: lastChecked = max(verified_on, auto_checked_on if auto_status == match). 27 of 32 cited rules auto-verify today.
+- Secrets needed in GitHub (not yet set, blocked for the agent): BLOB_READ_WRITE_TOKEN, VERCEL_DEPLOY_HOOK; optional ANTHROPIC_API_KEY.
+- Vercel: private Blob store drone-rules-private (store_4JZRxz8K96LHpEU3) connected to the project; deploy hook "weekly-job" on main.
+- Usage events: /api/event (sendBeacon batches; lat/lon rounded to 2 dp; random device id; no IP). Reports: /api/report (kept private, never committed; contact info stays in Blob).
+- Flight plan + card: app/plan.js (daylight via NOAA formula, Open-Meteo wind, stadium game windows from data/games.json, paperwork). Card deep link ?lat&long&t=ISO&card=1.
+- Per-rule history comes from git log of data/rules.csv (build_map.py rule_history); service worker VERSION is a content hash set by build_map.py.
+- New spots: SACRC Union City, East Bay RC Livermore, SF Drone School Treasure Island (all members only). SBSS Coyote Hills / Mission Peak are inside EBRPD (no drones).
+- Outreach drafts in docs/outreach-drafts.md (field day, clerks, legal read). Not sent.
+
 ## Usability pass (2026-10-29, later)
 - One combined verdict (landowner + FAA grid + national security + stadium TFR + live TFRs), Recreational/Part 107 toggle.
-- Places you can fly: Stanford Flight Club sites (Lake Lagunita beach, Coyote Hill field, from the club's #fly-day rules post, Dec 2025, updated Oct 16 2026), SCCMAS Coyote Creek, OSA by permit, Fort Funston, Tick Point, Seacliff.
-- Lake Lagunita is outside the FAA grid; 0 ft PAO cells start just north of it.
+- Places you can fly: SCCMAS Coyote Creek, OSA by permit, Fort Funston, Tick Point, Seacliff.
+- Stanford Flight Club sites were removed (2026-10-30, Nat's call): their locations and rules come only from the members-only Slack, so the public site cites only Stanford's public FAQ and the public Fly Days page. Never publish members-only club info.
 - Field-ready: GPS accuracy, near-boundary warning (40 m or GPS accuracy), park/address search (Nominatim, on submit only), offline service worker, home-screen manifest.
 - Trust loop: Report a problem (mailto to REPORT_TO in app.js), staleness (90 days re-check chip, 180 days Permitted becomes Not verified), About page with privacy and draft disclaimer [not lawyer-reviewed].
 - Vercel Web Analytics: script tag is in index.html, but it must be enabled in the Vercel dashboard (API doesn't expose it).
 - Refetch CPAD: gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/0/query (bbox envelope, outSR=4326, f=geojson). Stanford lands: services2.arcgis.com/tcv2cMrq63AgvbHF/arcgis/rest/services/Stanford_Data_Layers/FeatureServer/1. NSUFR: services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0.
 - Bump VERSION in app/sw.js whenever data or app files change.
-- Untracked agent leftovers: dl/ (downloaded PDFs) and scripts/pdftxt.py are gitignored; delete when Nat OKs.
+- dl/ deleted 2026-10-30 (Nat OK). scripts/pdftxt.py still gitignored (not shipped).
 
 ## Map prototype (2026-10-29)
 - index.html is now a Leaflet map of the Palo Alto area (186 areas, 187 FAA grid cells). Old list view is list.html.

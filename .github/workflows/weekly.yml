@@ -1,0 +1,133 @@
+# Weekly maintenance: refresh public data, re-check every rule's source, fold in usage + pilot reports,
+# rebuild, test in a real browser, deploy, and post a summary issue. Optional: an AI review agent opens a PR
+# for anything that needs judgment (it never edits main directly).
+#
+# Secrets: BLOB_READ_WRITE_TOKEN (Vercel Blob, usage + reports), VERCEL_DEPLOY_HOOK (deploy after bot commits),
+#          ANTHROPIC_API_KEY (optional, enables the review agent).
+name: weekly
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"   # Mondays 14:17 UTC (7:17am Pacific in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency: weekly
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+    outputs:
+      review_needed: ${{ steps.guard.outputs.review_needed }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # full history: build_map.py derives per-rule change history from git
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Install
+        run: |
+          npm ci --no-audit --no-fund
+          pip install pypdf playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Refresh public data (OSM, CPAD, Stanford lands, FAA, schedule)
+        run: python -I scripts/weekly.py fetch
+      - name: Re-check rule sources
+        run: python -I scripts/weekly.py check
+      - name: Usage and pilot reports
+        if: env.BLOB_READ_WRITE_TOKEN != ''
+        run: |
+          node scripts/blob_pull.js "$(date -u -d '7 days ago' +%F)" > /tmp/export.json
+          python -I scripts/weekly.py usage /tmp/export.json
+      - name: Rebuild
+        run: |
+          python -I scripts/build.py
+          python -I scripts/build_map.py
+
+      - name: Browser tests
+        env: { E2E_CHANNEL: "" }
+        run: |
+          python -I scripts/serve.py 8765 &
+          echo '[{"id":"1","notam":"9/9999","name":"TEST VIP over Stanford","detail":"VIP restriction in CA. Drones are prohibited inside unless the NOTAM allows them","outer":[[[-122.20,37.40],[-122.15,37.40],[-122.15,37.44],[-122.20,37.44],[-122.20,37.40]]],"inner":[]}]' > /tmp/tfr_fixture.json
+          python -I scripts/serve.py 8766 /tmp/tfr_fixture.json &
+          sleep 2
+          mkdir -p /tmp/shots
+          python -I scripts/e2e.py http://localhost:8765/ /tmp/shots
+
+      - name: Report
+        id: guard
+        run: |
+          python -I scripts/weekly.py report > /dev/null
+          echo "auto_deploy=$(jq -r .auto_deploy data/weekly/guard.json)" >> "$GITHUB_OUTPUT"
+          echo "review_needed=$(jq -r .review_needed data/weekly/guard.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "drone-rules-bot"
+          git config user.email "drone-rules-bot@users.noreply.github.com"
+          git add -A data app
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          if [ "${{ steps.guard.outputs.auto_deploy }}" = "true" ]; then
+            git commit -m "Weekly data refresh $(date -u +%F)"
+            git push
+            if [ -n "$HOOK" ]; then curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy triggered"; fi
+          else
+            BR="weekly/$(date -u +%F)"
+            git checkout -b "$BR"
+            git commit -m "Weekly data refresh $(date -u +%F) (held for review)"
+            git push -u origin "$BR"
+            gh pr create --title "Weekly data refresh $(date -u +%F) (held)" --body-file "data/weekly/$(date -u +%F).md"
+          fi
+
+      - name: Summary issue
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh label create weekly --color 1849a9 --description "Weekly maintenance report" 2>/dev/null || true
+          gh issue create --title "Weekly check $(date -u +%F)" --label weekly --body-file "data/weekly/$(date -u +%F).md"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: /tmp/shots, retention-days: 14 }
+
+  # Optional: research flagged sources and pilot reports, then open a PR with proposed sheet edits.
+  review:
+    needs: maintain
+    if: needs.maintain.outputs.review_needed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Check for API key
+        id: key
+        env: { KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+        run: echo "present=$([ -n "$KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: anthropics/claude-code-action@v1
+        if: steps.key.outputs.present == 'true'
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You maintain data/rules.csv for a drone launch-rules map (see README.md and NOTES.md).
+            Read the newest data/weekly/*.md report and data/weekly/check.json and data/weekly/review.json.
+            For each rule flagged missing-quote, changed or page-edited, and each pilot report:
+            1. Read the official source page (no bot-block workarounds: if a site blocks you, say so and move on).
+            2. If the rule still says the same thing, update quote (or quote_url) so the weekly check can match it, and set verified_on to today.
+            3. If the rule changed, update takeoff_landing, overflight_note, permit_path, quote, section_cite and verified_on, and explain in the PR.
+            Hard rules: never mark anything Permitted or Permit needed without a primary-source quote; never present unverified
+            information as fact (use Not verified); never publish members-only or private information; never contact anyone.
+            Edit only data/rules.csv, then run `python -I scripts/build.py && python -I scripts/build_map.py`.
+            Open a pull request titled "Review: weekly flags <date>" listing each change with its source URL. Do not merge it.
+          claude_args: --allowedTools "Read,Edit,Write,Grep,Glob,WebFetch,WebSearch,Bash(python -I scripts/*),Bash(git *),Bash(gh pr *)"

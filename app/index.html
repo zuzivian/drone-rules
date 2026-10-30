@@ -63,23 +63,46 @@
       <label><input type="radio" name="kind" value="Boundary is wrong"> The boundary is in the wrong place</label>
       <label><input type="radio" name="kind" value="I was stopped or told no"> I was stopped or told no here</label>
       <label><input type="radio" name="kind" value="I flew here with no issue"> I flew here with no issue</label>
+      <label><input type="radio" name="kind" value="I can offer a launch spot"> I own or manage land where pilots could launch</label>
       <label><input type="radio" name="kind" value="Other"> Something else</label>
     </fieldset>
     <textarea name="details" rows="3" placeholder="What happened? What does the posted sign say?"></textarea>
     <input name="contact" type="text" placeholder="Your email or phone (optional, for follow-up)">
-    <p class="fine">This opens your email app with the details filled in. Attach a photo of any sign before sending.</p>
+    <p class="fine">Send goes straight to us with this spot attached. Have a photo of a sign? Use Email photo.</p>
+    <p class="fine" id="report-status" role="status"></p>
     <div class="actions">
-      <button value="cancel" formnovalidate>Cancel</button>
+      <button value="cancel" formnovalidate>Close</button>
       <button id="report-copy" type="button">Copy text</button>
-      <button id="report-send" value="send" class="primary">Open email</button>
+      <button id="report-email" type="button">Email photo</button>
+      <button id="report-send" type="button" class="primary">Send</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="plan">
+  <h3>Plan a flight</h3>
+  <label class="muted">When <input id="plan-when" type="datetime-local" step="900"></label>
+  <div id="plan-body"></div>
+  <div class="actions">
+    <button type="button" onclick="this.closest('dialog').close()">Close</button>
+    <button id="plan-card" type="button" class="primary">Make flight card</button>
+  </div>
+</dialog>
+
+<dialog id="card" class="card-dialog" tabindex="-1">
+  <div id="card-body"></div>
+  <div class="actions no-print">
+    <button type="button" onclick="this.closest('dialog').close()">Close</button>
+    <button id="card-print" type="button">Print / PDF</button>
+    <button id="card-share" type="button" class="primary">Share card</button>
+  </div>
 </dialog>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="data.js"></script>
 <script src="map-data.js"></script>
 <script src="app.js"></script>
+<script src="plan.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
