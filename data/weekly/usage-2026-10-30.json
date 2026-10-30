@@ -1,0 +1,26 @@
+{
+ "week_ending": "2026-10-30",
+ "sessions": 0,
+ "devices": 0,
+ "returning_devices": 0,
+ "new_devices": 0,
+ "checks": 0,
+ "plans": 0,
+ "cards": 0,
+ "spot_clicks": 0,
+ "directions": 0,
+ "searches": 0,
+ "shares": 0,
+ "verdicts": {
+  "no": 0,
+  "unk": 0,
+  "cond": 0,
+  "yes": 0
+ },
+ "pilot_types": {
+  "rec": 0,
+  "107": 0
+ },
+ "top_areas": [],
+ "reports": 0
+}
