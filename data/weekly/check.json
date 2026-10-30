@@ -26,11 +26,6 @@
  ],
  [
   "mp-city-parks",
-  "page-edited-quote-still-present",
-  "https://www.menlopark.gov/files/sharedassets/public/v/1/agendas-and-minutes/city-council/2016-meetings/agenda/20160823-cc-agenda-packet.pdf"
- ],
- [
-  "mp-city-parks",
   "match",
   "https://www.menlopark.gov/files/sharedassets/public/v/1/agendas-and-minutes/city-council/2016-meetings/agenda/20160823-cc-agenda-packet.pdf"
  ],
@@ -131,7 +126,7 @@
  ],
  [
   "sp-mt-tam",
-  "error",
+  "match",
   "https://www.parks.ca.gov/?page_id=471"
  ],
  [
@@ -141,7 +136,7 @@
  ],
  [
   "sp-seacliff",
-  "error",
+  "match",
   "https://www.parks.ca.gov/?page_id=543"
  ],
  [
@@ -183,11 +178,6 @@
   "sccmas-coyote-creek",
   "missing-quote",
   "https://www.modelaircraft.org/site/santa-clara-county-model-aircraft-monterey-rd"
- ],
- [
-  "atherton-holbrook",
-  "page-edited-quote-still-present",
-  "https://www.athertonca.gov/DocumentCenter/View/3887/Item-15"
  ],
  [
   "atherton-holbrook",

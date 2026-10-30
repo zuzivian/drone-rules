@@ -1,8 +1,8 @@
 {
  "osm_paloalto.json": {
-  "status": "error",
-  "error": "<urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1129)>",
-  "old": 233
+  "status": "updated",
+  "old": 233,
+  "new": 233
  },
  "cpad_holdings.geojson": {
   "status": "unchanged",
@@ -15,22 +15,23 @@
   "new": 24
  },
  "faa_uasfm.geojson": {
-  "status": "updated",
+  "status": "unchanged",
   "old": 187,
   "new": 187
  },
  "faa_nsufr.geojson": {
-  "status": "updated",
+  "status": "unchanged",
   "old": 5,
   "new": 5
  },
  "faa_fria.geojson": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 17,
   "new": 17
  },
  "games.json": {
-  "status": "error",
-  "error": "HTTP Error 403: Forbidden"
+  "status": "updated",
+  "new": 6,
+  "source": "gostanford.com"
  }
 }
