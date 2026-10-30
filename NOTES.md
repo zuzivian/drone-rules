@@ -8,6 +8,13 @@
   2. Nat approves the outreach drafts, then interviews (target 8 to 10).
   3. Swap point+radius for real park polygons. Add an error-report link. Phone-test "Use my location" on the live site.
 
+## Map prototype (2026-10-29)
+- index.html is now a Leaflet map of the Palo Alto area (186 areas, 187 FAA grid cells). Old list view is list.html.
+- Refetch OSM: POST the Overpass query (parks/nature_reserve/protected_area/university/aerodrome + admin_level 8, bbox 37.33,-122.24,37.50,-122.09) to overpass-api.de, save to data/raw/osm_paloalto.json.
+- Refetch FAA: services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0/query with the bbox envelope, f=geojson.
+- CARTO basemap now needs an API key; using OSM tiles for the beta.
+- Known gaps: Stanford polygon is the core campus only (not the Dish or all University lands). Baylands outline hand-drawn. 69 unnamed green spaces marked owner unknown.
+
 ## Gotchas / decisions
 - Municode, amlegal, ecode360, mountainview.gov and sunnyvale.ca.gov return 403 to automated fetches. Don't try to bypass that; read them manually.
 - SUAVE = Stanford Flight Club (renamed, per Stanford UFV FAQ Feb 2026).
