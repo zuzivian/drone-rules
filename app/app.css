@@ -108,3 +108,7 @@ dialog textarea, dialog input[type=text] { width:100%; font:inherit; font-size:1
 .sheet { max-height:min(58vh, calc(100dvh - env(safe-area-inset-top) - 372px)); min-height:120px; }
 @media (min-width:760px) { .sheet { max-height:calc(100vh - 140px); } }
 .zoom-hint { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 172px); z-index:999; background:#101828e6; color:#fff; font-size:13px; padding:6px 12px; border-radius:999px; pointer-events:none; }
+button.grab { display:block; border:0; padding:0; cursor:pointer; width:48px; height:6px; margin:2px auto 10px; }
+button.grab::after { content:""; position:absolute; left:0; right:0; top:-10px; bottom:-10px; }
+.sheet .grab { position:relative; }
+.sheet.collapsed { max-height:132px; overflow:hidden; }
