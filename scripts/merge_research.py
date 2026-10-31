@@ -1,0 +1,80 @@
+"""Merge research rows (data/research/*.jsonl) into data/rules.csv. Safe to re-run.
+
+Each JSONL row follows the rules.csv columns plus agency_match / unit_match (exact CPAD names).
+Rows whose id already exists in the sheet are left alone (human edits win). Invalid rows are reported, not merged.
+
+Usage: python3 -I scripts/merge_research.py [file.jsonl ...]   (default: all files in data/research/)
+"""
+import sys
+import csv
+import json
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+STATUS = {"Prohibited", "Permitted", "Permit needed", "Not verified"}
+OVER = {"Prohibited", "Permit needed", "Not restricted", "Not verified"}
+
+
+def main():
+    path = ROOT / "data" / "rules.csv"
+    rows = list(csv.DictReader(open(path, newline="")))
+    cols = list(rows[0].keys())
+    have = {r["id"] for r in rows}
+    agencies = json.loads((ROOT / "data" / "raw" / "cpad_bay.geojson").read_text())["features"]
+    known_ag = {f["properties"]["AGNCY_NAME"] for f in agencies}
+    known_unit = {(f["properties"]["AGNCY_NAME"], f["properties"]["UNIT_NAME"]) for f in agencies}
+    added, skipped, problems = 0, 0, []
+    files = [pathlib.Path(a) for a in sys.argv[1:]] or sorted((ROOT / "data" / "research").glob("*.jsonl"))
+    for src in files:
+        for n, line in enumerate(src.read_text().splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError as e:
+                problems.append(f"{src.name}:{n} bad JSON ({e})")
+                continue
+            rid = r.get("id", "")
+            if not rid or rid in have:
+                skipped += 1
+                continue
+            st, ov = r.get("takeoff_landing"), r.get("overflight") or "Not verified"
+            errs = []
+            if st not in STATUS:
+                errs.append(f"status {st!r}")
+            if ov not in OVER:
+                errs.append(f"overflight {ov!r}")
+            if st in ("Permitted", "Permit needed", "Prohibited") and not (r.get("source_url") and r.get("verified_on")):
+                errs.append("status without source/verified_on")
+            ags = [a.strip() for a in (r.get("agency_match") or "").split("|") if a.strip()]
+            units = [u.strip() for u in (r.get("unit_match") or "").split("|") if u.strip()]
+            if ags and not any(a in known_ag for a in ags):
+                errs.append(f"agency not in CPAD: {ags}")
+            if ags and units and not any((a, u) in known_unit for a in ags for u in units):
+                # Not fatal (a unit may be outside the 9 counties or named differently): keep it, but say so.
+                problems.append(f"{src.name}:{n} {rid}: unit_match {units} not found in CPAD for {ags} (row kept; it won't map to areas)")
+            if errs:
+                problems.append(f"{src.name}:{n} {rid}: " + "; ".join(errs))
+                continue
+            row = {c: "" for c in cols}
+            for c in cols:
+                v = r.get(c)
+                if v is not None:
+                    row[c] = str(v) if not isinstance(v, str) else v
+            row["agency_match"] = " | ".join(ags)
+            row["unit_match"] = " | ".join(units)
+            row["overflight"] = ov
+            row["radius_m"] = row["radius_m"] or ("150" if r.get("spot") == "yes" else "0")
+            rows.append(row)
+            have.add(rid)
+            added += 1
+    w = csv.DictWriter(open(path, "w", newline=""), fieldnames=cols)
+    w.writeheader()
+    w.writerows(rows)
+    print(f"added {added}, skipped {skipped} (already in sheet), {len(rows)} rows total")
+    for p in problems:
+        print("  !", p)
+
+
+if __name__ == "__main__":
+    main()

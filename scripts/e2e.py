@@ -84,7 +84,7 @@ with sync_playwright() as p:
     # Boundary warning just outside Burgess Park edge
     page.goto(BASE + "?lat=37.45234&long=-122.17770", wait_until="networkidle")
     page.evaluate("""() => { const a = MAP.areas.find(a => a.name === 'Burgess Park'); const p = a.outer[0][0];
-        check(p[1] + 0.00008, p[0] + 0.00008, 'tap'); }""")
+        return check(p[1] + 0.00008, p[0] + 0.00008, 'tap'); }""")
     ok(page.locator(".warn").count() >= 1, "boundary warning near Burgess edge")
 
     # Search: local name, then tap result
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     page.wait_for_selector("#wind-now:has-text('mph'), #wind-now:has-text('couldn')", timeout=15000)
     t = page.locator(".checks").inner_text()
     ok(("Daylight until" in t or "Dark now" in t) and "Wind now" in t, "daylight and wind-now rows shown")
-    page.evaluate("() => { MAP.games = [{ name:'TEST game', kickoff:new Date().toISOString(), tbd:false }]; check(37.444, -122.161, 'tap'); }")
+    page.evaluate("() => { MAP.games = [{ name:'TEST game', kickoff:new Date().toISOString(), tbd:false }]; return check(37.444, -122.161, 'tap'); }")
     ok(verdict(page).startswith("No. Restriction in effect right now"), f"live game makes it a no: '{verdict(page)}'")
     page.evaluate("() => { MAP.games = []; }")
 
@@ -181,6 +181,29 @@ with sync_playwright() as p:
     ok(n_all >= 8 and badges and all(b == "Open" for b in badges), f"finder lists {n_all} places; open filter shows only open ({len(badges)})")
     page.screenshot(path=f"{SHOTS}/e2e-finder.png")
 
+    # Bay Area coverage: one check per region, points taken from the search index
+    idx = page.evaluate("async () => (await (await fetch('search.json')).json())")
+    def pt_of(name, rule=None):
+        for n, la, lo, rid, place in idx:
+            if n == name and (rule is None or rid == rule):
+                return la, lo
+        raise AssertionError(f"{name} not in search index")
+    bay = [("Tilden Regional Park", None, "No."), ("Mount Tamalpais State Park", "sp-mt-tam", "No."), ("Point Reyes National Seashore", None, "No."),
+           ("Golden Gate Park", "sf-ggp", "Only with permission"), ("Mount Diablo State Park", None, "No."),
+           ("Trione-Annadel State Park", None, "No.")]
+    for name, rule, want in bay:
+        la, lo = pt_of(name, rule)
+        page.goto(BASE + f"?lat={la}&long={lo}", wait_until="networkidle")
+        ok(verdict(page).startswith(want), f"{name}: '{verdict(page)}'")
+    page.goto(BASE + "?lat=37.71400&long=-122.50200", wait_until="networkidle")
+    ok(not verdict(page).startswith("No. The landowner") and "Fort Funston" in page.locator("#sheet h2").inner_text(), f"Fort Funston designated area wins over GGNRA: '{verdict(page)}'")
+    sj = next((la, lo, rid) for n, la, lo, rid, place in idx if rid.startswith("auto-") and "city-of" in rid)
+    page.goto(BASE + f"?lat={sj[0]}&long={sj[1]}", wait_until="networkidle")
+    owner = page.evaluate("rid => MAP.rules[rid].landowner", sj[2])
+    ok(verdict(page).startswith("Unknown") and owner in page.locator("#sheet .muted").first.inner_text(), f"unresearched city park ({owner}): Unknown, owner shown")
+    page.goto(BASE + "?lat=38.58000&long=-121.49000", wait_until="networkidle")
+    ok("Outside the Bay Area" in page.locator("#sheet h2").inner_text(), "outside the nine counties says so")
+
     # Offline: service worker should serve the app after one visit
     page.goto(BASE, wait_until="networkidle")
     page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
@@ -201,7 +224,7 @@ with sync_playwright() as p:
       ok("TEST VIP" in page.locator("#sheet").inner_text(), "active TFR fixture turns Lagunita into a No")
       page.screenshot(path=f"{SHOTS}/e2e-tfr.png")
 
-    real = [e for e in errors if "_vercel/insights" not in e]
+    real = [e for e in errors if "_vercel/insights" not in e and "tile.openstreetmap.org" not in e]
     ok(not real, f"no console/page errors {real[:3]}")
     browser.close()
 
