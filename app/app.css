@@ -90,3 +90,20 @@ dialog textarea, dialog input[type=text] { width:100%; font:inherit; font-size:1
   .verdict, .ic { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 }
 .card-dialog .muted, .card-dialog .fine { overflow-wrap:anywhere; }
+
+/* quick actions, permission, ask, finder, overflight */
+.quick { grid-column:1 / -1; display:flex; gap:8px; }
+.quick button { flex:1; font:inherit; font-size:14px; font-weight:600; padding:9px; border-radius:10px; border:0; background:#ffffff26; color:#fff; min-height:40px; }
+.quick #btn-finder { background:var(--ok); }
+.fab { top:calc(env(safe-area-inset-top) + 164px); } .legend { top:calc(env(safe-area-inset-top) + 164px); }
+.fab button.txt { font-size:12px; font-weight:700; }
+.perm { display:flex; gap:8px; align-items:center; font-size:14px; padding:8px 10px; border:1px dashed #d0d5dd; border-radius:10px; margin:0 0 8px; }
+.perm input { width:20px; height:20px; }
+.ask { display:flex; flex-wrap:wrap; gap:6px; } .ask .chip, .filters .chip { font:inherit; font-size:13px; padding:6px 10px; border:1px solid #d0d5dd; background:#fff; color:var(--blue); text-decoration:none; cursor:pointer; }
+.filters { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; } .filters .chip.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+.chip.over { background:#f4ebff; color:#53389e; } .over-list { margin-top:4px; }
+
+/* Keep the floating buttons clear of the bottom sheet on every phone height (header ~160 px + 4 buttons ~190 px). */
+.fab button { width:42px; height:42px; font-size:18px; } .fab { gap:6px; }
+.sheet { max-height:min(58vh, calc(100dvh - env(safe-area-inset-top) - 372px)); min-height:120px; }
+@media (min-width:760px) { .sheet { max-height:calc(100vh - 140px); } }

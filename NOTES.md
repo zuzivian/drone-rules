@@ -8,6 +8,14 @@
   2. Nat approves the outreach drafts, then interviews (target 8 to 10).
   3. Swap point+radius for real park polygons. Add an error-report link. Phone-test "Use my location" on the live site.
 
+## 5 product fixes (2026-10-31)
+- Time-aware verdict: live stadium game (or TBD game today) = hard No near the stadium; dark = condition; wind now (Open-Meteo, cached 15 min).
+- Overflight: rules.csv `overflight` column (Prohibited / Permit needed / Not restricted / Not verified, only where the source supports it). Check lists restricted areas + FAA no-fly zones within 400 m; "Over" map layer.
+- Permission mode: checkbox on Not verified / Permit needed spots; applies to that exact spot only; card says "permission stated by pilot". Never overrides Prohibited.
+- Ask the landowner: phone/email/site links parsed from contact + permit_path, prefilled request email, Copy a request.
+- Finder: "Where can I fly?" (header + home), filters All / Open to anyone / Membership or permit, fits map to nearest 3.
+- Layout: FABs shrunk and sheet capped so they never overlap (tested iPhone SE and 13).
+
 ## Automation + next-5 (2026-10-30)
 - Weekly job: .github/workflows/weekly.yml (Mondays 14:17 UTC, or run manually). Steps: weekly.py fetch (OSM, CPAD, Stanford lands, FAA grid, NSUFR, FRIA, gostanford.com schedule), weekly.py check (re-open every source_url or quote_url; auto_status match/missing-quote/changed/blocked), blob_pull.js + weekly.py usage (anonymous events + reports from the private Vercel Blob store), rebuild, Playwright e2e, weekly.py report, commit + deploy hook, summary issue (label weekly). If a data fetch fails or shrinks >20%, it holds the refresh in a PR instead of deploying.
 - The job never changes takeoff_landing/quote/confidence/verified_on. Optional review job (needs ANTHROPIC_API_KEY secret) researches flagged rows and opens a PR; never merges.

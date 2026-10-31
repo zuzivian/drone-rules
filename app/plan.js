@@ -1,36 +1,9 @@
 /* Flight plan + flight card. Uses globals from app.js (MAP, statusOf, airCheck, cellAt, cautionsAt, km, esc, pilot, ICON, logEvent). */
 "use strict";
 (() => {
-  const STADIUM = { lat:37.4345, lon:-122.161108, radius_m:5556 };
   const pad = n => String(n).padStart(2, "0");
   const localInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  const fmtTime = d => d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
   const fmtDay = d => d.toLocaleDateString([], { weekday:"short", month:"short", day:"numeric" });
-
-  // Sunrise/sunset (NOAA approximation, good to ~1-2 minutes). Returns Date objects for the local day of d.
-  function sunTimes(d, lat, lon) {
-    const rad = Math.PI / 180, day = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
-    const n = Math.floor((day - new Date(day.getFullYear(), 0, 0)) / 864e5);
-    const g = 2 * Math.PI / 365 * (n - 1);
-    const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
-    const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
-    const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl)) / rad;
-    const utcMid = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
-    const at = minutes => new Date(utcMid + minutes * 60000);
-    return { rise:at(720 - 4 * (lon + ha) - eqt), set:at(720 - 4 * (lon - ha) - eqt) };
-  }
-
-  // Stanford home games from the weekly job (ESPN schedule). Restriction: 1 hr before kickoff to 1 hr after the end
-  // (we assume games run 3.5 hr). Kickoff TBD: treat the whole day as restricted.
-  function gameAt(t) {
-    for (const g of MAP.games || []) {
-      const k = new Date(g.kickoff);
-      if (g.tbd) { if (k.toDateString() === t.toDateString()) return { g, from:null, to:null }; continue; }
-      const from = new Date(k - 3600e3), to = new Date(+k + 4.5 * 3600e3);
-      if (t >= from && t <= to) return { g, from, to };
-    }
-    return null;
-  }
 
   async function weatherAt(lat, lon, t) {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&hourly=wind_speed_10m,wind_gusts_10m,precipitation_probability&wind_speed_unit=mph&timezone=auto&forecast_days=16`;
@@ -48,7 +21,9 @@
     const { lat, lon, r, st, cell } = spot;
     const rows = [];
     // 1. Landowner
-    rows.push(row({ "Prohibited":"no", "Permitted":"yes", "Permit needed":"cond" }[st] || "unk", `Landowner: ${st}`,
+    if (spot.permission && (st === "Not verified" || st === "Permit needed")) rows.push(row("yes", "Landowner: you have permission",
+      "You said you have the landowner's permission or permit. We haven't verified it; carry it in writing."));
+    else rows.push(row({ "Prohibited":"no", "Permitted":"yes", "Permit needed":"cond" }[st] || "unk", `Landowner: ${st}`,
       st === "Not verified" ? "We haven't verified the rule. Don't launch until the landowner or a posted sign says you can."
         : st === "Permit needed" ? (r.permit_path || "") : (r && r.quote ? `"${r.quote}"` : (r ? r.section_cite : ""))));
     // 2. Airspace
@@ -60,8 +35,10 @@
     const soon = Math.abs(t - Date.now()) < 6 * 3600e3;
     rows.push(soon ? row(caut.some(c => c.name.startsWith("Active TFR")) ? "no" : "yes", "Live TFRs", "Checked from the FAA feed just now. Check tfr.faa.gov again right before you fly.")
                    : row("cond", "TFRs", "Temporary restrictions can appear at short notice. Check tfr.faa.gov or a B4UFLY app on the day."));
+    const over = overflightNear([lon, lat], spot.top);
+    if (over.length) rows.push(row("cond", "Don't fly over nearby", over.map(o => `${o.a.name} (${o.d < 1 ? "here" : Math.round(o.d) + " m"})`).join(", ") + ": their rules cover flying over."));
     // 4. Stadium game day
-    if (km({ lat, lon }, STADIUM) * 1000 <= STADIUM.radius_m) {
+    if (nearStadium(lat, lon)) {
       const hit = gameAt(t);
       rows.push(hit ? row("no", `Game day: ${hit.g.name}`, hit.from
           ? `Stadium TFR about ${fmtTime(hit.from)} to ${fmtTime(hit.to)} (1 hr before kickoff to 1 hr after the game; end time estimated).`
@@ -123,7 +100,7 @@
       <div class="card-head"><span>Flight card</span><span>${esc(fmtDay(t))} · ${esc(fmtTime(t))}</span></div>
       <h2>${esc(top ? top.name : "Unmapped spot")}</h2>
       <p class="muted">${esc(top ? (top.owner || r.landowner) : "Owner unknown")} · ${lat.toFixed(5)}, ${lon.toFixed(5)}</p>
-      <div class="verdict ${CLS[p.overall]}"><b>${LABEL[p.overall]}</b><span>Landowner: ${esc(st)} · ${esc(pilot === "107" ? "Part 107" : "Recreational")} pilot</span></div>
+      <div class="verdict ${CLS[p.overall]}"><b>${LABEL[p.overall]}</b><span>Landowner: ${esc(spot.permission && st !== "Prohibited" && st !== "Permitted" ? "permission stated by pilot" : st)} · ${esc(pilot === "107" ? "Part 107" : "Recreational")} pilot</span></div>
       ${r && r.source_url ? `<div class="row"><b>Rule</b>${r.quote ? `"${esc(r.quote)}"` : ""}<div class="muted">${esc(r.section_cite)} · verified ${esc(r.verified_on || "[never]")}</div><div class="muted">${esc(r.source_url)}</div></div>` : ""}
       ${r && r.permit_path && st !== "Prohibited" ? `<div class="row"><b>Permission</b>${esc(r.permit_path)}</div>` : ""}
       ${rowsHtml(p.rows)}
