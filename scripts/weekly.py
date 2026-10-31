@@ -218,6 +218,7 @@ def usage(export_file):
         "devices": len(devices), "returning_devices": len(devices & seen), "new_devices": len(devices - seen),
         "checks": count("check"), "plans": count("plan"), "cards": count("card"), "spot_clicks": count("spot"),
         "directions": count("directions"), "searches": count("search"), "shares": count("share"),
+        "finder_opens": count("finder"), "ask_landowner": count("ask"), "permission_mode": count("permission"),
         "verdicts": {v: sum(1 for e in events if e["event"] == "check" and e.get("verdict") == v) for v in ("no", "unk", "cond", "yes")},
         "pilot_types": {p: sum(1 for e in events if e.get("pilot") == p) for p in ("rec", "107")},
         "top_areas": sorted(top.items(), key=lambda x: -x[1])[:10], "reports": len(reports),
@@ -278,6 +279,7 @@ def report():
     if stats:
         L += ["", "## Usage this week", f"- {stats['devices']} devices ({stats['returning_devices']} returning), {stats['sessions']} sessions",
               f"- {stats['checks']} checks, {stats['plans']} plans, {stats['cards']} flight cards, {stats['spot_clicks']} spot taps, {stats['directions']} directions",
+              f"- {stats.get('finder_opens', 0)} finder opens, {stats.get('ask_landowner', 0)} ask-the-landowner taps, {stats.get('permission_mode', 0)} permission toggles",
               f"- Verdicts: {stats['verdicts']}", f"- Top areas: {stats['top_areas'][:5]}"]
     body = "\n".join(L) + "\n"
     (STATE / f"{TODAY}.md").write_text(body)

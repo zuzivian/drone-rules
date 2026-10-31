@@ -87,6 +87,7 @@ MAP.faa.forEach(([x1, y1, x2, y2, ceil]) => {
   L.rectangle([[y1, x1], [y2, x2]], { color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op, interactive:false }).addTo(airLayer);
   L.marker([(y1 + y2) / 2, (x1 + x2) / 2], { interactive:false, keyboard:false, icon:L.divIcon({ className:"ceil", html:String(ceil), iconSize:[30, 12] }) }).addTo(airLabels);
 });
+function restrictsOverRule(r) { return r && ["Prohibited", "Permit needed"].includes(r.overflight); }
 const syncAir = () => { const on = store.get("air", true);
   on ? airLayer.addTo(map) : airLayer.remove();
   on && map.getZoom() >= 14 ? airLabels.addTo(map) : airLabels.remove();
@@ -97,6 +98,12 @@ map.on("zoomend", syncAir); syncAir();
 (MAP.cautions || []).forEach(c => c.outer
   ? L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:"#6927da", weight:2, fillColor:"#6927da", fillOpacity:.22, interactive:false }).addTo(map)
   : L.circle([c.lat, c.lon], { radius:c.radius_m, color:"#7a5af8", weight:1.5, dashArray:"6 4", fill:false, interactive:false }).addTo(map));
+
+// Fly-over limits: areas whose rule also covers flying over them (toggle).
+const overLayer = L.layerGroup();
+MAP.areas.filter(a => restrictsOverRule(MAP.rules[a.rule])).forEach(a => L.polygon([...a.outer, ...a.inner].map(r => r.map(([x, y]) => [y, x])),
+  { color:"#6927da", weight:2.5, dashArray:"1 6", lineCap:"round", fill:false, interactive:false }).addTo(overLayer));
+const syncOver = () => { const on = store.get("over", false); on ? overLayer.addTo(map) : overLayer.remove(); $("#btn-over").classList.toggle("on", on); };
 
 [...MAP.areas].sort((a, b) => b.size - a.size).forEach(a => {
   const st = statusOf(MAP.rules[a.rule]);
@@ -146,24 +153,119 @@ function airCheck(cell) {
   return { ic:"cond", t:`${where}: LAANC authorization required`,
     d:`Get LAANC approval in an FAA-approved app before flying, up to <strong>${cell.ceil} ft</strong>.` + (pilot === "107" ? " Higher needs DroneZone." : "") };
 }
-function verdict(st, r, cell, cautions) {
+// ctx: { permission:bool (pilot says they have the landowner's permission or permit), night:bool }
+function verdict(st, r, cell, cautions, ctx = {}) {
   const air0 = cell && cell.ceil === 0;
   const hard = cautions.find(c => c.severity === "no");
-  if (hard) return ["v-no", "No. Federal flight restriction.", esc(hard.detail)];
+  if (hard) return ["v-no", hard.now ? "No. Restriction in effect right now." : "No. Federal flight restriction.", esc(hard.detail)];
   cautions = cautions.filter(c => c.when);
   if (st === "Prohibited") return ["v-no", "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
-  if (st === "Not verified") return ["v-unk", "Unknown. Don't launch until you confirm.", "We haven't verified the landowner's rule. Check posted signs or ask the landowner."];
-  const req = st === "Permit needed" ? firstSentence(r.permit_path) : "";
-  if (air0) return ["v-cond", st === "Permit needed" ? "Only with permission, and the FAA grid says 0 ft." : "Landowner allows it, but the FAA grid says 0 ft.",
+  const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
+  if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", "We haven't verified the landowner's rule. Ask the landowner (below) or check posted signs."];
+  const req = st === "Permit needed" && !perm ? firstSentence(r.permit_path) : "";
+  const night = ctx.night ? " It's dark now: you need anti-collision lights visible for 3 miles." : "";
+  if (air0) return ["v-cond", perm ? "With permission, but the FAA grid says 0 ft." : st === "Permit needed" ? "Only with permission, and the FAA grid says 0 ft." : "Landowner allows it, but the FAA grid says 0 ft.",
     `${esc(req)} Airspace: LAANC can't approve here, so you need separate FAA authorization.`];
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
   const ev = cautions.length ? ` Not during ${esc(cautions.map(c => c.when).join("; "))}.` : "";
-  if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, esc(req) + ev];
-  return ["v-yes", `Yes, ${airTxt}.`, "The landowner allows it. Check TFRs on the day." + ev];
+  if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
+  if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, esc(req) + ev + night];
+  return [night ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, "The landowner allows it. Check TFRs on the day." + ev + night];
 }
 const ICON = { yes:"✓", no:"✕", cond:"!", unk:"?" };
 const AUTO_LABEL = { match:"quote still on page", baseline:"first automated check", unchanged:"page unchanged", changed:"page changed, review queued", "missing-quote":"quote not found, review queued", blocked:"site blocks automated checks", error:"check failed" };
 const landIc = st => ({ "Prohibited":"no", "Permitted":"yes", "Permit needed":"cond" }[st] || "unk");
+
+// ---------- time-aware conditions (shared with plan.js) ----------
+const STADIUM = { lat:37.4345, lon:-122.161108, radius_m:5556 };
+const nearStadium = (lat, lon) => km({ lat, lon }, STADIUM) * 1000 <= STADIUM.radius_m;
+const fmtTime = d => d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+// Sunrise/sunset (NOAA approximation, good to ~1-2 minutes) for the local day of d.
+function sunTimes(d, lat, lon) {
+  const rad = Math.PI / 180, day = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+  const n = Math.floor((day - new Date(day.getFullYear(), 0, 0)) / 864e5);
+  const g = 2 * Math.PI / 365 * (n - 1);
+  const eqt = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(decl)) - Math.tan(lat * rad) * Math.tan(decl)) / rad;
+  const utcMid = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
+  const at = minutes => new Date(utcMid + minutes * 60000);
+  return { rise:at(720 - 4 * (lon + ha) - eqt), set:at(720 - 4 * (lon - ha) - eqt) };
+}
+// Stanford home games (weekly job, gostanford.com). Restricted 1 hr before kickoff to 1 hr after the end
+// (games assumed to run 3.5 hr). Kickoff TBD: the whole day counts as restricted.
+function gameAt(t) {
+  for (const g of MAP.games || []) {
+    const k = new Date(g.kickoff);
+    if (g.tbd) { if (k.toDateString() === t.toDateString()) return { g, from:null, to:null }; continue; }
+    const from = new Date(k - 3600e3), to = new Date(+k + 4.5 * 3600e3);
+    if (t >= from && t <= to) return { g, from, to };
+  }
+  return null;
+}
+const wxCache = {};
+async function windNow(lat, lon) {
+  const k = `${lat.toFixed(2)},${lon.toFixed(2)}`, c = wxCache[k];
+  if (c && Date.now() - c.t < 15 * 60e3) return c.v;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=wind_speed_10m,wind_gusts_10m,precipitation&wind_speed_unit=mph&timezone=auto`;
+  const j = await (await fetch(u)).json();
+  const v = { wind:j.current.wind_speed_10m, gust:j.current.wind_gusts_10m, rain:j.current.precipitation };
+  wxCache[k] = { t:Date.now(), v };
+  return v;
+}
+function windRow(v) {
+  if (!v) return `<span class="ic unk">?</span><div><b>Wind now: couldn't load</b><div>Check a forecast before you fly.</div></div>`;
+  const ic = v.gust >= 25 ? "no" : v.gust >= 15 || v.rain > 0 ? "cond" : "yes";
+  return `<span class="ic ${ic}">${ICON[ic]}</span><div><b>Wind now: ${Math.round(v.wind)} mph, gusts ${Math.round(v.gust)} mph</b><div>${
+    v.gust >= 25 ? "Too gusty for most small drones." : v.gust >= 15 ? "Gusty: check your drone's wind limit." : "Light enough for most drones."}${v.rain > 0 ? " Rain right now." : ""}</div></div>`;
+}
+
+// ---------- overflight ----------
+// Rules that also limit flying OVER the land (e.g. Midpen "on, over, or into"). VLOS flights reach a few hundred meters,
+// so we list restricted areas within OVER_M of where you launch.
+const OVER_M = 400;
+const overOf = r => (r && r.overflight) || "Not verified";
+const restrictsOver = r => ["Prohibited", "Permit needed"].includes(overOf(r));
+function overflightNear(pt, exclude) {
+  const dLat = OVER_M / M_LAT, dLon = OVER_M / M_LON, seen = new Set(), out = [];
+  for (const a of MAP.areas) {
+    const r = MAP.rules[a.rule];
+    if (!restrictsOver(r) || a === exclude || seen.has(a.rule + a.name)) continue;
+    if (pt[0] < a.bbox[0] - dLon || pt[0] > a.bbox[2] + dLon || pt[1] < a.bbox[1] - dLat || pt[1] > a.bbox[3] + dLat) continue;
+    const d = inArea(pt, a) ? 0 : edgeDistM(pt, a);
+    if (d <= OVER_M) { out.push({ a, r, d }); seen.add(a.rule + a.name); }
+  }
+  for (const c of MAP.cautions || []) {
+    if (!c.outer) continue;
+    const d = edgeDistM(pt, c);
+    if (d <= OVER_M) {
+      const ring = c.outer[0], pt0 = ring.reduce((s2, p) => [s2[0] + p[0] / ring.length, s2[1] + p[1] / ring.length], [0, 0]);
+      out.push({ a:{ name:c.name.replace("FAA national security restriction: ", "FAA no-fly: "), pt:pt0 }, r:{ overflight:"Prohibited" }, d, fed:true });
+    }
+  }
+  return out.sort((x, y) => x.d - y.d).slice(0, 4);
+}
+const bearing = (from, to) => {
+  const ang = Math.atan2((to[1] - from[1]) * M_LAT, (to[0] - from[0]) * M_LON) * 180 / Math.PI;
+  return ["E", "NE", "N", "NW", "W", "SW", "S", "SE"][Math.round(((ang % 360) + 360) % 360 / 45) % 8];
+};
+
+// ---------- ask the landowner ----------
+function contactLinks(r, place, lat, lon) {
+  const text = [r && r.contact, r && r.permit_path].filter(Boolean).join(" ");
+  const phones = [...new Set(text.match(/\(?\b\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g) || [])];
+  const emails = [...new Set(text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) || [])];
+  const sites = [...new Set((text.match(/\b(?:https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)*\.(org|gov|com|edu|net)(\/[\w\-./]*)?/gi) || []).filter(s => !s.includes("@")))];
+  const day = new Date(Date.now() + 864e5).toLocaleDateString([], { weekday:"long", month:"short", day:"numeric" });
+  const body = `Hi,\n\nI'm a ${pilot === "107" ? "Part 107 certified" : "recreational"} drone pilot. May I take off and land at ${place} (${lat.toFixed(5)}, ${lon.toFixed(5)}) on ${day}? I'd keep it short, stay under 400 ft, and stay away from people and wildlife. If there's a permit or rule I should follow, could you point me to it?\n\nThanks`;
+  const links = [
+    ...phones.map(p => `<a class="chip" href="tel:${p.replace(/[^\d]/g, "")}" data-ask="call">Call ${esc(p)}</a>`),
+    ...emails.map(e => `<a class="chip" href="mailto:${esc(e)}?subject=${encodeURIComponent("Drone takeoff at " + place + "?")}&body=${encodeURIComponent(body)}" data-ask="email">Email ${esc(e)}</a>`),
+    ...sites.map(s => `<a class="chip" target="_blank" rel="noopener" href="${esc(/^https?:/.test(s) ? s : "https://" + s)}" data-ask="site">${esc(s.replace(/^https?:\/\//, "").split("/")[0])}</a>`),
+    ...(!phones.length && !emails.length && !sites.length && r && r.source_url ? [`<a class="chip" target="_blank" rel="noopener" href="${esc(r.source_url)}" data-ask="site">Agency page</a>`] : []),
+  ];
+  return { links, body };
+}
 
 function spotsHtml(here, n = 4) {
   const list = SPOTS.map(s => ({ ...s, d:km(here, s) })).sort((a, b) => a.d - b.d).slice(0, n);
@@ -184,14 +286,24 @@ function decide(hits) {
 }
 
 // ---------- check a point ----------
-let pin = null, accCircle = null, last = null;
+let pin = null, accCircle = null, last = null, permKey = "";
 function check(lat, lon, how, acc) {
-  const pt = [lon, lat];
+  const pt = [lon, lat], now = new Date();
   const near = MAP.areas.filter(a => pt[0] >= a.bbox[0] - .002 && pt[0] <= a.bbox[2] + .002 && pt[1] >= a.bbox[1] - .002 && pt[1] <= a.bbox[3] + .002);
   const hits = near.filter(a => inArea(pt, a)).sort((a, b) => a.size - b.size);
   const top = decide(hits), r = top ? MAP.rules[top.rule] : null, st = statusOf(r);
   const cell = cellAt(pt), cautions = cautionsAt(lat, lon);
-  last = { lat, lon, top, r, st, cell, how, cautions };
+  // Permission applies only to the exact spot it was given for; tapping elsewhere resets it.
+  const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
+  const permission = permKey === key;
+  // Right now: an active (or TBD-today) stadium game makes it a hard no; darkness adds a condition.
+  const game = nearStadium(lat, lon) ? gameAt(now) : null;
+  if (game) cautions.unshift({ severity:"no", now:true, name:`Stadium TFR in effect now: ${game.g.name}`,
+    detail: game.from ? `Game-day restriction around Stanford Stadium, about ${fmtTime(game.from)} to ${fmtTime(game.to)} (1 hr before kickoff to 1 hr after the game; end time estimated).`
+                      : "Stanford home game today and the kickoff time isn't set, so treat the whole day as restricted within 3 nm of the stadium.",
+    source_url:"https://www.faa.gov/sites/faa.gov/files/uas/resources/policy_library/Sports_TFR-UAS_Handout.pdf" });
+  const sun = sunTimes(now, lat, lon), night = now < sun.rise || now > sun.set;
+  last = { lat, lon, top, r, st, cell, how, cautions, permission };
 
   if (pin) pin.remove(); if (accCircle) accCircle.remove();
   pin = L.circleMarker([lat, lon], { radius:8, color:"#fff", weight:3, fillColor:"#1849a9", fillOpacity:1 }).addTo(map);
@@ -202,24 +314,42 @@ function check(lat, lon, how, acc) {
   const edge = near.map(a => ({ a, d:edgeDistM(pt, a), st:statusOf(MAP.rules[a.rule]) }))
     .filter(e => e.d <= thr && (e.a !== top ? e.st !== st : true)).sort((x, y) => x.d - y.d)[0];
 
-  const [vc, vt, vs] = verdict(st, r, cell, cautions);
+  const [vc, vt, vs] = verdict(st, r, cell, cautions, { permission, night });
   const air = airCheck(cell);
   const stale = r && r.verified_on && daysSince(lastChecked(r)) > STALE_DAYS;
   const hist = r ? (MAP.history || {})[r.id] || [] : [];
   const others = hits.filter(h => h !== top && h.rule !== top.rule);
+  const over = overflightNear(pt, top);
+  const place = top ? top.name : "this spot";
   let h = top ? `<h2>${esc(top.name)}</h2><p class="muted">${esc(top.owner || r.landowner)} · ${esc(r.jurisdiction_type)}${top.city ? " · " + esc(top.city) : ""}</p>`
               : `<h2>No park or campus mapped here</h2><p class="muted">${how === "gps" ? "Your location" : "Dropped pin"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>`;
   h += `<div class="verdict ${vc}"><b>${vt}</b><span>${vs}</span></div>`;
+  if (st === "Not verified" || st === "Permit needed")
+    h += `<label class="perm"><input type="checkbox" id="perm" ${permission ? "checked" : ""}> I have the landowner's permission${st === "Permit needed" ? " or the permit" : ""} for this spot</label>`;
   if (acc && acc > 50) h += `<div class="warn">Your GPS is only accurate to about ${Math.round(acc)} m. Move to open sky or tap your exact spot on the map.</div>`;
   if (edge) h += `<div class="warn">You're about ${Math.round(edge.d)} m from the edge of <b>${esc(edge.a.name)}</b> (${esc(edge.st)}). Outlines can be off, so check posted signs.</div>`;
+  const ownOver = top ? overOf(r) : "Not verified";
   h += `<div class="checks">
-    <div class="check"><span class="ic ${landIc(st)}">${ICON[landIc(st)]}</span><div><b>Landowner: ${esc(st)}</b><div>${
-      top ? esc(st === "Permit needed" ? firstSentence(r.permit_path) : st === "Not verified" ? (r.flags || "No verified rule yet.") : (r.quote ? `"${r.quote}"` : r.section_cite))
+    <div class="check"><span class="ic ${permission ? "yes" : landIc(st)}">${ICON[permission ? "yes" : landIc(st)]}</span><div><b>Take off / land: ${permission ? "you have permission" : esc(st)}</b><div>${
+      permission ? "You said you have the landowner's permission. We haven't verified it, so carry it in writing."
+      : top ? esc(st === "Permit needed" ? firstSentence(r.permit_path) : st === "Not verified" ? (r.flags || "No verified rule yet.") : (r.quote ? `"${r.quote}"` : r.section_cite))
           : "Probably private property, a street or other public land. You need the owner's permission."}</div></div></div>
+    <div class="check"><span class="ic ${restrictsOver(r) ? "no" : ownOver === "Not restricted" ? "yes" : "unk"}">${ICON[restrictsOver(r) ? "no" : ownOver === "Not restricted" ? "yes" : "unk"]}</span><div><b>Fly over: ${
+      !top ? "no local rule mapped" : restrictsOver(r) ? (ownOver === "Permit needed" ? "permit needed" : "prohibited") : ownOver === "Not restricted" ? "not restricted by the local rule" : "not verified"}</b><div>${
+      top ? esc(r.overflight_note || "") : ""}${over.length ? `<div class="over-list">Within ${OVER_M} m, don't fly over: ${over.map(o =>
+        `<span class="chip over">${esc(o.a.name)} · ${o.d < 1 ? "here" : Math.round(o.d) + " m " + bearing(pt, o.a.pt || pt)}</span>`).join("")}</div>` : top ? "" : "No fly-over restrictions mapped within 400 m."}</div></div></div>
     <div class="check"><span class="ic ${air.ic}">${ICON[air.ic]}</span><div><b>Airspace: ${air.t}</b><div>${air.d}</div></div></div>
     <div class="check"><span class="ic ${tfrStatus.includes("none") ? "yes" : "unk"}">${tfrStatus.includes("none") ? "✓" : "?"}</span><div><b>Live TFRs: ${esc(tfrStatus)}</b><div>Still check <a target="_blank" rel="noopener" href="https://tfr.faa.gov/">tfr.faa.gov</a> right before you fly.</div></div></div>
     ${cautions.map(c => `<div class="check"><span class="ic ${c.severity === "no" ? "no" : "cond"}">${c.severity === "no" ? "✕" : "!"}</span><div><b>${esc(c.name)}</b><div>${esc(c.detail)} ${c.source_url ? `<a target="_blank" rel="noopener" href="${esc(c.source_url)}">Source</a>` : ""}</div></div></div>`).join("")}
+    <div class="check"><span class="ic ${night ? "cond" : "yes"}">${ICON[night ? "cond" : "yes"]}</span><div><b>${night ? `Dark now (sunrise ${fmtTime(sun.rise)})` : `Daylight until ${fmtTime(sun.set)}`}</b><div>${night ? "Night flights need anti-collision lighting visible for 3 statute miles." : "Plan to land before sunset unless your drone has anti-collision lights."}</div></div></div>
+    <div class="check" id="wind-now"><span class="ic unk">…</span><div><b>Wind now: checking</b><div></div></div></div>
   </div>`;
+  if (!permission && (st === "Not verified" || st === "Permit needed")) {
+    const { links, body } = contactLinks(r, place, lat, lon);
+    h += `<h3>Ask the landowner</h3><div class="ask">${links.length ? links.join("") : `<span class="muted">${top ? "No contact on file yet." : "Ask the property owner or manager (for businesses, the property manager)."}</span>`}
+      <button type="button" class="chip" id="btn-copy-ask">Copy a request</button></div>`;
+    last.askBody = body;
+  }
   if (top) {
     h += `<details ${st !== "Not verified" ? "open" : ""}><summary>Rule details and source</summary>
       <div class="row"><b>Flying over</b>${esc(r.overflight_note || "[not documented]")}</div>
@@ -241,7 +371,31 @@ function check(lat, lon, how, acc) {
   $("#sheet-body").innerHTML = h; $("#sheet").scrollTop = 0;
   history.replaceState(null, "", `?lat=${lat.toFixed(5)}&long=${lon.toFixed(5)}`);
   last.verdict = vc; window.__last = last;
+  windNow(lat, lon).then(v => v, () => null).then(v => { const el = $("#wind-now"); if (el && last && last.lat === lat && last.lon === lon) el.innerHTML = windRow(v); });
   log("check", { area: top ? top.id : "none", rule: r ? r.id : "", st, how, verdict: vc.slice(2), lat, lon });
+}
+
+
+// ---------- where can I fly? ----------
+let finderFilter = "all", myPos = null;
+const fits = s => s.st === "Permitted" ? `Open to anyone. ${s.r.overflight_note || ""}` : firstSentence(s.r.permit_path);
+function openFinder(keepView) {
+  const origin = myPos || (last ? { lat:last.lat, lon:last.lon } : { lat:map.getCenter().lat, lon:map.getCenter().lng });
+  const all = SPOTS.map(s => ({ ...s, d:km(origin, s) })).sort((a, b) => a.d - b.d);
+  const list = all.filter(s => finderFilter === "all" || (finderFilter === "open" ? s.st === "Permitted" : s.st === "Permit needed"));
+  const chip = (k, label, n) => `<button type="button" class="chip ${finderFilter === k ? "on" : ""}" data-filter="${k}">${label} (${n})</button>`;
+  $("#sheet-body").innerHTML = `<h2>Where can I fly?</h2>
+    <p class="muted">Places with a verified rule that allows drones, nearest to ${myPos ? "you" : last ? "your pin" : "the map center"}. Distances are straight-line.</p>
+    <div class="filters">${chip("all", "All", all.length)}${chip("open", "Open to anyone", all.filter(s => s.st === "Permitted").length)}${chip("members", "Membership or permit", all.filter(s => s.st === "Permit needed").length)}</div>
+    ${list.length ? `<ul class="spots">${list.map(s => `<li>
+      <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
+      <span class="req">${esc(fits(s))}${s.r.closed_dates && seasonallyClosed(s.r) ? " Closed this season." : ""}</span>
+      <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
+    </li>`).join("")}</ul>` : `<p class="muted">None in this group yet.</p>`}
+    <p class="fine">We only list a place once we've read a rule that allows drones there. Own or manage land pilots could use? <a href="#" id="btn-offer">Offer a launch spot</a>.</p>`;
+  $("#sheet").scrollTop = 0;
+  if (!keepView && list.length) map.fitBounds(L.latLngBounds([[origin.lat, origin.lon], ...list.slice(0, 3).map(s => [s.lat, s.lon])]).pad(0.15), { animate:false });
+  log("finder", { how:finderFilter });
 }
 
 // ---------- search ----------
@@ -292,27 +446,42 @@ function setPilot(p) {
 document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setPilot(b.dataset.pilot));
 setPilot(pilot);
 $("#btn-air").onclick = () => { store.set("air", !store.get("air", true)); syncAir(); };
+$("#btn-over").onclick = () => { store.set("over", !store.get("over", false)); syncOver(); log("finder", { how:"overlayer" }); };
+syncOver();
 $("#btn-legend").onclick = () => { $("#legend").hidden = !$("#legend").hidden; };
+$("#btn-check-me").onclick = () => $("#btn-locate").click();
 $("#btn-locate").onclick = () => {
   if (!navigator.geolocation) return alert("Location is not available in this browser. Tap the map instead.");
   $("#btn-locate").classList.add("on");
   navigator.geolocation.getCurrentPosition(p => {
     $("#btn-locate").classList.remove("on");
     const { latitude:lat, longitude:lon, accuracy } = p.coords;
+    myPos = { lat, lon };
     map.setView([lat, lon], Math.max(map.getZoom(), 16)); check(lat, lon, "gps", accuracy);
   }, err => {
     $("#btn-locate").classList.remove("on");
     alert(err.code === 1 ? "Location permission is off. Turn it on for this site in your browser settings, or tap the map." : "Couldn't get your location. Tap the map instead.");
   }, { enableHighAccuracy:true, timeout:15000, maximumAge:30000 });
 };
+document.addEventListener("change", e => {
+  if (e.target.id === "perm" && last) {
+    permKey = e.target.checked ? `${last.lat.toFixed(5)},${last.lon.toFixed(5)}` : "";
+    log("permission", { st:e.target.checked ? "on" : "off" });
+    check(last.lat, last.lon, last.how);
+  }
+});
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-spot]");
   if (s) { e.preventDefault(); const sp = SPOTS.find(x => x.r.id === s.dataset.spot); if (sp) { log("spot", { spot:sp.r.id }); map.setView([sp.lat, sp.lon], 15); check(sp.lat, sp.lon, "spot"); } }
   const d = e.target.closest("[data-dir]"); if (d) log("directions", { spot:d.dataset.dir });
   if (e.target.id === "btn-share") share();
   if (e.target.id === "btn-report") openReport();
-  if (e.target.id === "btn-offer") openReport("I can offer a launch spot");
+  if (e.target.id === "btn-offer") { e.preventDefault(); openReport("I can offer a launch spot"); }
   if (e.target.id === "btn-plan" && window.openPlan) { log("plan", {}); window.openPlan(last); }
+  if (e.target.id === "btn-copy-ask" && last) { navigator.clipboard.writeText(last.askBody || "").then(() => { e.target.textContent = "Copied"; }, () => {}); log("ask", { how:"copy" }); }
+  const ask = e.target.closest("[data-ask]"); if (ask) log("ask", { how:ask.dataset.ask });
+  if (e.target.closest("#btn-finder, [data-finder]")) openFinder();
+  const f = e.target.closest("[data-filter]"); if (f) { finderFilter = f.dataset.filter; openFinder(true); }
 });
 
 // ---------- share + report ----------

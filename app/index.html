@@ -23,6 +23,10 @@
     <input id="q" type="search" placeholder="Search a park or address" aria-label="Search a park or address" enterkeyhint="search">
     <ul id="results" class="results" hidden></ul>
   </form>
+  <div class="quick">
+    <button type="button" id="btn-check-me">◎ Check my spot</button>
+    <button type="button" id="btn-finder">Where can I fly?</button>
+  </div>
   <div class="seg" role="group" aria-label="Pilot type">
     <button type="button" data-pilot="rec" aria-pressed="true">Recreational</button>
     <button type="button" data-pilot="107" aria-pressed="false">Part 107</button>
@@ -32,6 +36,7 @@
 <div class="fab">
   <button id="btn-locate" title="Use my location" aria-label="Use my location">◎</button>
   <button id="btn-air" class="on" title="Show FAA airspace grid" aria-label="Toggle FAA airspace grid">✈︎</button>
+  <button id="btn-over" title="Show where you can't fly over" aria-label="Toggle fly-over limits" class="txt">Over</button>
   <button id="btn-legend" title="Legend" aria-label="Legend">?</button>
 </div>
 
@@ -42,6 +47,7 @@
   <div><span class="sw dashed"></span>Not verified (not known to be allowed)</div>
   <div><span class="sw" style="background:#fdb02255;border:1px solid #dc6803"></span>FAA grid: LAANC ceiling in ft</div>
   <div><span class="pin-dot"></span>Place you can fly (with conditions)</div>
+  <div><span class="sw" style="border:2px dotted #6927da"></span>Over: rule also bans flying over it</div>
 </div>
 
 <section class="sheet" id="sheet" aria-live="polite">
@@ -50,6 +56,7 @@
     <h2>Tap the map to check a spot</h2>
     <p class="muted">You'll get one answer that combines the landowner's rule and FAA airspace, with the source. Gray means we haven't verified the rule, which never means it's allowed.</p>
     <div id="intro-spots"></div>
+    <div class="btns"><button type="button" class="primary-btn" data-finder>See all places you can fly</button></div>
     <p class="fine">Not legal advice. Follow posted signs. <a href="about.html">About and sources</a> · <a href="list.html">List view</a></p>
   </div>
 </section>
