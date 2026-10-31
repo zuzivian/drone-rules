@@ -8,6 +8,17 @@
   2. Nat approves the outreach drafts, then interviews (target 8 to 10).
   3. Swap point+radius for real park polygons. Add an error-report link. Phone-test "Use my location" on the live site.
 
+## Bay Area expansion (2026-10-31)
+- Map covers all nine counties: CPAD bay (cpad_bay.geojson), FAA grid bay (5,331 cells), NSUFR bay (41), OSM airports bay, county outlines (TIGERweb). OSM park fallback still only in the Palo Alto bbox.
+- Build: app/map-data.js index (rules, cautions, counties, games, history, tile list) + app/tiles/<tx>_<ty>.json (0.2 deg) + app/search.json. Canvas renderer; areas drawn from zoom 11; check() loads tiles within ~500 m first.
+- Rule mapping moved to rules.csv agency_match / unit_match. Unresearched agencies get generated auto-<slug> Not verified rules (not in the sheet).
+- Research: data/research/*.jsonl from four agents (state_federal, north_bay, east_bay, south_peninsula_sf); merge with scripts/merge_research.py <file> only after an agent finishes.
+- Run the build with uv's Python 3.12 locally (system Python 3.9 fails TLS to Overpass): uv run --python 3.12 python -I scripts/build_map.py.
+- Research merged (2026-10-31): state_federal 36, east_bay 40, north_bay 24 (2 GGNRA duplicates dropped), south_peninsula_sf 35. Areas: 6,519 Prohibited, 1,692 Permit needed, 5,879 Not verified (148 unresearched agencies).
+- 19 rows cite gocodebook.com (third-party code copy) because official code hosts block us; flagged in each row. Replace with official text when possible (clerk requests in docs/outreach-drafts.md).
+- Clash guard in build_map.py: two rules for the same agency/unit fail the build. Spot rows never map whole agencies; low-confidence spots get no circle.
+- Fixed: service worker cloned responses too late (runtime caching never worked); version hash now includes sw.js.
+
 ## 5 product fixes (2026-10-31)
 - Time-aware verdict: live stadium game (or TBD game today) = hard No near the stadium; dark = condition; wind now (Open-Meteo, cached 15 min).
 - Overflight: rules.csv `overflight` column (Prohibited / Permit needed / Not restricted / Not verified, only where the source supports it). Check lists restricted areas + FAA no-fly zones within 400 m; "Over" map layer.

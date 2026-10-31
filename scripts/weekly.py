@@ -27,7 +27,9 @@ RAW = ROOT / "data" / "raw"
 STATE = ROOT / "data" / "weekly"
 UA = "launch.natwong.dev weekly check"
 TODAY = dt.date.today().isoformat()
-BBOX = "-122.24,37.33,-122.09,37.50"
+BBOX = "-122.24,37.33,-122.09,37.50"          # original Palo Alto prototype area (OSM park fallback)
+BAY_BBOX = "-123.65,36.88,-121.20,38.87"       # nine Bay Area counties
+BAY_COUNTIES = ("Alameda", "Contra Costa", "Marin", "Napa", "San Francisco", "San Mateo", "Santa Clara", "Solano", "Sonoma")
 MACHINE_COLS = ["auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports"]
 # quote_url (human-set, optional): where the quoted text lives when it isn't on source_url (e.g. a council packet PDF).
 
@@ -36,6 +38,29 @@ def get(url, data=None, timeout=90):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "*/*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.status, r.headers.get("Content-Type", ""), r.read()
+
+
+def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=None):
+    """Page through an ArcGIS layer (2,000 records per request) and return one compact GeoJSON FeatureCollection."""
+    feats, start = [], 0
+    while True:
+        q = {"where": where, "outFields": fields, "outSR": 4326, "f": "geojson", "resultOffset": start, "resultRecordCount": 2000,
+             "geometryPrecision": 5}
+        if bbox:
+            q.update(geometry=bbox, geometryType="esriGeometryEnvelope", inSR=4326, spatialRel="esriSpatialRelIntersects")
+        if offset_deg:
+            q["maxAllowableOffset"] = offset_deg  # server-side simplification
+        page = json.loads(get(f"{base}/query?{urllib.parse.urlencode(q)}", timeout=180)[2])
+        batch = page.get("features", [])
+        for f in batch:
+            if keep:
+                f["properties"] = {k: f["properties"].get(k) for k in keep}
+            f.pop("id", None)
+        feats += batch
+        if len(batch) < 2000:
+            break
+        start += 2000
+    return json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode()
 
 
 def arcgis(base, bbox, fields="*"):
@@ -66,6 +91,18 @@ SOURCES = {
     "stanford_lands.geojson": lambda: get("https://services2.arcgis.com/tcv2cMrq63AgvbHF/arcgis/rest/services/Stanford_Data_Layers/FeatureServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=geojson")[2],
     "faa_uasfm.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0", BBOX),
     "faa_nsufr.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0", "-122.35,37.30,-121.95,37.55"),
+    "cpad_bay.geojson": lambda: arcgis_all("https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/0",
+        where="COUNTY IN (%s)" % ",".join(f"'{c}'" for c in BAY_COUNTIES), offset_deg=0.00004,
+        fields="HOLDING_ID,UNIT_ID,UNIT_NAME,AGNCY_NAME,AGNCY_LEV,ACCESS_TYP,CITY,COUNTY",
+        keep=["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", "ACCESS_TYP", "CITY", "COUNTY"]),
+    "faa_uasfm_bay.geojson": lambda: arcgis_all("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0",
+        bbox=BAY_BBOX, keep=["CEILING", "MAP_EFF"] + [f"APT{i}_FAAID" for i in range(1, 6)] + [f"AIRSPACE_{i}" for i in range(1, 6)]),
+    "faa_nsufr_bay.geojson": lambda: arcgis_all("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0", bbox=BAY_BBOX),
+    "osm_bay_airports.json": lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data":
+        '[out:json][timeout:120];(way["aeroway"="aerodrome"](36.88,-123.65,38.87,-121.20);relation["aeroway"="aerodrome"](36.88,-123.65,38.87,-121.20););out geom;'}).encode(), 200)[2],
+    "bay_counties.geojson": lambda: get("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?" + urllib.parse.urlencode({
+        "where": "STATE='06' AND BASENAME IN (%s)" % ",".join(f"'{c}'" for c in BAY_COUNTIES), "outFields": "BASENAME", "outSR": 4326,
+        "f": "geojson", "maxAllowableOffset": 0.002, "geometryPrecision": 4}))[2],
     "faa_fria.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_Recognized_Identification_Areas/FeatureServer/0", "-122.8,37.0,-121.5,38.0"),
 }
 

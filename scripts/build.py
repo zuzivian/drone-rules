@@ -16,6 +16,8 @@ def main():
     rows, errors = [], []
     with open(ROOT / "data" / "rules.csv", newline="") as f:
         for n, r in enumerate(csv.DictReader(f), start=2):
+            if r.get("agency_match") and not (r.get("lat") and r.get("lon")):
+                continue  # agency-wide rule with no single location: used by the map, not the list view
             missing = [k for k in REQUIRED if not r.get(k)]
             if missing:
                 errors.append(f"line {n}: missing {missing}")

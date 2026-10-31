@@ -58,11 +58,6 @@ function edgeDistM([x, y], a) {
   return best;
 }
 const ringArea = r => Math.abs(r.reduce((s, [x1, y1], i) => { const [x2, y2] = r[(i + 1) % r.length]; return s + x1 * y2 - x2 * y1; }, 0)) / 2;
-MAP.areas.forEach(a => {
-  a.size = a.outer.reduce((s, r) => s + ringArea(r), 0);
-  const pts = a.outer.flat();
-  a.bbox = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
-});
 const km = (a, b) => {
   const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
@@ -72,45 +67,92 @@ const mi = k => k < 0.3 ? Math.round(k * 3280.84 / 10) * 10 + " ft" : (k * 0.621
 
 // ---------- map ----------
 const [W, S, E, N] = MAP.meta.bbox;
-const map = L.map("map", { zoomControl:false, maxBounds:[[S - .3, W - .4], [N + .3, E + .4]], minZoom:9, tap:true })
-  .fitBounds([[37.40, -122.20], [37.47, -122.10]]);
+// Inside one of the nine counties (Census outlines), not just the bounding box (which would include Sacramento).
+const inBay = (lat, lon) => lon >= W && lon <= E && lat >= S && lat <= N && (MAP.counties || []).some(c => c.outer.some(r => inRing([lon, lat], r)));
+const map = L.map("map", { zoomControl:false, preferCanvas:true, maxBounds:[[S - .5, W - .6], [N + .5, E + .6]], minZoom:8, tap:true })
+  .setView([37.45, -122.17], 11);
+const canvas = L.canvas({ padding:0.4, tolerance:0 });
 L.control.zoom({ position:"bottomleft" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, className:"basemap",
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · FAA UAS Facility Maps' }).addTo(map);
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · CPAD · FAA UAS Facility Maps' }).addTo(map);
 
-MAP.cities.forEach(c => L.polygon(c.ring.map(([x, y]) => [y, x]), { color:"#98a2b3", weight:1, dashArray:"2 6", fill:false, interactive:false }).addTo(map));
-
-const airLayer = L.layerGroup(), airLabels = L.layerGroup();
+const airLayer = L.layerGroup(), airLabels = L.layerGroup(), areaLayer = L.layerGroup().addTo(map), overLayer = L.layerGroup();
 const ceilStyle = c => c === 0 ? ["#7a271a", .30] : c <= 100 ? ["#e04f16", .22] : c <= 300 ? ["#fdb022", .18] : ["#fde272", .10];
-MAP.faa.forEach(([x1, y1, x2, y2, ceil]) => {
-  const [col, op] = ceilStyle(ceil);
-  L.rectangle([[y1, x1], [y2, x2]], { color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op, interactive:false }).addTo(airLayer);
-  L.marker([(y1 + y2) / 2, (x1 + x2) / 2], { interactive:false, keyboard:false, icon:L.divIcon({ className:"ceil", html:String(ceil), iconSize:[30, 12] }) }).addTo(airLabels);
-});
 function restrictsOverRule(r) { return r && ["Prohibited", "Permit needed"].includes(r.overflight); }
+const toLL = rings => rings.map(r => r.map(([x, y]) => [y, x]));
+
+// Geometry arrives in tiles (0.2 degrees) as you pan; check() loads what it needs first.
+MAP.areas = []; MAP.faa = [];
+const seenArea = new Set(), loadedTiles = new Map();
+const tileKey = (x, y) => `${Math.floor((x + 180) / MAP.meta.tile)}_${Math.floor((y + 90) / MAP.meta.tile)}`;
+function tilesIn(w, s, e, n) {
+  const out = [], T = MAP.meta.tile;
+  for (let tx = Math.floor((w + 180) / T); tx <= Math.floor((e + 180) / T); tx++)
+    for (let ty = Math.floor((s + 90) / T); ty <= Math.floor((n + 90) / T); ty++) { const k = `${tx}_${ty}`; if (MAP.meta.tiles[k]) out.push(k); }
+  return out;
+}
+function addTile(t) {
+  const fresh = [];
+  for (const a of t.areas) {
+    if (seenArea.has(a.id)) continue;
+    seenArea.add(a.id);
+    a.size = a.outer.reduce((s2, r) => s2 + ringArea(r), 0);
+    const pts = a.outer.flat();
+    a.bbox = [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+    MAP.areas.push(a); fresh.push(a);
+  }
+  // Big areas first so small ones draw on top.
+  fresh.sort((a, b) => b.size - a.size).forEach(a => {
+    const st = statusOf(MAP.rules[a.rule]);
+    L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false, color:COLOR[st], weight: st === "Not verified" ? 1 : 1.5,
+      dashArray: st === "Not verified" ? "4 4" : null, fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .06 : .25 }).addTo(areaLayer);
+    if (restrictsOverRule(MAP.rules[a.rule])) L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false,
+      color:"#6927da", weight:2.5, dashArray:"1 6", lineCap:"round", fill:false }).addTo(overLayer);
+  });
+  for (const c of t.faa) {
+    MAP.faa.push(c);
+    const [x1, y1, x2, y2, ceil] = c, [col, op] = ceilStyle(ceil);
+    L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
+  }
+}
+function ensureTiles(keys) {
+  return Promise.all(keys.map(k => {
+    if (!loadedTiles.has(k)) loadedTiles.set(k, fetch(`tiles/${k}.json`).then(r => r.json()).then(addTile)
+      .catch(() => { loadedTiles.delete(k); }));
+    return loadedTiles.get(k);
+  }));
+}
+const ensureAround = (lat, lon, m) => ensureTiles(tilesIn(lon - m / M_LON, lat - m / M_LAT, lon + m / M_LON, lat + m / M_LAT));
+// Draw what's in view (zoomed out past 11 the map shows places to fly only, to keep phones fast).
+const MIN_AREA_ZOOM = 11;
+function syncView() {
+  const z = map.getZoom(), b = map.getBounds();
+  $("#zoom-hint").hidden = z >= MIN_AREA_ZOOM;
+  if (z >= MIN_AREA_ZOOM) { areaLayer.addTo(map); ensureTiles(tilesIn(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()).slice(0, 16)).then(syncLabels); }
+  else areaLayer.remove();
+}
+// Ceiling labels only for grid cells on screen at zoom 14+ (thousands of DOM labels would be slow).
+function syncLabels() {
+  airLabels.clearLayers();
+  if (!store.get("air", true) || map.getZoom() < 14) return airLabels.remove();
+  const b = map.getBounds();
+  MAP.faa.filter(([x1, y1, x2, y2]) => x2 >= b.getWest() && x1 <= b.getEast() && y2 >= b.getSouth() && y1 <= b.getNorth()).slice(0, 400)
+    .forEach(([x1, y1, x2, y2, ceil]) => L.marker([(y1 + y2) / 2, (x1 + x2) / 2], { interactive:false, keyboard:false,
+      icon:L.divIcon({ className:"ceil", html:String(ceil), iconSize:[30, 12] }) }).addTo(airLabels));
+  airLabels.addTo(map);
+}
 const syncAir = () => { const on = store.get("air", true);
   on ? airLayer.addTo(map) : airLayer.remove();
-  on && map.getZoom() >= 14 ? airLabels.addTo(map) : airLabels.remove();
+  syncLabels();
   $("#btn-air").classList.toggle("on", on); };
-map.on("zoomend", syncAir); syncAir();
+map.on("moveend", () => { syncView(); syncLabels(); }); syncAir(); syncView();
 
 // Federal cautions: hard no-fly polygons (national security) and event TFR circles (stadium).
 (MAP.cautions || []).forEach(c => c.outer
-  ? L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:"#6927da", weight:2, fillColor:"#6927da", fillOpacity:.22, interactive:false }).addTo(map)
-  : L.circle([c.lat, c.lon], { radius:c.radius_m, color:"#7a5af8", weight:1.5, dashArray:"6 4", fill:false, interactive:false }).addTo(map));
+  ? L.polygon(toLL([...c.outer, ...c.inner]), { renderer:canvas, color:"#6927da", weight:2, fillColor:"#6927da", fillOpacity:.22, interactive:false }).addTo(map)
+  : L.circle([c.lat, c.lon], { renderer:canvas, radius:c.radius_m, color:"#7a5af8", weight:1.5, dashArray:"6 4", fill:false, interactive:false }).addTo(map));
 
-// Fly-over limits: areas whose rule also covers flying over them (toggle).
-const overLayer = L.layerGroup();
-MAP.areas.filter(a => restrictsOverRule(MAP.rules[a.rule])).forEach(a => L.polygon([...a.outer, ...a.inner].map(r => r.map(([x, y]) => [y, x])),
-  { color:"#6927da", weight:2.5, dashArray:"1 6", lineCap:"round", fill:false, interactive:false }).addTo(overLayer));
 const syncOver = () => { const on = store.get("over", false); on ? overLayer.addTo(map) : overLayer.remove(); $("#btn-over").classList.toggle("on", on); };
-
-[...MAP.areas].sort((a, b) => b.size - a.size).forEach(a => {
-  const st = statusOf(MAP.rules[a.rule]);
-  L.polygon([...a.outer, ...a.inner].map(r => r.map(([x, y]) => [y, x])), {
-    color:COLOR[st], weight: st === "Not verified" ? 1.2 : 1.6, dashArray: st === "Not verified" ? "4 4" : null,
-    fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .07 : .25, interactive:false }).addTo(map);
-});
 
 // Places you can fly (with conditions). Spots outside the map bbox still count for "nearest".
 const SPOTS = MAP.spots.map(id => MAP.rules[id]).filter(Boolean).map(r => ({ r, lat:+r.lat, lon:+r.lon, st:statusOf(r) }))
@@ -288,6 +330,13 @@ function decide(hits) {
 // ---------- check a point ----------
 let pin = null, accCircle = null, last = null, permKey = "";
 function check(lat, lon, how, acc) {
+  if (!inBay(lat, lon)) {
+    $("#sheet-body").innerHTML = `<h2>Outside the Bay Area beta</h2><p class="muted">We cover the nine Bay Area counties so far. Here are the nearest places you can fly.</p>${spotsHtml({ lat, lon })}`;
+    return Promise.resolve();
+  }
+  return ensureAround(lat, lon, OVER_M + 100).then(() => checkNow(lat, lon, how, acc));
+}
+function checkNow(lat, lon, how, acc) {
   const pt = [lon, lat], now = new Date();
   const near = MAP.areas.filter(a => pt[0] >= a.bbox[0] - .002 && pt[0] <= a.bbox[2] + .002 && pt[1] >= a.bbox[1] - .002 && pt[1] <= a.bbox[3] + .002);
   const hits = near.filter(a => inArea(pt, a)).sort((a, b) => a.size - b.size);
@@ -399,41 +448,51 @@ function openFinder(keepView) {
 }
 
 // ---------- search ----------
-const INDEX = [
-  // One entry per name (CPAD splits some parks into several holdings); a.pt is precomputed well inside the shape.
-  ...[...new Map(MAP.areas.filter(a => a.name && a.name !== "Unnamed park").sort((a, b) => b.size - a.size).map(a => [a.name, a])).values()]
-    .map(a => ({ name:a.name, sub:`${a.city || a.owner || ""} · ${statusOf(MAP.rules[a.rule])}`, lat:a.pt[1], lon:a.pt[0], zoom:16 })),
-  ...SPOTS.map(s => ({ name:s.r.unit_name, sub:`Place you can fly · ${s.st}`, lat:s.lat, lon:s.lon, zoom:15 })),
-];
+// Bay-wide name index (app/search.json, ~5k parks and preserves) loads on first use.
+let INDEX = SPOTS.map(s => ({ name:s.r.unit_name, sub:`Place you can fly · ${s.st}`, lat:s.lat, lon:s.lon, zoom:15 }));
+let indexLoad = null;
+const loadIndex = () => indexLoad || (indexLoad = fetch("search.json").then(r => r.json()).then(rows => {
+  INDEX = INDEX.concat(rows.map(([name, lat, lon, rid, place]) => ({ name, sub:`${place} · ${statusOf(MAP.rules[rid])}`, lat, lon, zoom:16 })));
+}).catch(() => { indexLoad = null; }));
+$("#q").addEventListener("focus", loadIndex);
+// Names that start with the query first, then whole-word matches, then anything; ties go to what's nearest the map center.
+function rank(q) {
+  const c = map.getCenter(), here = { lat:c.lat, lon:c.lng };
+  const score = n => n.startsWith(q) ? 0 : new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(n) ? 1 : 2;
+  return INDEX.map(it => ({ it, n:it.name.toLowerCase() })).filter(x => x.n.includes(q))
+    .map(x => ({ it:x.it, s:score(x.n), d:km(here, x.it) })).sort((a, b) => a.s - b.s || a.d - b.d).map(x => ({ ...x.it, sub:`${x.it.sub} · ${mi(x.d)}` }));
+}
 function showResults(items) {
   const ul = $("#results");
   ul.innerHTML = items.map((it, i) => `<li data-i="${i}">${esc(it.name)}<small>${esc(it.sub)}</small></li>`).join("");
   ul.hidden = !items.length; ul._items = items;
 }
 $("#q").addEventListener("change", () => log("search", {}));
-$("#q").addEventListener("input", e => {
+$("#q").addEventListener("input", async e => {
+  await loadIndex();
   const q = e.target.value.trim().toLowerCase();
-  showResults(q.length < 2 ? [] : INDEX.filter(it => it.name.toLowerCase().includes(q)).slice(0, 8));
+  showResults(q.length < 2 ? [] : rank(q).slice(0, 8));
 });
 $("#search").addEventListener("submit", async e => {
   e.preventDefault();
   const q = $("#q").value.trim();
   if (!q) return;
-  const local = INDEX.filter(it => it.name.toLowerCase().includes(q.toLowerCase()));
+  await loadIndex();
+  const local = rank(q.toLowerCase());
   if (local.length) return pick(local[0]);
-  // Address search: one request per submit (no autocomplete), bounded to the Palo Alto area.
+  // Address search: one request per submit (no autocomplete), bounded to the Bay Area.
   try {
     const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=${W},${N},${E},${S}&q=${encodeURIComponent(q)}`;
     const res = await (await fetch(u, { headers:{ "Accept-Language":"en" } })).json();
     showResults(res.map(x => ({ name:x.display_name.split(",").slice(0, 2).join(","), sub:x.display_name.split(",").slice(2, 4).join(","), lat:+x.lat, lon:+x.lon, zoom:17 })));
-    if (!res.length) showResults([{ name:"No match in the Palo Alto area", sub:"Try a park name or street address", lat:null }]);
+    if (!res.length) showResults([{ name:"No match in the Bay Area", sub:"Try a park name or street address", lat:null }]);
   } catch (err) { showResults([{ name:"Address search unavailable offline", sub:"Try a park name", lat:null }]); }
 });
 $("#results").addEventListener("click", e => { const li = e.target.closest("li"); if (li) pick($("#results")._items[+li.dataset.i]); });
 function pick(it) {
   if (!it || it.lat == null) return;
   $("#results").hidden = true; $("#q").blur();
-  map.setView([it.lat, it.lon], it.zoom, { animate:false }); check(it.lat, it.lon, "search");
+  map.setView([it.lat, it.lon], it.zoom, { animate:false }); return check(it.lat, it.lon, "search");
 }
 map.on("click", e => { $("#results").hidden = true; check(e.latlng.lat, e.latlng.lng, "tap"); });
 
@@ -557,7 +616,7 @@ addEventListener("pagehide", flush);
 
 // ---------- start ----------
 log("open", { how:new URLSearchParams(location.search).has("lat") ? "link" : "home" });
-$("#intro-spots").innerHTML = `<h3>Places you can fly near Palo Alto</h3>${spotsHtml({ lat:37.4419, lon:-122.1430 }, 3)}`;
+$("#intro-spots").innerHTML = `<h3>Places you can fly in the Bay Area</h3>${spotsHtml({ lat:37.62, lon:-122.22 }, 3)}`;
 const q0 = new URLSearchParams(location.search);
 if (q0.get("lat") && q0.get("long")) { const lat = +q0.get("lat"), lon = +q0.get("long"); map.setView([lat, lon], 15); check(lat, lon, "link"); }
 loadTfrs();
