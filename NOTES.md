@@ -8,6 +8,10 @@
   2. Nat approves the outreach drafts, then interviews (target 8 to 10).
   3. Swap point+radius for real park polygons. Add an error-report link. Phone-test "Use my location" on the live site.
 
+## UX round 1 (2026-10-31, stopped at 4pm PT per Nat)
+- FAA grid now off by default (still in every verdict; the ✈︎ button turns it on). Panel collapses by tapping its handle. Taps show "Checking this spot…" while tiles load.
+- Audit screenshots script: /tmp/drtest/audit.py (not in repo). Next UX candidates: shorter header (move pilot toggle), drag-to-resize panel, plain-language glossary for LAANC/TFR/Class D, fewer check rows above the fold, first-run color legend, desktop layout pass.
+
 ## Bay Area expansion (2026-10-31)
 - Map covers all nine counties: CPAD bay (cpad_bay.geojson), FAA grid bay (5,331 cells), NSUFR bay (41), OSM airports bay, county outlines (TIGERweb). OSM park fallback still only in the Palo Alto bbox.
 - Build: app/map-data.js index (rules, cautions, counties, games, history, tile list) + app/tiles/<tx>_<ty>.json (0.2 deg) + app/search.json. Canvas renderer; areas drawn from zoom 11; check() loads tiles within ~500 m first.

@@ -36,7 +36,7 @@
 
 <div class="fab">
   <button id="btn-locate" title="Use my location" aria-label="Use my location">◎</button>
-  <button id="btn-air" class="on" title="Show FAA airspace grid" aria-label="Toggle FAA airspace grid">✈︎</button>
+  <button id="btn-air" title="Show FAA airspace grid" aria-label="Toggle FAA airspace grid">✈︎</button>
   <button id="btn-over" title="Show where you can't fly over" aria-label="Toggle fly-over limits" class="txt">Over</button>
   <button id="btn-legend" title="Legend" aria-label="Legend">?</button>
 </div>
@@ -52,7 +52,7 @@
 </div>
 
 <section class="sheet" id="sheet" aria-live="polite">
-  <div class="grab"></div>
+  <button type="button" class="grab" aria-label="Collapse or expand the panel"></button>
   <div id="sheet-body">
     <h2>Tap the map to check a spot</h2>
     <p class="muted">You'll get one answer that combines the landowner's rule and FAA airspace, with the source. Gray means we haven't verified the rule, which never means it's allowed.</p>

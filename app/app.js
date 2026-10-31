@@ -134,14 +134,14 @@ function syncView() {
 // Ceiling labels only for grid cells on screen at zoom 14+ (thousands of DOM labels would be slow).
 function syncLabels() {
   airLabels.clearLayers();
-  if (!store.get("air", true) || map.getZoom() < 14) return airLabels.remove();
+  if (!store.get("air", false) || map.getZoom() < 14) return airLabels.remove();
   const b = map.getBounds();
   MAP.faa.filter(([x1, y1, x2, y2]) => x2 >= b.getWest() && x1 <= b.getEast() && y2 >= b.getSouth() && y1 <= b.getNorth()).slice(0, 400)
     .forEach(([x1, y1, x2, y2, ceil]) => L.marker([(y1 + y2) / 2, (x1 + x2) / 2], { interactive:false, keyboard:false,
       icon:L.divIcon({ className:"ceil", html:String(ceil), iconSize:[30, 12] }) }).addTo(airLabels));
   airLabels.addTo(map);
 }
-const syncAir = () => { const on = store.get("air", true);
+const syncAir = () => { const on = store.get("air", false);
   on ? airLayer.addTo(map) : airLayer.remove();
   syncLabels();
   $("#btn-air").classList.toggle("on", on); };
@@ -334,6 +334,9 @@ function check(lat, lon, how, acc) {
     $("#sheet-body").innerHTML = `<h2>Outside the Bay Area beta</h2><p class="muted">We cover the nine Bay Area counties so far. Here are the nearest places you can fly.</p>${spotsHtml({ lat, lon })}`;
     return Promise.resolve();
   }
+  $("#sheet").classList.remove("collapsed");
+  if (!loadedTiles.size || tilesIn(lon - .01, lat - .01, lon + .01, lat + .01).some(k => !loadedTiles.has(k)))
+    $("#sheet-body").innerHTML = `<h2>Checking this spot…</h2><p class="muted">Loading park rules for this area.</p>`;
   return ensureAround(lat, lon, OVER_M + 100).then(() => checkNow(lat, lon, how, acc));
 }
 function checkNow(lat, lon, how, acc) {
@@ -504,9 +507,11 @@ function setPilot(p) {
 }
 document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setPilot(b.dataset.pilot));
 setPilot(pilot);
-$("#btn-air").onclick = () => { store.set("air", !store.get("air", true)); syncAir(); };
+$("#btn-air").onclick = () => { store.set("air", !store.get("air", false)); syncAir(); };
 $("#btn-over").onclick = () => { store.set("over", !store.get("over", false)); syncOver(); log("finder", { how:"overlayer" }); };
 syncOver();
+// Tap the handle to collapse the panel and see more map.
+document.querySelector("#sheet .grab").addEventListener("click", () => $("#sheet").classList.toggle("collapsed"));
 $("#btn-legend").onclick = () => { $("#legend").hidden = !$("#legend").hidden; };
 $("#btn-check-me").onclick = () => $("#btn-locate").click();
 $("#btn-locate").onclick = () => {
