@@ -1,10 +1,10 @@
 // Vercel serverless function: GET /api/tfr
-// Proxies the FAA TFR feed (tfr.faa.gov sends no CORS headers) and returns only TFRs near Palo Alto.
+// Proxies the FAA TFR feed (tfr.faa.gov sends no CORS headers) and returns only TFRs near the nine Bay Area counties.
 // Cached at the edge for 10 minutes so we don't hit the FAA on every page view.
 
 const FEED = "https://tfr.faa.gov/geoserver/TFR/ows?service=WFS&version=1.1.0&request=GetFeature" +
   "&typeName=TFR:V_TFR_LOC&outputFormat=application/json&srsName=EPSG:4326";
-const AREA = [-122.6, 37.1, -121.7, 37.8]; // [west, south, east, north], a margin around the map
+const AREA = [-123.95, 36.58, -120.9, 39.17]; // [west, south, east, north]: MAP.meta.bbox [-123.65,36.88,-121.2,38.87] plus 0.3°
 
 function rings(geom) {
   const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.type === "MultiPolygon" ? geom.coordinates : [];

@@ -23,6 +23,48 @@ def verdict(page):
     return page.locator(".verdict b").inner_text()
 
 
+# ---- route mode helpers (docs/route-spec.json, e2e notes) ----
+def rverdict(pg):
+    return pg.locator("#sheet .verdict b").inner_text()
+
+
+def wait_fresh(pg, cond="true", timeout=20000):
+    """Wait until route.js says its result matches the current route, pilot, permission and TFR data."""
+    pg.wait_for_function(f"() => window.Route && Route.active && Route.state().fresh && ({cond})", timeout=timeout)
+
+
+def rows_text(pg, rid):
+    return pg.evaluate("id => { const r = Route.state().res; return r ? r.rows.filter(x => x.id === id).map(x => x.title + ' ' + x.body).join(' | ') : ''; }", rid)
+
+
+def open_route(pg, base, frag, timeout=20000):
+    pg.goto("about:blank")
+    pg.goto(base + "#route=" + frag, wait_until="domcontentloaded")
+    wait_fresh(pg, timeout=timeout)
+
+
+def expand(pg):
+    if pg.locator("#sheet.collapsed").count():
+        pg.click("#sheet .grab")
+
+
+def collapse(pg):
+    if not pg.locator("#sheet.collapsed").count():
+        pg.click("#sheet .grab")
+
+
+def page_xy(pg, lat, lon):
+    return pg.evaluate("([a, b]) => { const p = map.latLngToContainerPoint([a, b]), r = document.getElementById('map').getBoundingClientRect(); return [p.x + r.left, p.y + r.top]; }", [lat, lon])
+
+
+def fit_route(pg):
+    """Fit the map to the route above the collapsed sheet, so pins can be clicked."""
+    pg.evaluate("""() => { const r = Route.state().route, pts = [r.launch, ...r.wps.map(w => [w.lat, w.lon]), ...(r.land ? [r.land] : [])];
+        const h = document.getElementById('sheet').getBoundingClientRect().height;
+        map.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[60, 200], paddingBottomRight:[60, h + 60], maxZoom:17, animate:false }); }""")
+    pg.wait_for_timeout(200)
+
+
 with sync_playwright() as p:
     # Locally use the installed Chrome; in CI set E2E_CHANNEL="" to use Playwright's bundled Chromium.
     channel = os.environ.get("E2E_CHANNEL", "chrome") or None
@@ -207,11 +249,29 @@ with sync_playwright() as p:
     # Offline: service worker should serve the app after one visit
     page.goto(BASE, wait_until="networkidle")
     page.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller !== null", timeout=10000)
+    # R15 (part 1): visit a route link near Foothills once while online, so route-core.js, route.js and its tiles are cached
+    foothills_link = "1~37.35270,-122.17300~37.35370,-122.17200,100~R"
+    page.goto("about:blank")
+    page.goto(BASE + "#route=" + foothills_link, wait_until="networkidle")
+    wait_fresh(page, timeout=30000)
     ctx.set_offline(True)
     page.goto(BASE + "?lat=37.35270&long=-122.17300", wait_until="domcontentloaded")
     page.wait_for_selector(".verdict", timeout=8000)
     ok(verdict(page).startswith("No."), "works offline after first visit")
     page.screenshot(path=f"{SHOTS}/e2e-offline.png")
+    # R15 (part 2): offline route checks
+    page.goto("about:blank")
+    page.goto(BASE + "#route=" + foothills_link, wait_until="domcontentloaded")
+    wait_fresh(page, timeout=20000)
+    ok(page.locator("#sheet .verdict b").count() == 1 and "No forecast" in rows_text(page, "weather"),
+       f"R15 offline route link renders a verdict, weather says no forecast ('{rows_text(page, 'weather')[:60]}')")
+    page.goto("about:blank")
+    page.goto(BASE + "#route=1~38.30000,-122.70000~38.30500,-122.69500,100~R", wait_until="domcontentloaded")
+    wait_fresh(page, timeout=20000)
+    st = page.locator("#sheet").inner_text()
+    ok("didn't load" in st and page.locator("path.leg-yes").count() == 0 and rverdict(page) != "Looks good",
+       f"R15 offline unvisited Sonoma route: data didn't load, no green legs, not 'Looks good' ('{rverdict(page)}')")
+    page.screenshot(path=f"{SHOTS}/e2e-route-offline.png")
     ctx.set_offline(False)
 
     # Live TFR over Lagunita, served by the fixture server on the next port
@@ -226,6 +286,353 @@ with sync_playwright() as p:
 
     real = [e for e in errors if "_vercel/insights" not in e and "tile.openstreetmap.org" not in e]
     ok(not real, f"no console/page errors {real[:3]}")
+
+    # ================= Route mode (docs/route-spec.json, R1-R20) =================
+    import datetime
+    import json
+    import re
+    import urllib.parse
+    import zoneinfo
+
+    # Elevation stub: flat ground by default (so altitudes above takeoff equal height above ground and only R13 sees a slope);
+    # R13 switches it to "slope" (launch 60 m, every other point 2 m) and then "fail" (HTTP 500).
+    elev_mode = ["flat"]
+
+    def stub_open_meteo(c):
+        def elev(route):
+            if elev_mode[0] == "fail":
+                return route.fulfill(status=500, body="stub error", headers={"Access-Control-Allow-Origin": "*"})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)
+            n = len(q["latitude"][0].split(","))
+            route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+                          body=json.dumps({"elevation": [60.0] + [2.0] * (n - 1) if elev_mode[0] == "slope" else [20.0] * n}))
+
+        def forecast(route):
+            now = datetime.datetime.now(zoneinfo.ZoneInfo("America/Los_Angeles")).replace(minute=0, second=0, microsecond=0)
+            times = [(now + datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:00") for h in range(-1, 72)]
+            route.fulfill(status=200, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+                          body=json.dumps({"hourly": {"time": times, "wind_speed_10m": [5] * len(times), "wind_gusts_10m": [8] * len(times),
+                                                      "precipitation_probability": [0] * len(times)}}))
+        c.route("**/v1/elevation**", elev)
+        c.route("**/v1/forecast**", forecast)
+
+    no_share = "delete navigator.share; delete navigator.canShare; delete Navigator.prototype.share; delete Navigator.prototype.canShare;"
+    geo = {"latitude": 37.44420, "longitude": -122.14130, "accuracy": 12}
+    rctx = browser.new_context(**phone, timezone_id="America/Los_Angeles", service_workers="block", geolocation=geo, permissions=["geolocation"])
+    rctx.add_init_script(no_share)
+    stub_open_meteo(rctx)
+    rp = rctx.new_page()
+    rerrors = []
+    rp.on("pageerror", lambda e: rerrors.append(str(e)))
+    rp.on("console", lambda m: m.type == "error" and "Failed to load resource" not in m.text and rerrors.append(m.text))
+    rp.on("response", lambda r: r.status >= 400 and "/_vercel/" not in r.url and "/v1/elevation" not in r.url and rerrors.append(f"{r.status} {r.url}"))
+    n_wps = lambda: rp.evaluate("Route.state().route.wps.length")
+
+    # R1 enter and exit from home
+    rp.goto(BASE, wait_until="networkidle")
+    rp.click("[data-route]")
+    rp.wait_for_function("() => window.Route && Route.active")
+    ok(rp.evaluate("document.body.classList.contains('route-mode')") and rp.locator("#route-bar").is_visible()
+       and rp.locator("#sheet.collapsed").count() == 1 and "Tap the map" in rp.inner_text("#rt-status"),
+       f"R1 home 'Plan a route' enters route mode ('{rp.inner_text('#rt-status')}')")
+    rp.evaluate("void map.setView([37.44420, -122.14130], 16, { animate:false })")
+    rp.wait_for_timeout(300)
+    x0, y0 = page_xy(rp, 37.44420, -122.14130)
+    rp.touchscreen.tap(x0, y0)
+    rp.wait_for_function("() => !!Route.state().route.launch")
+    ok("Rinconada" not in rp.inner_text("#sheet h2"), "R1 first tap sets the launch, no point check")
+    rp.touchscreen.tap(x0 + 80, y0)
+    rp.wait_for_function("() => Route.state().route.wps.length === 1", timeout=10000)
+    rp.wait_for_timeout(500)
+    rp.mouse.dblclick(x0 + 80, y0)
+    rp.wait_for_timeout(800)
+    ok(n_wps() == 1, f"R1 double tap on the same spot adds nothing ({n_wps()} waypoint)")
+    rp.click("#rt-done")
+    rp.wait_for_timeout(300)
+    ok(not rp.evaluate("document.body.classList.contains('route-mode')"), "R1 Done leaves route mode")
+    x0, y0 = page_xy(rp, 37.44420, -122.14130)
+    rp.touchscreen.tap(x0, y0)
+    rp.wait_for_selector("#sheet h2:has-text('Rinconada')", timeout=10000)
+    ok(True, "R1 after Done a map tap is a point check again (Rinconada)")
+
+    # R2 enter from a point check; R18 one verdict on point-check screens
+    rp.goto(BASE + "?lat=37.44400&long=-122.16100", wait_until="networkidle")
+    ok(rp.locator(".verdict b").count() == 1, "R18 point check shows one verdict")
+    ys = [rp.locator(s).bounding_box()["y"] for s in ("#btn-plan", "#btn-route", "#btn-share")]
+    ok(max(ys) - min(ys) < 1, f"R2 Plan a flight / Plan a route / Share on one line {ys}")
+    rp.click("#btn-route")
+    rp.wait_for_function("() => window.Route && Route.active")
+    ok(rp.evaluate("Route.state().route.launch") == [37.444, -122.161], f"R2 point check becomes the launch {rp.evaluate('Route.state().route.launch')}")
+    rp.click("#rt-done")
+
+    # R3 hash link plus ceiling fix
+    open_route(rp, BASE, "1~37.44400,-122.16100~37.44600,-122.16300,350~R")
+    ok(rverdict(rp) == "Don't fly" and rp.locator("path.leg-no").count() >= 1 and "300 ft" in rows_text(rp, "ceiling"),
+       f"R3 350 ft in a 300 ft cell: Don't fly, red legs, ceiling says 300 ft ('{rverdict(rp)}')")
+    rp.screenshot(path=f"{SHOTS}/e2e-route-350.png")
+    expand(rp)
+    rp.locator("[data-fix]:has-text('300 ft') >> nth=0").click()
+    wait_fresh(rp, "Route.state().route.wps[0].alt === 300")
+    rp.wait_for_function("() => location.hash.includes(',300~')", timeout=5000)
+    ok(rverdict(rp) == "Not confirmed" and "?lat" not in rp.evaluate("location.search"),
+       f"R3 fix lowers WP1 to 300 ft: '{rverdict(rp)}', hash {rp.evaluate('location.hash')}")
+
+    # R11 exports (the R3 route after the fix)
+    ok(rp.evaluate("Route.state().res.level") != "no", "R11 route after the fix is exportable")
+    n = n_wps()
+    expand(rp)
+    with rp.expect_download() as d:
+        rp.click("[data-export=gpx]")
+    gdl = d.value
+    gpx = open(gdl.path(), encoding="utf-8").read()
+    ok(re.fullmatch(r"route-\d{4}-\d{2}-\d{2}\.gpx", gdl.suggested_filename) and gpx.count("<rtept") == n + 2 and "<ele" not in gpx
+       and "not a permit" in gpx, f"R11 GPX {gdl.suggested_filename}: {gpx.count('<rtept')} rtept, no ele, says not a permit")
+    with rp.expect_download() as d:
+        rp.click("[data-export=litchi]")
+    csv = open(d.value.path(), encoding="utf-8").read()
+    lines = csv.rstrip("\n").split("\n")
+    head = rp.evaluate("RouteCore.LITCHI_HEADER")
+    cols = head.split(",")
+    data_rows = [l.split(",") for l in lines[1:]]
+    ok(lines[0] == head and len(data_rows) == n + 1 and data_rows[0][cols.index("altitude(m)")] == "91.4"
+       and all(r[cols.index("altitudemode")] == "0" for r in data_rows) and all(len(r) == 46 for r in data_rows),
+       f"R11 Litchi CSV: header, {len(data_rows)} rows, 300 ft = {data_rows[0][2] if data_rows else '?'} m, altitudemode 0")
+    with rp.expect_download() as d:
+        rp.click("[data-export=kml]")
+    kml = open(d.value.path(), encoding="utf-8").read()
+    ls = re.search(r"<LineString>.*?<coordinates>(.*?)</coordinates>", kml, re.S)
+    ok("<altitudeMode>" in kml and ls and len(ls.group(1).split()) == n + 4, f"R11 KML: altitudeMode, {len(ls.group(1).split()) if ls else 0} path coordinates")
+
+    # R12 route card, and a &card=1 link opens it after the check
+    rp.click("#rt-card")
+    rp.wait_for_selector("#card[open] #card-body .card-head", timeout=10000)
+    cb = rp.text_content("#card-body")  # text_content: the card header is uppercased by CSS
+    ok("Route check (not a permit)" in cb and "Not legal advice" in cb and rp.locator("#card-body svg.route-svg circle.pin").count() >= 2,
+       "R12 route card: header, not legal advice, sketch with pins")
+    rp.screenshot(path=f"{SHOTS}/e2e-route-card.png")
+    rp.keyboard.press("Escape")
+    open_route(rp, BASE, "1~37.44400,-122.16100~37.44600,-122.16300,300~R&card=1")
+    rp.wait_for_selector("#card[open] #card-body .card-head", timeout=10000)
+    ok("Route check (not a permit)" in rp.text_content("#card-body"), "R12 &card=1 link opens the route card after the check")
+    rp.keyboard.press("Escape")
+
+    # R4 fly-over Stanford pieces (points as in U11)
+    rp.goto(BASE + "?lat=37.42750&long=-122.16970", wait_until="networkidle")
+    # Load every tile under stanford-lands first. Unlike U11, skip 0 ft FAA cells at either end: under a 0 ft cell every piece is red,
+    # so the gray street piece this test looks for can't show.
+    pts = rp.evaluate("""async () => { const G = RouteCore.geom, r5 = x => Math.round(x * 1e5) / 1e5;
+        let st = MAP.areas.find(a => a.id === 'stanford-lands'), fl = st.outer.flat();
+        await ensureTiles(tilesIn(Math.min(...fl.map(p => p[0])) - .01, Math.min(...fl.map(p => p[1])) - .01, Math.max(...fl.map(p => p[0])) + .01, Math.max(...fl.map(p => p[1])) + .01));
+        st = MAP.areas.find(a => a.id === 'stanford-lands');
+        const stan = MAP.areas.filter(a => a.rule === 'stanford'), flat = st.outer.flat(), low = q => { const c = G.cellAt(q, MAP.faa); return c && c.ceil < 100; };
+        const cen = flat.reduce((s, p) => [s[0] + p[0] / flat.length, s[1] + p[1] / flat.length], [0, 0]);
+        for (const p of flat) for (const [dx, dy] of [[.0015,0],[-.0015,0],[0,.0012],[0,-.0012]]) {
+          const q = [r5(p[0] + dx), r5(p[1] + dy)];
+          if (stan.some(b => G.inArea(q, b))) continue;
+          const P = G.proj(q[1], q[0]), [x, y] = P.xy(cen), k = 300 / Math.hypot(x, y);
+          const w = [r5(q[0] + x * k / P.kx), r5(q[1] + y * k / P.ky)];
+          if (!G.inArea(w, st) || low(q) || low(w)) continue;
+          const cand = { launch:[q[1], q[0]], wps:[{ lat:w[1], lon:w[0], alt:100 }], land:null };
+          if (RouteCore.validate(cand, { counties:MAP.counties, bbox:MAP.meta.bbox })) continue;
+          return [[q[1], q[0]], [w[1], w[0]]];
+        } return null; }""")
+    ok(pts is not None, f"R4 found a launch just outside Stanford and a point 300 m inside {pts}")
+    if pts:
+        rp.evaluate("() => { localStorage.removeItem('route-draft'); Route.enter(null); }")
+        rp.evaluate("p => Route.add(p[0], p[1])", pts[0])
+        rp.evaluate("p => Route.add(p[0], p[1])", pts[1])
+        wait_fresh(rp, "Route.state().route.wps.length === 1")
+        ok(rp.locator("path.leg-no").count() >= 1 and "Stanford" in rows_text(rp, "overflight") and rp.locator("path.leg-unk").count() >= 1,
+           f"R4 Stanford fly-over: red pieces over Stanford, gray over the street ('{rows_text(rp, 'overflight')[:80]}')")
+        rp.screenshot(path=f"{SHOTS}/e2e-route-stanford.png")
+        rp.click("#rt-done")
+
+    # R5 federal (Moffett)
+    m = rp.evaluate("() => { const c = MAP.cautions.find(c => c.outer && c.name.includes('Moffett')); const r = c.outer[0]; return r.reduce((s,p)=>[s[0]+p[0]/r.length,s[1]+p[1]/r.length],[0,0]); }")
+    open_route(rp, BASE, f"1~37.41300,-122.06800~{m[1]:.5f},{m[0]:.5f},100~R")
+    reason = rp.inner_text("#sheet .verdict span")
+    ns_src = rp.evaluate("() => (Route.state().res.rows.find(r => r.id === 'ns' && r.level === 'no') || { src:{} }).src.label || ''")
+    ok(rverdict(rp) == "Don't fly" and "Moffett" in reason and "National Security" in ns_src,
+       f"R5 Moffett route: Don't fly, reason names the restriction ('{reason[:70]}', source '{ns_src}')")
+    ok(rp.locator("[data-export]").count() == 3 and rp.evaluate("[...document.querySelectorAll('[data-export]')].every(b => b.disabled)"), "R5 all exports disabled")
+    if rp.locator("[data-rt-perm=launch]").count():
+        expand(rp)
+        rp.check("[data-rt-perm=launch]")
+        wait_fresh(rp, "Route.state().perm.launch !== ''")
+    ok(rverdict(rp) == "Don't fly", "R5 permission doesn't lift a federal no")
+
+    # R6 separate landing at Bedwell, then 'Land where you took off'
+    open_route(rp, BASE, "1~37.48700,-122.17600~37.49000,-122.17500,100~L37.49350,-122.17350")
+    ok("prohibit" in rows_text(rp, "landing").lower() and rverdict(rp) == "Don't fly", f"R6 landing in Bedwell is Prohibited: '{rverdict(rp)}'")
+    expand(rp)
+    rp.locator("[data-fix]:has-text('Land where you took off') >> nth=0").click()
+    wait_fresh(rp, "!Route.state().route.land")
+    rp.wait_for_function("() => /~R(&|$)/.test(location.hash)", timeout=5000)
+    ok(rows_text(rp, "landing") == "", f"R6 fix returns to launch: no landing row, hash {rp.evaluate('location.hash')}")
+
+    # R7 drag WP1
+    collapse(rp)
+    fit_route(rp)
+    before = rp.evaluate("[Route.state().route.wps[0].lat, location.hash, Route.state().key]")
+    b = rp.locator(".rt-pt >> nth=1").bounding_box()
+    cx, cy = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    rp.mouse.move(cx, cy)
+    rp.mouse.down()
+    for k in range(1, 7):
+        rp.mouse.move(cx, cy - 10 * k)
+        rp.wait_for_timeout(30)
+    rp.mouse.up()
+    wait_fresh(rp, f"Route.state().route.wps[0].lat !== {before[0]}")
+    rp.wait_for_function(f"() => location.hash !== {json.dumps(before[1])}", timeout=5000)
+    after = rp.evaluate("[Route.state().route.wps[0].lat, location.hash, Route.state().key]")
+    ok(after[0] != before[0] and rp.locator("path.leg-drag").count() == 0 and after[2] != before[2] and rp.locator("#sheet .verdict b").count() == 1,
+       f"R7 drag moves WP1 {before[0]} -> {after[0]}, link updates, legs re-checked")
+
+    # R8 edit ops
+    rp.goto(BASE, wait_until="networkidle")
+    rp.evaluate("() => { localStorage.removeItem('route-draft'); Route.enter(null); }")
+    for i, ll in enumerate(([37.44400, -122.16100], [37.44500, -122.16200], [37.44600, -122.16100], [37.44500, -122.16000])):
+        rp.evaluate("p => Route.add(p[0], p[1])", ll)
+        rp.wait_for_function(f"() => Route.state().route.wps.length === {i}", timeout=10000)
+    wait_fresh(rp, "Route.state().route.wps.length === 3")
+    collapse(rp)
+    fit_route(rp)
+    rp.locator(".rt-pt >> nth=2").click()
+    ok(rp.is_enabled("#rt-del") and "WP2" in rp.inner_text("#rt-alt"), f"R8 tapping WP2 selects it ('{rp.inner_text('#rt-alt')}')")
+    rp.click("#rt-del")
+    ok(n_wps() == 2, "R8 Delete removes WP2")
+    rp.click("#rt-undo")
+    ok(n_wps() == 3, "R8 undo brings it back")
+    rp.click("#rt-undo")
+    ok(n_wps() == 2, "R8 second undo goes back before the third add")
+    rp.evaluate("Route.setAlt(0, 400)")
+    ok(rp.is_disabled("#rt-alt-plus") and not rp.is_disabled("#rt-alt-minus"), "R8 + disabled at 400 ft")
+    rp.evaluate("Route.setAlt(0, 10)")
+    ok(rp.is_disabled("#rt-alt-minus") and not rp.is_disabled("#rt-alt-plus"), "R8 - disabled at 10 ft")
+
+    # R9 mode isolation: TFR reload, pilot toggle, search
+    wait_fresh(rp)
+    k = n_wps()
+    rp.evaluate("loadTfrs()")
+    rp.wait_for_timeout(1500)
+    ok(rp.inner_text("#sheet-body h2").startswith("Route"), "R9 a TFR reload keeps the route sheet")
+    open_route(rp, BASE, "1~37.42750,-122.16970~37.42800,-122.16800,100~R")
+    k = n_wps()
+    rp.click(".seg [data-pilot='107']")
+    wait_fresh(rp, "pilot === '107'")
+    ok(rp.evaluate("Route.active") and n_wps() == k and "DroneZone" in rows_text(rp, "ceiling"), "R9 Part 107 in route mode: 0 ft cell says DroneZone")
+    rp.click(".seg [data-pilot='rec']")
+    wait_fresh(rp, "pilot === 'rec'")
+    ok("fixed site" in rows_text(rp, "ceiling"), "R9 back to recreational: fixed site")
+    rp.fill("#q", "mitch")
+    rp.wait_for_selector("#results li")
+    rp.click("#results li >> nth=0")
+    rp.wait_for_timeout(800)
+    ok(rp.evaluate("Route.active") and n_wps() == k and "Mitchell" not in rp.inner_text("#sheet h2"), "R9 search in route mode only pans")
+
+    # R10 save and reload
+    wait_fresh(rp)
+    expand(rp)
+    rp.fill("#rt-name", "Test roof")
+    rp.click("#rt-save")
+    saved = rp.evaluate("store.get('routes', [])")
+    rp.reload(wait_until="domcontentloaded")
+    wait_fresh(rp)
+    ok(n_wps() == k, f"R10 reload resumes the route ({n_wps()} waypoints)")
+    expand(rp)
+    rp.click("#rt-my")
+    ok("Test roof" in rp.inner_text("#sheet-body"), "R10 My routes lists 'Test roof'")
+    rp.locator("[data-saved-open] >> nth=0").click()
+    wait_fresh(rp)
+    enc = rp.evaluate("RouteCore.encode(Route.state().route, { w:Route.state().w })")
+    ok(len(saved) == 1 and enc == saved[0]["enc"] and len(rp.evaluate("store.get('routes', [])")) == 1, f"R10 opened saved route matches ({enc})")
+
+    # R13 terrain stub at Fort Funston
+    elev_mode[0] = "slope"
+    open_route(rp, BASE, "1~37.71400,-122.50200~37.71400,-122.50900,380~R")
+    agl = rows_text(rp, "agl")
+    nums = [int(x.replace(",", "")) for x in re.findall(r"\d[\d,]*", agl)]
+    ok("above the ground" in agl and any(560 <= v <= 580 for v in nums) and rverdict(rp) == "Don't fly",
+       f"R13 380 ft over a 58 m drop: '{agl[:60]}', '{rverdict(rp)}'")
+    # Elevation is cached by point positions (altitude changes don't refetch), so move the waypoint to force a new lookup.
+    elev_mode[0] = "fail"
+    open_route(rp, BASE, "1~37.71400,-122.50200~37.71400,-122.50950,300~R")
+    wait_fresh(rp, "Route.state().route.wps[0].alt === 300")
+    ok("Ground height not checked" in rows_text(rp, "agl"), f"R13 elevation error: '{rows_text(rp, 'agl')[:40]}'")
+    elev_mode[0] = "flat"
+
+    # R18 parity and Burgess
+    ok(rp.evaluate("Object.values(MAP.rules).every(r => statusOf(r) === RouteCore.statusOf(r))"), "R18 RouteCore.statusOf matches app.js for every rule")
+    rp.goto(BASE + "?lat=37.45234&long=-122.17770", wait_until="networkidle")
+    ok("not restricted by the local rule" in rp.locator(".checks").inner_text() and rp.locator(".verdict b").count() == 1,
+       "R18 Burgess point check still says not restricted by the local rule")
+
+    # R19 performance: 25-waypoint zigzag across stanford-lands
+    ms = rp.evaluate("""async () => {
+        const launch = [37.42750, -122.16970], wps = [];
+        for (let i = 0; i < 25; i++) wps.push({ lat:+(37.4100 + 0.0008 * i).toFixed(5), lon:+(-122.1800 + (i % 2 ? 0.03 : 0)).toFixed(5), alt:100 });
+        const route = { launch, wps, land:null };
+        const v = RouteCore.validate(route, { counties:MAP.counties, bbox:MAP.meta.bbox });
+        if (v) return { err:v.msg };
+        await ensureTiles(RouteCore.requiredTiles(route, MAP.meta));
+        const data = { rules:MAP.rules, areas:MAP.areas, faa:MAP.faa, cautions:MAP.cautions || [], tfrs:liveTfrs,
+          tfr:{ ok:true, fetchedAt:new Date(), area:tfrArea }, games:MAP.games || [], counties:MAP.counties || [], meta:MAP.meta,
+          faaEffective:(MAP.meta.faa_effective || [])[0], missingTiles:[] };
+        const t = new Date(), opts = { t, windowMin:30, now:t, pilot:'rec', permission:{ launch:false, land:false }, weather:null, terrain:null,
+          sun:sunTimes(t, launch[0], launch[1]) };
+        RouteCore.analyze(route, data, opts);
+        const times = [];
+        for (let i = 0; i < 5; i++) { const t0 = performance.now(); RouteCore.analyze(route, data, opts); times.push(performance.now() - t0); }
+        times.sort((a, b) => a - b);
+        return { ms:times[2] };
+    }""")
+    ok("ms" in ms and ms["ms"] < 150, f"R19 analyze 25-waypoint zigzag: {ms}")
+
+    # R14 live TFR fixture on the next port
+    if "localhost" not in BASE:
+        print("SKIP R14 route TFR fixture (local only)")
+    else:
+        open_route(rp, tfr_base, "1~37.39800,-122.15300~37.40300,-122.14700,100~R")
+        rp.wait_for_function("() => liveTfrs.length > 0 && Route.state().fresh", timeout=15000)
+        ok(rverdict(rp) == "Don't fly" and "TEST VIP" in rp.inner_text("#sheet"), f"R14 active TFR fixture: '{rverdict(rp)}'")
+
+    # R16 route usage events (local)
+    if "localhost" in BASE:
+        open_route(rp, BASE, "1~37.44400,-122.16100~37.44600,-122.16300,300~R")
+        rp.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value:'hidden', configurable:true }); document.dispatchEvent(new Event('visibilitychange')); }")
+        rp.wait_for_timeout(500)
+        posts = rp.evaluate("async () => (await (await fetch('/api/_posts')).json())")
+        evs = [e for p in posts if p["path"].startswith("/api/event") for e in p["body"].get("events", [])]
+        rev = [e for e in evs if e.get("event") == "route"]
+        hows = {e.get("how") for e in rev}
+        gpx_ev = [e for e in rev if e.get("how") == "gpx"]
+        ok("enter" in hows and "gpx" in hows and all(e.get("lat") is None or round(e["lat"], 2) == e["lat"] for e in rev)
+           and gpx_ev and gpx_ev[0].get("st") == "1",
+           f"R16 route events posted ({sorted(h for h in hows if h)}), lat rounded, st = waypoint count")
+        ok(not any("~" in json.dumps(p["body"]) or "route=1" in json.dumps(p["body"]) for p in posts), "R16 no posted body contains the route")
+        ok("'route'" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "api", "event.js")).read()
+           or '"route"' in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "api", "event.js")).read(), "R16 api/event.js accepts 'route'")
+
+    # R20 no errors in the route context
+    rreal = [e for e in rerrors if "_vercel/insights" not in e and "tile.openstreetmap.org" not in e]
+    ok(not rreal, f"R20 no console/page errors in route mode {rreal[:3]}")
+    rctx.close()
+
+    # R17 layout at 375x667
+    sctx = browser.new_context(**p.devices["iPhone 8"], timezone_id="America/Los_Angeles", service_workers="block")
+    sctx.add_init_script(no_share)
+    stub_open_meteo(sctx)
+    sp = sctx.new_page()
+    open_route(sp, BASE, "1~37.44400,-122.16100~37.44500,-122.16200,100~37.44600,-122.16100,100~37.44500,-122.16000,100~R")
+    collapse(sp)
+    sp.wait_for_timeout(300)
+    bar, status, sheet = (sp.locator(s).bounding_box() for s in ("#route-bar", "#rt-status", "#sheet"))
+    inside = lambda b: b["y"] >= sheet["y"] - 0.5 and b["y"] + b["height"] <= sheet["y"] + sheet["height"] + 0.5
+    fab = sp.locator(".fab button:visible").last.bounding_box()
+    ok(bar["height"] < 60 and inside(bar) and inside(status) and fab["y"] + fab["height"] < sheet["y"],
+       f"R17 375x667: bar {bar['height']:.0f} px tall inside the collapsed sheet, FABs above it")
+    sp.screenshot(path=f"{SHOTS}/e2e-route-375.png")
+    sctx.close()
     browser.close()
 
 print("ALL PASS" if not fails else f"{len(fails)} FAILED")

@@ -2,7 +2,7 @@
 // Privacy: no IP or user agent stored; location rounded to ~1 km; device id is a random string kept in the browser.
 const { readJson, save, guard, str, num } = require("./_store");
 
-const EVENTS = new Set(["open", "check", "spot", "directions", "report", "plan", "card", "search", "share", "finder", "ask", "permission"]);
+const EVENTS = new Set(["open", "check", "spot", "directions", "report", "plan", "card", "search", "share", "finder", "ask", "permission", "route"]);
 
 module.exports = async (req, res) => {
   if (!guard(req, res)) return;

@@ -29,7 +29,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if self.path.startswith("/api/tfr"):
             tfrs = json.loads(FIXTURE.read_text()) if FIXTURE else []
-            body = json.dumps({"fetched": datetime.datetime.now(datetime.timezone.utc).isoformat(), "tfrs": tfrs, "local_stub": True}).encode()
+            body = json.dumps({"fetched": datetime.datetime.now(datetime.timezone.utc).isoformat(), "area": [-123.95, 36.58, -120.9, 39.17], "tfrs": tfrs, "local_stub": True}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
