@@ -100,7 +100,8 @@ with sync_playwright() as p:
         ok(v.startswith(want), f"{name}: '{v}'")
     page.goto(BASE + "?lat=37.39990&long=-122.15470", wait_until="networkidle")
     ok("Stanford Stadium game-day TFR" in page.locator(".checks").inner_text(), "stadium game-day TFR listed within 3 nm")
-    ok("none active nearby" in page.locator("#sheet").inner_text(), "live TFR status shown")
+    tfr_txt = page.locator("#sheet").inner_text()
+    ok("Live TFRs (checked" in tfr_txt and ("none here" in tfr_txt or "covers this spot" in tfr_txt), "live TFR status shown for this spot")
     page.screenshot(path=f"{SHOTS}/e2e-coyote.png")
     m = page.evaluate("() => { const c = MAP.cautions.find(c => c.outer && c.name.includes('Moffett')); const r = c.outer[0]; return r.reduce((s,p)=>[s[0]+p[0]/r.length,s[1]+p[1]/r.length],[0,0]); }")
     more = [("Moffett national security area", f"?lat={m[1]:.5f}&long={m[0]:.5f}", "No. Federal flight restriction"),

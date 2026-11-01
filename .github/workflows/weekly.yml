@@ -53,6 +53,9 @@ jobs:
           python -I scripts/build.py
           python -I scripts/build_map.py
 
+      - name: Route analysis unit tests
+        run: npm test
+
       - name: Browser tests
         env: { E2E_CHANNEL: "" }
         run: |
