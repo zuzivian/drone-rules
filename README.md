@@ -8,6 +8,7 @@ Free, mobile, no-login lookup: "can I take off or land here, and where is the ne
 - `app/list.html`: the original list view (whole dataset).
 - `scripts/build_map.py`: turns `data/raw/` (CPAD public lands, Stanford lands, OSM, FAA facility map and national-security restrictions) plus `data/cautions.json` into `app/map-data.js`, assigning each area a rule id from `rules.csv`.
 - `app/app.js` / `app.css`: the map app. `app/plan.js`: flight plan + flight card. `app/sw.js`: offline cache (version set by the build).
+- `app/route-core.js`: pure route checks, link codec and GPX/KML/Litchi exports (no DOM; runs in Node for tests). `app/route.js`: route mode UI. Spec: `docs/route-spec.json`. Tests: `tests/route-core.test.js`.
 - `api/tfr.js`: live FAA TFR proxy. `api/event.js`, `api/report.js`: anonymous usage events and pilot reports into a private Vercel Blob store.
 - `scripts/weekly.py`, `scripts/blob_pull.js`, `.github/workflows/weekly.yml`: the automated weekly refresh, source re-check, usage roll-up, test, deploy and report.
 - `scripts/serve.py`: local server with production headers and a stubbed `/api/tfr`. `scripts/e2e.py`: Playwright test in installed Chrome (phone emulation, fake GPS, offline).
@@ -20,11 +21,21 @@ python3 scripts/build.py && python3 -I scripts/build_map.py
 python3 -I scripts/serve.py 8765 &                                   # http://localhost:8765
 python3 -I scripts/serve.py 8766 /tmp/drtest/tfr_fixture.json &      # same, with a fake TFR (for e2e)
 uv run --with playwright python -I scripts/e2e.py                    # 20 checks
+TZ=America/Los_Angeles ~/.local/bin/fnm exec --using=24 node --test tests/route-core.test.js   # route core unit tests (or: npm test)
 ```
 Geolocation needs https or localhost.
 
 ## Deploy
 Vercel project imported from this repo; `vercel.json` serves `app/` with no build step. Live at https://launch.natwong.dev (noindex while in beta). Every push to `main` redeploys. `geolocation=(self)` in the Permissions-Policy header is required for "Use my location"; don't copy the `geolocation=()` value from the other natwong.dev projects.
+
+## Route mode
+"Plan a route" (after a point check, or on the home sheet) plans a launch, 1 to 25 waypoints and an optional separate landing (default: return to launch). Tap the map to add points, drag to move, tap a pin to select it; the bar has undo, a 10 ft altitude stepper, delete and Done.
+- Limits: 25 waypoints, every point within 3 km of the launch and inside the nine counties, points at least 2 m apart, 10 to 400 ft above takeoff in 10 ft steps.
+- The whole path is checked exactly (each leg is split where it crosses a boundary, an FAA cell edge or the stadium circle; no sampling): landowner rule at the launch and landing, fly-over along every leg, FAA ceilings and LAANC, national security no-fly areas (15 m buffer), live TFRs and whether the feed covers the route, Stanford game windows, terrain (Open-Meteo elevation), weather, daylight, line of sight and flight time.
+- Precedence: the overall answer is the worst row (Don't fly > Not confirmed > conditions > Looks good). The reason comes from the first row at that level in a fixed order that starts with federal no-fly, so a federal "no" always wins over missing data. Missing map tiles make the affected rows "Not confirmed"; they are never computed from partial data.
+- Link: `#route=1~LAT,LON~LAT,LON,ALT~...~R` (or `~LLAT,LON` for a separate landing), then `&t=ISO&w=15|30|60|120[&card=1]`. Coordinates have exactly 5 decimals. A damaged link is rejected as a whole. The route lives after the `#`, so it never reaches our server. Permission ticks, pilot type and names are never put in links.
+- Exports: GPX 1.1 (altitudes in a `cil:alt_ft` extension, never `<ele>`), KML 2.2 (relative to ground, or absolute when terrain loaded) and Litchi CSV (46 columns, altitudes above takeoff, a final waypoint over the landing point). Export is off when the answer is Don't fly. Route card: the existing card dialog with a sketch, point table and every check.
+- Saved routes: in this browser only (`localStorage` `routes`, up to 20; draft in `route-draft`). Opening a saved route always checks it again.
 
 ## Map data
 - Public land: CPAD 2026a holdings for the nine counties (14,202 holdings, 250 agencies) with owning agency and access type. Which rule applies is set in the sheet: `agency_match` (and optional `unit_match`) hold exact CPAD names. Agencies without a researched rule get an automatic "Not verified" entry naming the owner.
@@ -43,3 +54,5 @@ Runs every Monday in GitHub Actions (or Actions > weekly > Run workflow). It may
 - Takeoff/landing is shown separately from overflight.
 - Low-confidence or seasonally closed "Permitted" entries are shown as not allowed.
 - No rule found for your spot means "Not verified," never safe.
+- Fly-over that isn't verified (or over unmapped land) is never shown as allowed; low-confidence or expired "Not restricted" fly-over counts as Not verified.
+- A route that crosses a federal no-fly area (or is otherwise Don't fly) can't be exported.

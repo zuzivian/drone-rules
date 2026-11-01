@@ -159,26 +159,30 @@ const SPOTS = MAP.spots.map(id => MAP.rules[id]).filter(Boolean).map(r => ({ r, 
   .filter(s => s.st === "Permitted" || s.st === "Permit needed");
 SPOTS.forEach(s => L.marker([s.lat, s.lon], { title:s.r.unit_name, icon:L.divIcon({ className:"",
   html:`<div class="spot-pin" style="background:${COLOR[s.st]}"></div>`, iconSize:[22, 22], iconAnchor:[11, 22] }) })
-  .on("click", () => { map.setView([s.lat, s.lon], Math.max(map.getZoom(), 15)); check(s.lat, s.lon, "spot"); }).addTo(map));
+  .on("click", () => { map.setView([s.lat, s.lon], Math.max(map.getZoom(), 15)); if (routeOn()) return Route.tap(s.lat, s.lon, "spot"); check(s.lat, s.lon, "spot"); }).addTo(map));
 
 // ---------- live TFRs ----------
 // /api/tfr proxies the FAA TFR feed (tfr.faa.gov has no CORS). If it fails or we're offline, say so instead of implying "none".
-let liveTfrs = [], tfrStatus = "checking";
+let liveTfrs = [], tfrStatus = "checking", tfrFetchedAt = null, tfrArea = null;
+const tfrLayer = L.layerGroup().addTo(map); // cleared on each refresh so repeat loads don't stack outlines
 async function loadTfrs() {
   try {
     const res = await fetch("/api/tfr", { cache:"no-store" });
     if (!res.ok) throw new Error(res.status);
     const j = await res.json();
+    tfrFetchedAt = new Date(j.fetched); tfrArea = j.area || null;
     liveTfrs = j.tfrs.map(t => ({ ...t, severity:"no", name:`Active TFR: ${t.name}`, detail:`${t.detail} (FAA NOTAM ${t.notam}).`, source_url:`https://tfr.faa.gov/` }));
-    liveTfrs.forEach(c => L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:"#c11574", weight:2, dashArray:"3 3", fillColor:"#c11574", fillOpacity:.15, interactive:false }).addTo(map));
+    tfrLayer.clearLayers();
+    liveTfrs.forEach(c => L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:"#c11574", weight:2, dashArray:"3 3", fillColor:"#c11574", fillOpacity:.15, interactive:false }).addTo(tfrLayer));
     tfrStatus = `checked ${new Date(j.fetched).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}: ${liveTfrs.length ? liveTfrs.length + " active nearby" : "none active nearby"}`;
   } catch (e) { tfrStatus = "couldn't check live TFRs right now"; }
-  if (last) check(last.lat, last.lon, last.how);
+  refresh();
 }
 
 // ---------- airspace + verdict ----------
 function cellAt([x, y]) {
-  const c = MAP.faa.find(([x1, y1, x2, y2]) => x >= x1 && x <= x2 && y >= y1 && y <= y2);
+  // Overlapping or shared-edge cells: the lowest ceiling wins.
+  const c = MAP.faa.filter(([x1, y1, x2, y2]) => x >= x1 && x <= x2 && y >= y1 && y <= y2).sort((a, b) => a[4] - b[4])[0];
   return c && { ceil:c[4], apts:c[5], cls:c[6] };
 }
 function cautionsAt(lat, lon) {
@@ -329,6 +333,8 @@ function decide(hits) {
 
 // ---------- check a point ----------
 let pin = null, accCircle = null, last = null, permKey = "";
+const routeOn = () => !!(window.Route && Route.active);
+function refresh() { if (routeOn()) Route.refresh(); else if (last) check(last.lat, last.lon, last.how); }
 function check(lat, lon, how, acc) {
   if (!inBay(lat, lon)) {
     $("#sheet-body").innerHTML = `<h2>Outside the Bay Area beta</h2><p class="muted">We cover the nine Bay Area counties so far. Here are the nearest places you can fly.</p>${spotsHtml({ lat, lon })}`;
@@ -355,7 +361,7 @@ function checkNow(lat, lon, how, acc) {
                       : "Stanford home game today and the kickoff time isn't set, so treat the whole day as restricted within 3 nm of the stadium.",
     source_url:"https://www.faa.gov/sites/faa.gov/files/uas/resources/policy_library/Sports_TFR-UAS_Handout.pdf" });
   const sun = sunTimes(now, lat, lon), night = now < sun.rise || now > sun.set;
-  last = { lat, lon, top, r, st, cell, how, cautions, permission };
+  last = { lat, lon, top, r, st, cell, how, cautions, permission, acc };
 
   if (pin) pin.remove(); if (accCircle) accCircle.remove();
   pin = L.circleMarker([lat, lon], { radius:8, color:"#fff", weight:3, fillColor:"#1849a9", fillOpacity:1 }).addTo(map);
@@ -380,7 +386,7 @@ function checkNow(lat, lon, how, acc) {
     h += `<label class="perm"><input type="checkbox" id="perm" ${permission ? "checked" : ""}> I have the landowner's permission${st === "Permit needed" ? " or the permit" : ""} for this spot</label>`;
   if (acc && acc > 50) h += `<div class="warn">Your GPS is only accurate to about ${Math.round(acc)} m. Move to open sky or tap your exact spot on the map.</div>`;
   if (edge) h += `<div class="warn">You're about ${Math.round(edge.d)} m from the edge of <b>${esc(edge.a.name)}</b> (${esc(edge.st)}). Outlines can be off, so check posted signs.</div>`;
-  const ownOver = top ? overOf(r) : "Not verified";
+  const ownOver = top ? RouteCore.overStatusOf(r) : "Not verified"; // low-confidence or expired "Not restricted" is not a ✓
   h += `<div class="checks">
     <div class="check"><span class="ic ${permission ? "yes" : landIc(st)}">${ICON[permission ? "yes" : landIc(st)]}</span><div><b>Take off / land: ${permission ? "you have permission" : esc(st)}</b><div>${
       permission ? "You said you have the landowner's permission. We haven't verified it, so carry it in writing."
@@ -417,7 +423,7 @@ function checkNow(lat, lon, how, acc) {
     </details>`;
   }
   h += `<h3>Places you can fly nearby</h3>${spotsHtml({ lat, lon })}
-    <div class="btns"><button type="button" id="btn-plan" class="primary-btn">Plan a flight</button><button type="button" id="btn-share">Share</button></div>
+    <div class="btns"><button type="button" id="btn-plan" class="primary-btn">Plan a flight</button><button type="button" id="btn-route">Plan a route</button><button type="button" id="btn-share">Share</button></div>
     <div class="btns"><button type="button" id="btn-report">Report a problem</button><button type="button" id="btn-offer">Offer a launch spot</button></div>
     <p class="fine">Not legal advice. Always follow posted signs. <a href="about.html">About and sources</a> · <a target="_blank" rel="noopener" href="https://airaware.aloft.ai/?lat=${lat}&long=${lon}">Open in Aloft</a></p>`;
   $("#sheet-body").innerHTML = h; $("#sheet").scrollTop = 0;
@@ -495,15 +501,17 @@ $("#results").addEventListener("click", e => { const li = e.target.closest("li")
 function pick(it) {
   if (!it || it.lat == null) return;
   $("#results").hidden = true; $("#q").blur();
-  map.setView([it.lat, it.lon], it.zoom, { animate:false }); return check(it.lat, it.lon, "search");
+  map.setView([it.lat, it.lon], it.zoom, { animate:false });
+  if (routeOn()) return;
+  return check(it.lat, it.lon, "search");
 }
-map.on("click", e => { $("#results").hidden = true; check(e.latlng.lat, e.latlng.lng, "tap"); });
+map.on("click", e => { $("#results").hidden = true; if (routeOn()) return Route.tap(e.latlng.lat, e.latlng.lng, "tap"); check(e.latlng.lat, e.latlng.lng, "tap"); });
 
 // ---------- controls ----------
 function setPilot(p) {
   pilot = p; store.set("pilot", p);
   document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.pilot === p));
-  if (last) check(last.lat, last.lon, last.how);
+  refresh();
 }
 document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setPilot(b.dataset.pilot));
 setPilot(pilot);
@@ -521,7 +529,7 @@ $("#btn-locate").onclick = () => {
     $("#btn-locate").classList.remove("on");
     const { latitude:lat, longitude:lon, accuracy } = p.coords;
     myPos = { lat, lon };
-    map.setView([lat, lon], Math.max(map.getZoom(), 16)); check(lat, lon, "gps", accuracy);
+    map.setView([lat, lon], Math.max(map.getZoom(), 16)); if (routeOn()) return Route.tap(lat, lon, "gps", accuracy); check(lat, lon, "gps", accuracy);
   }, err => {
     $("#btn-locate").classList.remove("on");
     alert(err.code === 1 ? "Location permission is off. Turn it on for this site in your browser settings, or tap the map." : "Couldn't get your location. Tap the map instead.");
@@ -536,7 +544,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-spot]");
-  if (s) { e.preventDefault(); const sp = SPOTS.find(x => x.r.id === s.dataset.spot); if (sp) { log("spot", { spot:sp.r.id }); map.setView([sp.lat, sp.lon], 15); check(sp.lat, sp.lon, "spot"); } }
+  if (s) { e.preventDefault(); const sp = SPOTS.find(x => x.r.id === s.dataset.spot); if (sp) { log("spot", { spot:sp.r.id }); if (routeOn()) { map.setView([sp.lat, sp.lon], 15); return; } map.setView([sp.lat, sp.lon], 15); check(sp.lat, sp.lon, "spot"); } }
   const d = e.target.closest("[data-dir]"); if (d) log("directions", { spot:d.dataset.dir });
   if (e.target.id === "btn-share") share();
   if (e.target.id === "btn-report") openReport();
@@ -546,6 +554,7 @@ document.addEventListener("click", e => {
   const ask = e.target.closest("[data-ask]"); if (ask) log("ask", { how:ask.dataset.ask });
   if (e.target.closest("#btn-finder, [data-finder]")) openFinder();
   const f = e.target.closest("[data-filter]"); if (f) { finderFilter = f.dataset.filter; openFinder(true); }
+  const rt = e.target.closest("#btn-route, [data-route]"); if (rt && window.Route) Route.enter(rt.id === "btn-route" ? last : null);
 });
 
 // ---------- share + report ----------

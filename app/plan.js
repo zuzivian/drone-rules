@@ -13,6 +13,7 @@
     if (i < 0) return null;
     return { wind:j.hourly.wind_speed_10m[i], gust:j.hourly.wind_gusts_10m[i], rain:j.hourly.precipitation_probability[i] };
   }
+  window.weatherAt = weatherAt;
 
   const row = (ic, title, body) => ({ ic, title, body });
   const worst = rows => ["no", "unk", "cond", "yes"].find(k => rows.some(r => r.ic === k)) || "yes";

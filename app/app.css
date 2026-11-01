@@ -112,3 +112,41 @@ button.grab { display:block; border:0; padding:0; cursor:pointer; width:48px; he
 button.grab::after { content:""; position:absolute; left:0; right:0; top:-10px; bottom:-10px; }
 .sheet .grab { position:relative; }
 .sheet.collapsed { max-height:132px; overflow:hidden; }
+
+/* route mode (app/route.js) */
+.route-mode .quick { display:none; }
+.route-mode .fab, .route-mode .legend { top:calc(env(safe-area-inset-top) + 116px); }
+.route-mode #btn-route { display:none; }
+.route-bar { position:sticky; top:-8px; z-index:2; background:#fff; display:flex; gap:6px; align-items:center; padding:2px 0 6px; }
+.route-bar[hidden], .rt-status[hidden] { display:none; }
+.route-bar button { min-width:44px; min-height:44px; padding:0 8px; border-radius:10px; border:1px solid #d0d5dd; background:#fff; color:var(--ink); font:inherit; font-size:14px; }
+.route-bar button:disabled { opacity:.4; }
+.route-bar .alt { display:flex; align-items:center; border:1px solid #d0d5dd; border-radius:10px; }
+.route-bar .alt button { border:0; font-size:18px; }
+.route-bar #rt-alt { min-width:78px; text-align:center; font-size:13px; font-weight:600; white-space:nowrap; }
+.route-bar #rt-done { margin-left:auto; background:var(--blue); color:#fff; border:0; font-weight:600; }
+.rt-status { position:sticky; top:44px; z-index:2; background:#fff; font-size:13px; color:#475467; padding:0 2px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rt-status.err { color:var(--bad); white-space:normal; }
+.route-mode .sheet.collapsed { max-height:172px; }
+.rt-pt span { display:flex; align-items:center; justify-content:center; width:28px; height:28px; margin:4px; border-radius:50%; background:#fff; color:var(--ink);
+  border:2px solid #101828; box-shadow:0 1px 4px #10182855; font:700 12px/1 system-ui; }
+.rt-pt.launch span { border-radius:6px; } .rt-pt.sel span { background:var(--blue); color:#fff; border-color:#fff; box-shadow:0 0 0 3px var(--blue); }
+.rt-pt .alt-tag { position:absolute; left:30px; top:0; font:600 10px/1.3 system-ui; font-style:normal; background:#fff; border-radius:4px; padding:0 3px; box-shadow:0 0 2px #10182866; }
+path.leg-casing { stroke:#fff; }
+path.leg-drag { stroke:#1849a9; stroke-dasharray:6 6; }
+@keyframes leg-flash { 0%, 100% { stroke-opacity:1; } 50% { stroke-opacity:.2; } } path.leg-flash { animation:leg-flash .6s 3; }
+.route-sub span { display:block; font-size:13px; margin-top:2px; }
+.verdict.stale { opacity:.55; }
+.rt-opts { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:13px; margin:8px 0; }
+.rt-opts input[type=datetime-local], .rt-opts select { font:inherit; font-size:16px; padding:4px 6px; border:1px solid #d0d5dd; border-radius:8px; }
+.rt-opts input[type=checkbox] { width:18px; height:18px; vertical-align:-4px; }
+.rt-save { display:flex; gap:8px; } .rt-save input { flex:1; min-width:0; font:inherit; font-size:16px; padding:8px; border:1px solid #d0d5dd; border-radius:8px; }
+.rt-save button { font:inherit; font-size:14px; padding:8px 14px; border-radius:10px; border:1px solid #d0d5dd; background:#fff; }
+.leg-chips { margin-top:4px; } .leg-chips .chip, .check .chip.fix { font:inherit; font-size:12px; border:1px solid #d0d5dd; background:#fff; color:var(--blue); cursor:pointer; padding:4px 10px; }
+.check .chip.fix { background:var(--blue); color:#fff; border:0; margin-top:4px; } .check .chip.fix:disabled, .ask .chip:disabled { opacity:.4; cursor:default; }
+.legs-table { width:100%; font-size:12px; border-collapse:collapse; margin:6px 0; } .legs-table td, .legs-table th { border-top:1px solid #eaecf0; padding:4px; text-align:left; }
+.ic-s { display:inline-flex; width:16px; height:16px; border-radius:50%; color:#fff; font-size:10px; font-weight:700; align-items:center; justify-content:center; }
+.ic-s.no { background:var(--bad); } .ic-s.yes { background:var(--ok); } .ic-s.cond { background:var(--permit); } .ic-s.unk { background:var(--unk); }
+.route-svg { width:100%; height:auto; border:1px solid #eaecf0; border-radius:8px; margin:8px 0; }
+@media print { .route-svg { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+.btns #btn-share { flex:0 0 auto; }

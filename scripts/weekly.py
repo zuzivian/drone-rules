@@ -102,7 +102,7 @@ SOURCES = {
         '[out:json][timeout:120];(way["aeroway"="aerodrome"](36.88,-123.65,38.87,-121.20);relation["aeroway"="aerodrome"](36.88,-123.65,38.87,-121.20););out geom;'}).encode(), 200)[2],
     "bay_counties.geojson": lambda: get("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?" + urllib.parse.urlencode({
         "where": "STATE='06' AND BASENAME IN (%s)" % ",".join(f"'{c}'" for c in BAY_COUNTIES), "outFields": "BASENAME", "outSR": 4326,
-        "f": "geojson", "maxAllowableOffset": 0.002, "geometryPrecision": 4}))[2],
+        "f": "geojson", "maxAllowableOffset": 0.0002, "geometryPrecision": 5}))[2],
     "faa_fria.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_Recognized_Identification_Areas/FeatureServer/0", "-122.8,37.0,-121.5,38.0"),
 }
 
