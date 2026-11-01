@@ -174,7 +174,7 @@ async function loadTfrs() {
     liveTfrs = j.tfrs.map(t => ({ ...t, severity:"no", name:`Active TFR: ${t.name}`, detail:`${t.detail} (FAA NOTAM ${t.notam}).`, source_url:`https://tfr.faa.gov/` }));
     tfrLayer.clearLayers();
     liveTfrs.forEach(c => L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:"#c11574", weight:2, dashArray:"3 3", fillColor:"#c11574", fillOpacity:.15, interactive:false }).addTo(tfrLayer));
-    tfrStatus = `checked ${new Date(j.fetched).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}: ${liveTfrs.length ? liveTfrs.length + " active nearby" : "none active nearby"}`;
+    tfrStatus = `checked ${new Date(j.fetched).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}`;
   } catch (e) { tfrStatus = "couldn't check live TFRs right now"; }
   refresh();
 }
@@ -397,7 +397,15 @@ function checkNow(lat, lon, how, acc) {
       top ? esc(r.overflight_note || "") : ""}${over.length ? `<div class="over-list">Within ${OVER_M} m, don't fly over: ${over.map(o =>
         `<span class="chip over">${esc(o.a.name)} · ${o.d < 1 ? "here" : Math.round(o.d) + " m " + bearing(pt, o.a.pt || pt)}</span>`).join("")}</div>` : top ? "" : "No fly-over restrictions mapped within 400 m."}</div></div></div>
     <div class="check"><span class="ic ${air.ic}">${ICON[air.ic]}</span><div><b>Airspace: ${air.t}</b><div>${air.d}</div></div></div>
-    <div class="check"><span class="ic ${tfrStatus.includes("none") ? "yes" : "unk"}">${tfrStatus.includes("none") ? "✓" : "?"}</span><div><b>Live TFRs: ${esc(tfrStatus)}</b><div>Still check <a target="_blank" rel="noopener" href="https://tfr.faa.gov/">tfr.faa.gov</a> right before you fly.</div></div></div>
+    ${(() => {
+      // Say whether a TFR covers THIS spot; others elsewhere in the region are just context.
+      const checked = tfrStatus.startsWith("checked"), here = cautions.some(c => /^Active TFR/.test(c.name || ""));
+      const elsewhere = liveTfrs.length - (here ? 1 : 0);
+      const ic = !checked ? "unk" : here ? "no" : "yes";
+      const title = !checked ? `Live TFRs: ${tfrStatus}` : here ? `Live TFRs (${tfrStatus}): one covers this spot`
+        : `Live TFRs (${tfrStatus}): none here${elsewhere > 0 ? ` (${elsewhere} elsewhere in the region)` : ""}`;
+      return `<div class="check"><span class="ic ${ic}">${ICON[ic]}</span><div><b>${esc(title)}</b><div>Still check <a target="_blank" rel="noopener" href="https://tfr.faa.gov/">tfr.faa.gov</a> right before you fly.</div></div></div>`;
+    })()}
     ${cautions.map(c => `<div class="check"><span class="ic ${c.severity === "no" ? "no" : "cond"}">${c.severity === "no" ? "✕" : "!"}</span><div><b>${esc(c.name)}</b><div>${esc(c.detail)} ${c.source_url ? `<a target="_blank" rel="noopener" href="${esc(c.source_url)}">Source</a>` : ""}</div></div></div>`).join("")}
     <div class="check"><span class="ic ${night ? "cond" : "yes"}">${ICON[night ? "cond" : "yes"]}</span><div><b>${night ? `Dark now (sunrise ${fmtTime(sun.rise)})` : `Daylight until ${fmtTime(sun.set)}`}</b><div>${night ? "Night flights need anti-collision lighting visible for 3 statute miles." : "Plan to land before sunset unless your drone has anti-collision lights."}</div></div></div>
     <div class="check" id="wind-now"><span class="ic unk">…</span><div><b>Wind now: checking</b><div></div></div></div>
