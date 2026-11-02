@@ -324,6 +324,22 @@ def main():
         grid.append([round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5), p["CEILING"], "/".join(apts), "/".join(air)])
         eff.add(p.get("MAP_EFF"))
 
+    # Airports in uncontrolled airspace: no FAA grid cell touches the airport. The legal test is airspace class
+    # (LAANC/authorization only in controlled airspace), not distance from an airport; these get an advisory, not a "no".
+    uncontrolled_apts = []
+    for el in json.load(open(RAW / "osm_bay_airports.json"))["elements"]:
+        outer, _ = osm_rings(el)
+        if not outer:
+            continue
+        xs = [q[0] for r in outer for q in r]
+        ys = [q[1] for r in outer for q in r]
+        if any(c[0] <= max(xs) and c[2] >= min(xs) and c[1] <= max(ys) and c[3] >= min(ys) for c in grid):
+            continue
+        t = el.get("tags", {})
+        uncontrolled_apts.append({"name": t.get("name", "Airport"), "code": t.get("faa") or t.get("icao") or "",
+                                  "outer": [simplify(r, 0.0002) for r in outer],
+                                  "bbox": [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]})
+
     # Federal cautions: static event TFRs (data/cautions.json) plus FAA National Security UAS Flight Restrictions.
     cautions = json.load(open(ROOT / "data" / "cautions.json"))
     for f in json.load(open(RAW / "faa_nsufr_bay.geojson"))["features"]:
@@ -376,7 +392,7 @@ def main():
     spots = [r["id"] for r in rows if r.get("spot") == "yes"]
     used = sorted({a["rule"] for a in areas} | set(spots))
     out = {
-        "cautions": cautions, "rules": {k: rules[k] for k in used}, "spots": spots,
+        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: rules[k] for k in used}, "spots": spots,
         "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
         "history": {k: v for k, v in rule_history().items() if k in used},
         "counties": [{"name": f["properties"]["BASENAME"], "outer": geojson_rings(f["geometry"])[0]} for f in json.load(open(RAW / "bay_counties.geojson"))["features"]],
@@ -396,7 +412,7 @@ def main():
     for a in areas:
         st = rules[a["rule"]]["takeoff_landing"]
         by_status[st] = by_status.get(st, 0) + 1
-    print(f"{len(areas)} areas ({len(auto)} unresearched agencies), {len(grid)} FAA cells, {len(cautions)} cautions, {len(tiles)} tiles "
+    print(f"{len(areas)} areas ({len(auto)} unresearched agencies), {len(grid)} FAA cells, {len(cautions)} cautions, {len(uncontrolled_apts)} uncontrolled airports, {len(tiles)} tiles "
           f"(max {max(meta_tiles.values()) // 1024} KB, total {sum(meta_tiles.values()) // 1024} KB), index {(ROOT / 'app' / 'map-data.js').stat().st_size // 1024} KB, "
           f"search {(ROOT / 'app' / 'search.json').stat().st_size // 1024} KB")
     print("areas by status:", by_status)
