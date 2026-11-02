@@ -204,7 +204,7 @@
     if (g !== gen) return;
     const data = { rules:MAP.rules, areas:MAP.areas, faa:MAP.faa, cautions:MAP.cautions || [], tfrs:liveTfrs,
       tfr:{ ok:String(tfrStatus).startsWith("checked"), fetchedAt:tfrFetchedAt, area:tfrArea },
-      games:MAP.games || [], counties:MAP.counties || [], meta:MAP.meta, faaEffective:(MAP.meta.faa_effective || [])[0], missingTiles:missing };
+      games:MAP.games || [], counties:MAP.counties || [], uncontrolledAirports:MAP.uncontrolled_airports || [], meta:MAP.meta, faaEffective:(MAP.meta.faa_effective || [])[0], missingTiles:missing };
     const p = perms();
     const opts = { t, windowMin:S.w, now:new Date(), pilot, permission:p,
       weather:wx.status === "fulfilled" ? wx.value : null, terrain:ter.status === "fulfilled" ? ter.value : null,

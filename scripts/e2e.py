@@ -116,6 +116,11 @@ with sync_playwright() as p:
         v = verdict(page)
         ok(v.startswith(want), f"{name}: '{v}'")
 
+    # Next to a non-towered airport (no FAA grid): an advisory, not a ✓ and not a no
+    page.goto(BASE + "?lat=37.50000&long=-122.49500", wait_until="networkidle")
+    air = page.locator(".check:has-text('Airspace')").inner_text()
+    ok("Uncontrolled airspace" in air and "Half Moon Bay Airport" in air and "give way" in air, "Half Moon Bay: uncontrolled-airport advisory")
+
     # Pilot toggle changes the 0 ft airspace advice (Main Quad is in a 0 ft PAO cell)
     page.goto(BASE + "?lat=37.42750&long=-122.16970", wait_until="networkidle")
     rec = page.locator(".check:has-text('Airspace')").inner_text()
