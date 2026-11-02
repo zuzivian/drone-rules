@@ -20,10 +20,10 @@ html, body { margin:0; height:100%; font:15px/1.4 -apple-system, system-ui, sans
 .seg button[aria-pressed="true"] { background:#fff; color:var(--ink); font-weight:600; }
 
 /* floating buttons + legend */
-.fab { position:fixed; right:10px; z-index:999; display:flex; flex-direction:column; gap:8px; top:calc(env(safe-area-inset-top) + 112px); }
+.fab { position:fixed; left:10px; z-index:999; display:flex; flex-direction:column; gap:8px; top:calc(env(safe-area-inset-top) + 112px); }
 .fab button { width:46px; height:46px; border-radius:12px; border:0; background:#fff; box-shadow:0 2px 6px #10182833; font-size:20px; cursor:pointer; color:var(--ink); }
 .fab button.on { background:var(--blue); color:#fff; }
-.legend { position:fixed; right:64px; top:calc(env(safe-area-inset-top) + 112px); z-index:999; background:#fff; border-radius:12px;
+.legend { position:fixed; left:64px; top:calc(env(safe-area-inset-top) + 112px); z-index:999; background:#fff; border-radius:12px;
   padding:8px 10px; font-size:12px; box-shadow:0 2px 8px #10182833; max-width:230px; }
 .legend div { display:flex; align-items:center; gap:6px; margin:3px 0; }
 .sw { width:14px; height:14px; border-radius:4px; display:inline-block; flex:none; }
