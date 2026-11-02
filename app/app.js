@@ -76,7 +76,8 @@ L.control.zoom({ position:"bottomleft" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, className:"basemap",
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · CPAD · FAA UAS Facility Maps' }).addTo(map);
 
-const airLayer = L.layerGroup(), airLabels = L.layerGroup(), areaLayer = L.layerGroup().addTo(map), overLayer = L.layerGroup();
+// zeroLayer: FAA 0 ft cells, always shown (they make the answer "No"); airLayer: the other ceilings, behind the ✈︎ button.
+const zeroLayer = L.layerGroup().addTo(map), airLayer = L.layerGroup(), airLabels = L.layerGroup(), areaLayer = L.layerGroup().addTo(map), overLayer = L.layerGroup();
 const ceilStyle = c => c === 0 ? ["#7a271a", .30] : c <= 100 ? ["#e04f16", .22] : c <= 300 ? ["#fdb022", .18] : ["#fde272", .10];
 function restrictsOverRule(r) { return r && ["Prohibited", "Permit needed"].includes(r.overflight); }
 const toLL = rings => rings.map(r => r.map(([x, y]) => [y, x]));
@@ -103,7 +104,8 @@ function addTile(t) {
   }
   // Big areas first so small ones draw on top.
   fresh.sort((a, b) => b.size - a.size).forEach(a => {
-    const st = statusOf(MAP.rules[a.rule]);
+    // Airport property is drawn as a no: the verdict there is "No" without the airport's written permission.
+    const st = a.kind === "airport" ? "Prohibited" : statusOf(MAP.rules[a.rule]);
     L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false, color:COLOR[st], weight: st === "Not verified" ? 1 : 1.5,
       dashArray: st === "Not verified" ? "4 4" : null, fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .06 : .25 }).addTo(areaLayer);
     if (restrictsOverRule(MAP.rules[a.rule])) L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false,
@@ -112,7 +114,8 @@ function addTile(t) {
   for (const c of t.faa) {
     MAP.faa.push(c);
     const [x1, y1, x2, y2, ceil] = c, [col, op] = ceilStyle(ceil);
-    L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
+    if (ceil === 0) L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#b42318", weight:.6, opacity:.5, fillColor:col, fillOpacity:.2 }).addTo(zeroLayer);
+    else L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
   }
 }
 function ensureTiles(keys) {
@@ -128,8 +131,8 @@ const MIN_AREA_ZOOM = 11;
 function syncView() {
   const z = map.getZoom(), b = map.getBounds();
   $("#zoom-hint").hidden = z >= MIN_AREA_ZOOM;
-  if (z >= MIN_AREA_ZOOM) { areaLayer.addTo(map); ensureTiles(tilesIn(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()).slice(0, 16)).then(syncLabels); }
-  else areaLayer.remove();
+  if (z >= MIN_AREA_ZOOM) { areaLayer.addTo(map); zeroLayer.addTo(map); ensureTiles(tilesIn(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()).slice(0, 16)).then(syncLabels); }
+  else { areaLayer.remove(); zeroLayer.remove(); }
 }
 // Ceiling labels only for grid cells on screen at zoom 14+ (thousands of DOM labels would be slow).
 function syncLabels() {
@@ -189,8 +192,23 @@ function cautionsAt(lat, lon) {
   const pt = [lon, lat];
   return [...(MAP.cautions || []), ...liveTfrs].filter(c => c.outer ? inArea(pt, c) : km({ lat, lon }, c) * 1000 <= c.radius_m);
 }
-function airCheck(cell) {
+// Airports without a control tower sit in uncontrolled airspace, so the FAA grid doesn't cover them. Authorization
+// depends on airspace class, not distance, so being near one is an advisory (planes fly low there), never a "no".
+// APT_ADV_M is a rough traffic-pattern-and-approach distance, not a legal limit.
+const APT_ADV_M = RouteCore.BUF.APT_ADV_M;
+function uncontrolledAirportNear(pt) {
+  const dLat = APT_ADV_M / M_LAT, dLon = APT_ADV_M / M_LON;
+  return (MAP.uncontrolled_airports || [])
+    .filter(a => pt[0] >= a.bbox[0] - dLon && pt[0] <= a.bbox[2] + dLon && pt[1] >= a.bbox[1] - dLat && pt[1] <= a.bbox[3] + dLat)
+    .map(a => ({ a, d:inArea(pt, { outer:a.outer, inner:[] }) ? 0 : edgeDistM(pt, { outer:a.outer, inner:[] }) }))
+    .filter(x => x.d <= APT_ADV_M).sort((x, y) => x.d - y.d)[0] || null;
+}
+const aptLabel = n => `${esc(n.a.name)}${n.a.code ? ` (${esc(n.a.code)})` : ""}`;
+function airCheck(cell, pt) {
   const where = cell && `Class ${esc(cell.cls || "?")} airspace (${esc(cell.apts.replace(/\//g, ", "))})`;
+  const apt = !cell && pt ? uncontrolledAirportNear(pt) : null;
+  if (apt) return { ic:"cond", t:`Uncontrolled airspace, ${apt.d < 1 ? "on" : `${(apt.d / 1609.34).toFixed(1)} mi from`} ${aptLabel(apt)}`,
+    d:`No tower here, so no LAANC or FAA authorization is needed (up to 400 ft). But planes take off and land at low altitude with no controller: stay out of the runway approach and departure paths, give way to every crewed aircraft, and stay low. Confirm in <a target="_blank" rel="noopener" href="https://www.faa.gov/uas/getting_started/b4ufly">B4UFLY</a>.`, apt };
   if (!cell) return { ic:"yes", t:"No FAA facility map grid here",
     d:`Usually uncontrolled airspace near the ground: up to 400 ft, no LAANC needed. Confirm in <a target="_blank" rel="noopener" href="https://www.faa.gov/uas/getting_started/b4ufly">B4UFLY</a>.` };
   if (cell.ceil === 0) return { ic:"no", t:`${where}, 0 ft on the FAA grid`,
@@ -205,13 +223,16 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   const hard = cautions.find(c => c.severity === "no");
   if (hard) return ["v-no", hard.now ? "No. Restriction in effect right now." : "No. Federal flight restriction.", esc(hard.detail)];
   cautions = cautions.filter(c => c.when);
+  // A 0 ft FAA cell is federal, so it outranks every landowner answer (e.g. SFO airport land is "Not verified" locally,
+  // but it's Class B at 0 ft). Same order as route mode: federal no first.
+  if (air0) return ["v-no", `No. ${cell.cls ? `Class ${esc(cell.cls)}` : "Controlled"} airspace at 0 ft (${esc(cell.apts.replace(/\//g, ", "))}).`,
+    pilot === "rec" ? "Too close to the airport: LAANC can't approve here. Recreational flyers would need an FAA-recognized fixed site or other FAA authorization."
+                    : "Too close to the airport: LAANC can't approve here. Part 107 needs a DroneZone airspace authorization (often weeks)."];
   if (st === "Prohibited") return ["v-no", "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
   if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", "We haven't verified the landowner's rule. Ask the landowner (below) or check posted signs."];
   const req = st === "Permit needed" && !perm ? firstSentence(r.permit_path) : "";
   const night = ctx.night ? " It's dark now: you need anti-collision lights visible for 3 miles." : "";
-  if (air0) return ["v-cond", perm ? "With permission, but the FAA grid says 0 ft." : st === "Permit needed" ? "Only with permission, and the FAA grid says 0 ft." : "Landowner allows it, but the FAA grid says 0 ft.",
-    `${esc(req)} Airspace: LAANC can't approve here, so you need separate FAA authorization.`];
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
   const ev = cautions.length ? ` Not during ${esc(cautions.map(c => c.when).join("; "))}.` : "";
   if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
@@ -372,8 +393,12 @@ function checkNow(lat, lon, how, acc) {
   const edge = near.map(a => ({ a, d:edgeDistM(pt, a), st:statusOf(MAP.rules[a.rule]) }))
     .filter(e => e.d <= thr && (e.a !== top ? e.st !== st : true)).sort((x, y) => x.d - y.d)[0];
 
-  const [vc, vt, vs] = verdict(st, r, cell, cautions, { permission, night });
-  const air = airCheck(cell);
+  const air = airCheck(cell, pt);
+  let [vc, vt, vs] = verdict(st, r, cell, cautions, { permission, night });
+  // On airport property (towered ones are already a 0 ft "no" above): no without the airport's written permission.
+  if (top && top.kind === "airport" && !permission && vc !== "v-no")
+    [vc, vt, vs] = ["v-no", "No. This is airport property.", "Don't take off or land here without the airport manager's written permission. Planes and helicopters use it at low altitude."];
+  if (air.apt && vc === "v-yes") { vc = "v-cond"; vs += ` Near ${aptLabel(air.apt)}: give way to planes.`; }
   const stale = r && r.verified_on && daysSince(lastChecked(r)) > STALE_DAYS;
   const hist = r ? (MAP.history || {})[r.id] || [] : [];
   const others = hits.filter(h => h !== top && h.rule !== top.rule);

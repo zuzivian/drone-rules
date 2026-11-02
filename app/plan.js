@@ -28,7 +28,7 @@
       st === "Not verified" ? "We haven't verified the rule. Don't launch until the landowner or a posted sign says you can."
         : st === "Permit needed" ? (r.permit_path || "") : (r && r.quote ? `"${r.quote}"` : (r ? r.section_cite : ""))));
     // 2. Airspace
-    const air = airCheck(cell);
+    const air = airCheck(cell, [lon, lat]);
     rows.push(row(air.ic, `Airspace: ${air.t}`, air.d.replace(/<[^>]+>/g, "")));
     // 3. Federal restrictions (static) + TFRs
     const caut = cautionsAt(lat, lon).filter(c => c.severity === "no");
