@@ -1,0 +1,70 @@
+{
+ "week_ending": "2026-11-02",
+ "sessions": 23,
+ "devices": 9,
+ "returning_devices": 0,
+ "new_devices": 9,
+ "checks": 167,
+ "plans": 2,
+ "cards": 1,
+ "spot_clicks": 0,
+ "directions": 1,
+ "searches": 0,
+ "shares": 0,
+ "finder_opens": 16,
+ "ask_landowner": 1,
+ "permission_mode": 0,
+ "verdicts": {
+  "no": 66,
+  "unk": 94,
+  "cond": 7,
+  "yes": 0
+ },
+ "pilot_types": {
+  "rec": 215,
+  "107": 1
+ },
+ "top_areas": [
+  [
+   "none",
+   99
+  ],
+  [
+   "osm-w545819287",
+   20
+  ],
+  [
+   "stanford-lands",
+   13
+  ],
+  [
+   "cpad-51460",
+   6
+  ],
+  [
+   "cpad-49328",
+   3
+  ],
+  [
+   "cpad-48853",
+   2
+  ],
+  [
+   "cpad-49319",
+   2
+  ],
+  [
+   "cpad-79426",
+   2
+  ],
+  [
+   "cpad-79283",
+   2
+  ],
+  [
+   "cpad-48750",
+   1
+  ]
+ ],
+ "reports": 0
+}
