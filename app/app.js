@@ -76,7 +76,8 @@ L.control.zoom({ position:"bottomleft" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, className:"basemap",
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · CPAD · FAA UAS Facility Maps' }).addTo(map);
 
-const airLayer = L.layerGroup(), airLabels = L.layerGroup(), areaLayer = L.layerGroup().addTo(map), overLayer = L.layerGroup();
+// zeroLayer: FAA 0 ft cells, always shown (they make the answer "No"); airLayer: the other ceilings, behind the ✈︎ button.
+const zeroLayer = L.layerGroup().addTo(map), airLayer = L.layerGroup(), airLabels = L.layerGroup(), areaLayer = L.layerGroup().addTo(map), overLayer = L.layerGroup();
 const ceilStyle = c => c === 0 ? ["#7a271a", .30] : c <= 100 ? ["#e04f16", .22] : c <= 300 ? ["#fdb022", .18] : ["#fde272", .10];
 function restrictsOverRule(r) { return r && ["Prohibited", "Permit needed"].includes(r.overflight); }
 const toLL = rings => rings.map(r => r.map(([x, y]) => [y, x]));
@@ -103,7 +104,8 @@ function addTile(t) {
   }
   // Big areas first so small ones draw on top.
   fresh.sort((a, b) => b.size - a.size).forEach(a => {
-    const st = statusOf(MAP.rules[a.rule]);
+    // Airport property is drawn as a no: the verdict there is "No" without the airport's written permission.
+    const st = a.kind === "airport" ? "Prohibited" : statusOf(MAP.rules[a.rule]);
     L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false, color:COLOR[st], weight: st === "Not verified" ? 1 : 1.5,
       dashArray: st === "Not verified" ? "4 4" : null, fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .06 : .25 }).addTo(areaLayer);
     if (restrictsOverRule(MAP.rules[a.rule])) L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false,
@@ -112,7 +114,8 @@ function addTile(t) {
   for (const c of t.faa) {
     MAP.faa.push(c);
     const [x1, y1, x2, y2, ceil] = c, [col, op] = ceilStyle(ceil);
-    L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
+    if (ceil === 0) L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#b42318", weight:.6, opacity:.5, fillColor:col, fillOpacity:.2 }).addTo(zeroLayer);
+    else L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
   }
 }
 function ensureTiles(keys) {
@@ -128,8 +131,8 @@ const MIN_AREA_ZOOM = 11;
 function syncView() {
   const z = map.getZoom(), b = map.getBounds();
   $("#zoom-hint").hidden = z >= MIN_AREA_ZOOM;
-  if (z >= MIN_AREA_ZOOM) { areaLayer.addTo(map); ensureTiles(tilesIn(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()).slice(0, 16)).then(syncLabels); }
-  else areaLayer.remove();
+  if (z >= MIN_AREA_ZOOM) { areaLayer.addTo(map); zeroLayer.addTo(map); ensureTiles(tilesIn(b.getWest(), b.getSouth(), b.getEast(), b.getNorth()).slice(0, 16)).then(syncLabels); }
+  else { areaLayer.remove(); zeroLayer.remove(); }
 }
 // Ceiling labels only for grid cells on screen at zoom 14+ (thousands of DOM labels would be slow).
 function syncLabels() {
