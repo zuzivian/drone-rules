@@ -121,6 +121,12 @@ with sync_playwright() as p:
     air = page.locator(".check:has-text('Airspace')").inner_text()
     ok("Uncontrolled airspace" in air and "Half Moon Bay Airport" in air and "give way" in air, "Half Moon Bay: uncontrolled-airport advisory")
 
+    # 0 ft FAA cell outranks an unverified landowner (SFO airport land), and airport property is a no
+    page.goto(BASE + "?lat=37.62130&long=-122.37900", wait_until="networkidle")
+    ok(verdict(page).startswith("No. Class B airspace at 0 ft"), f"SFO: '{verdict(page)}'")
+    page.goto(BASE + "?lat=37.51360&long=-122.50110", wait_until="networkidle")
+    ok(verdict(page).startswith("No. This is airport property"), f"Half Moon Bay runway: '{verdict(page)}'")
+
     # Pilot toggle changes the 0 ft airspace advice (Main Quad is in a 0 ft PAO cell)
     page.goto(BASE + "?lat=37.42750&long=-122.16970", wait_until="networkidle")
     rec = page.locator(".check:has-text('Airspace')").inner_text()

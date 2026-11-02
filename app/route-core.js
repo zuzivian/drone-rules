@@ -475,6 +475,9 @@
       level = "cond"; title = `${prefix}: permit needed at ${name}`; body = firstSentence(r.permit_path) || "Get the landowner's permit first.";
     } else if (st === "Permitted") {
       level = "yes"; title = `${prefix}: permitted at ${name}`; body = r.quote ? `"${r.quote}"` : (r.section_cite || "");
+    } else if (top && top.kind === "airport") {
+      level = "no"; title = `${prefix}: airport property (${name})`;
+      body = "Don't take off or land here without the airport manager's written permission. Planes and helicopters use it at low altitude.";
     } else if (top) {
       level = "unk"; title = `${prefix}: not verified at ${name}`; body = (r && r.flags) || "No verified rule yet.";
     } else {

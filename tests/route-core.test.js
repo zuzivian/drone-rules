@@ -665,3 +665,12 @@ test("U33 next to a non-towered airport (Half Moon Bay, no FAA grid): ceiling is
   // Same route without the airport list: the old answer.
   assert.equal(rowOf(RC.analyze(route, dataFor(route), opts()), "ceiling").level, "yes");
 });
+
+test("U34 launch on a non-towered airport (HAF runway): launch row is a no unless permission is stated", () => {
+  const route = R([37.5136, -122.5011], [[37.5100, -122.4990, 100]]);
+  const data = dataFor(route, { uncontrolledAirports:MAP.uncontrolled_airports });
+  const res = RC.analyze(route, data, opts());
+  assert.equal(rowOf(res, "launch").level, "no");
+  assert.match(rowOf(res, "launch").title, /airport property/);
+  assert.equal(rowOf(RC.analyze(route, data, opts({ permission:{ launch:true, land:false } })), "launch").level, "yes");
+});

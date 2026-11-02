@@ -220,13 +220,16 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   const hard = cautions.find(c => c.severity === "no");
   if (hard) return ["v-no", hard.now ? "No. Restriction in effect right now." : "No. Federal flight restriction.", esc(hard.detail)];
   cautions = cautions.filter(c => c.when);
+  // A 0 ft FAA cell is federal, so it outranks every landowner answer (e.g. SFO airport land is "Not verified" locally,
+  // but it's Class B at 0 ft). Same order as route mode: federal no first.
+  if (air0) return ["v-no", `No. ${cell.cls ? `Class ${esc(cell.cls)}` : "Controlled"} airspace at 0 ft (${esc(cell.apts.replace(/\//g, ", "))}).`,
+    pilot === "rec" ? "Too close to the airport: LAANC can't approve here. Recreational flyers would need an FAA-recognized fixed site or other FAA authorization."
+                    : "Too close to the airport: LAANC can't approve here. Part 107 needs a DroneZone airspace authorization (often weeks)."];
   if (st === "Prohibited") return ["v-no", "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
   if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", "We haven't verified the landowner's rule. Ask the landowner (below) or check posted signs."];
   const req = st === "Permit needed" && !perm ? firstSentence(r.permit_path) : "";
   const night = ctx.night ? " It's dark now: you need anti-collision lights visible for 3 miles." : "";
-  if (air0) return ["v-cond", perm ? "With permission, but the FAA grid says 0 ft." : st === "Permit needed" ? "Only with permission, and the FAA grid says 0 ft." : "Landowner allows it, but the FAA grid says 0 ft.",
-    `${esc(req)} Airspace: LAANC can't approve here, so you need separate FAA authorization.`];
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
   const ev = cautions.length ? ` Not during ${esc(cautions.map(c => c.when).join("; "))}.` : "";
   if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
@@ -389,6 +392,9 @@ function checkNow(lat, lon, how, acc) {
 
   const air = airCheck(cell, pt);
   let [vc, vt, vs] = verdict(st, r, cell, cautions, { permission, night });
+  // On airport property (towered ones are already a 0 ft "no" above): no without the airport's written permission.
+  if (top && top.kind === "airport" && !permission && vc !== "v-no")
+    [vc, vt, vs] = ["v-no", "No. This is airport property.", "Don't take off or land here without the airport manager's written permission. Planes and helicopters use it at low altitude."];
   if (air.apt && vc === "v-yes") { vc = "v-cond"; vs += ` Near ${aptLabel(air.apt)}: give way to planes.`; }
   const stale = r && r.verified_on && daysSince(lastChecked(r)) > STALE_DAYS;
   const hist = r ? (MAP.history || {})[r.id] || [] : [];
