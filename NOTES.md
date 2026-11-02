@@ -8,6 +8,12 @@
   2. Nat approves the outreach drafts, then interviews (target 8 to 10).
   3. Swap point+radius for real park polygons. Add an error-report link. Phone-test "Use my location" on the live site.
 
+## Airports and airspace class (2026-11-02, classmate feedback)
+- Feedback: "add airport boundaries; the rule used to be x distance from an airport, now it's airspace class." Half right: the app already used airspace class (FAA grid = controlled airspace, shown as "Class D airspace (SQL)") and already had OSM airport property outlines (51, landowner rule "airport-property"). The real gap: non-towered airports in uncontrolled airspace have no grid, so just outside the fence (e.g. the HAF beach) airspace showed a green ✓ with no airport mentioned.
+- Fix: build_map.py emits `uncontrolled_airports` (30: no grid cell touches the airport bbox). Within 3 km of one with no grid cell at the spot, the airspace row is "!" ("No LAANC needed, but stay out of approach/departure paths and give way"), a "Yes" verdict becomes yellow, and the route ceiling row is "cond". Never a "no": the law doesn't ban flying near them.
+- Tests: U33 (route, HAF). e2e check added for HAF point (not run here: no PyPI in this container; checked the same spot with Node Playwright instead).
+- Open: 3 km is a judgment call. Heliports (hospitals) aren't in the OSM query. Class airspace outlines (FAA Class_Airspace layer) could be drawn on the ✈︎ layer if pilots want to see the shapes, but the grid already carries the class.
+
 ## Route mode (2026-10-31) — not committed or deployed yet
 - Review fixes after the build workflow (6 confirmed findings): FAA ceilings now compared against max(height above takeoff, height above ground) when terrain is known (U27); a planned time that has passed is checked for now with a note (U28); missing gust = weather unknown (U29); a stored draft is kept one Undo away when a link or spot starts a new route; stale results re-check instead of blanking; route status/toasts are sticky under the bar; Over layer state restored on Done; elevation cache keyed by positions; re-renders keep open sections and focus.
 - County outlines refetched at ~20 m (maxAllowableOffset 0.0002) to close slivers between counties that read as "outside the Bay Area".

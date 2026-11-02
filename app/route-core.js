@@ -9,7 +9,8 @@
   const VERSION = 1;
   const LIMITS = { MAX_WPS:25, MAX_FROM_LAUNCH_M:3000, MIN_SEP_M:2, ALT_MIN:10, ALT_MAX:400, ALT_STEP:10, URL_MAX:900 };
   const BUF = { EDGE_M:40, FED_HARD_M:15, FED_NEAR_M:100, CELL_M:10, STADIUM_M:100, TILE_M:100, VLOS_WARN_M:400, VLOS_FAR_M:800,
-                LONG_MIN:20, TFR_SOON_H:6, TFR_FRESH_MIN:30, TERRAIN_LOW_FT:50 };
+                LONG_MIN:20, TFR_SOON_H:6, TFR_FRESH_MIN:30, TERRAIN_LOW_FT:50,
+                APT_ADV_M:3000 }; // APT_ADV_M: advisory distance from a non-towered airport (traffic pattern), not a legal limit
   const EXPIRE_DAYS = 180;
   const RANK = { "Prohibited":0, "Not verified":1, "Permit needed":2, "Permitted":3 };
   const OVRANK = { "Prohibited":0, "Not verified":1, "Permit needed":2, "Not restricted":3 };
@@ -734,7 +735,20 @@
           `Ceiling ${minCeil} ft; ${where(c)}. Get LAANC approval in an FAA-approved app before flying.${pilot === "107" ? " Higher needs DroneZone." : ""}` +
           (terrainKnown ? " Heights include ground that drops below takeoff." : " Ground height not checked: FAA ceilings are above the ground, so a downhill route can be higher than planned."),
           { legs:[...new Set(legCells.flatMap((sp, i) => sp.length ? [i] : []))], src:faaSrc }));
-      } else rows.push(row("ceiling", "yes", "No FAA grid under the route", "Usually uncontrolled up to 400 ft, no LAANC. Confirm in B4UFLY.", { src:faaSrc }));
+      } else {
+        // Non-towered airports are uncontrolled airspace (no grid), so nearness is an advisory, not a "no".
+        let apt = null;
+        for (const a of data.uncontrolledAirports || []) {
+          const poly = { outer:a.outer, inner:[] };
+          let d = inArea(lonlat(route.launch), poly) ? 0 : Infinity, dl = [];
+          for (const g of legs) { const x = segPolyDistM(g.a, g.b, poly, P, BUF.APT_ADV_M + 1); if (x < d) { d = x; dl = [g.i]; } }
+          if (d <= BUF.APT_ADV_M && (!apt || d < apt.d)) apt = { a, d, legs:dl };
+        }
+        if (apt) rows.push(row("ceiling", "cond", `Uncontrolled airspace, ${apt.d < 1 ? "over" : `${(apt.d / 1609.34).toFixed(1)} mi from`} ${apt.a.name}${apt.a.code ? ` (${apt.a.code})` : ""}`,
+          "No tower, so no LAANC needed (up to 400 ft). Planes fly low here with no controller: keep the route out of the runway approach and departure paths, give way to every crewed aircraft, and stay low. Confirm in B4UFLY.",
+          { src:SRC.b4ufly, legs:apt.legs }));
+        else rows.push(row("ceiling", "yes", "No FAA grid under the route", "Usually uncontrolled up to 400 ft, no LAANC. Confirm in B4UFLY.", { src:faaSrc }));
+      }
     }
 
     // ----- faacycle -----
