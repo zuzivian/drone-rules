@@ -1,6 +1,6 @@
 {
  "osm_paloalto.json": {
-  "status": "unchanged",
+  "status": "updated",
   "old": 233,
   "new": 233
  },
@@ -15,7 +15,7 @@
   "new": 24
  },
  "faa_uasfm.geojson": {
-  "status": "unchanged",
+  "status": "updated",
   "old": 187,
   "new": 187
  },
@@ -24,8 +24,33 @@
   "old": 5,
   "new": 5
  },
- "faa_fria.geojson": {
+ "cpad_bay.geojson": {
   "status": "unchanged",
+  "old": 14202,
+  "new": 14202
+ },
+ "faa_uasfm_bay.geojson": {
+  "status": "updated",
+  "old": 5331,
+  "new": 5331
+ },
+ "faa_nsufr_bay.geojson": {
+  "status": "unchanged",
+  "old": 41,
+  "new": 41
+ },
+ "osm_bay_airports.json": {
+  "status": "updated",
+  "old": 51,
+  "new": 51
+ },
+ "bay_counties.geojson": {
+  "status": "unchanged",
+  "old": 9,
+  "new": 9
+ },
+ "faa_fria.geojson": {
+  "status": "updated",
   "old": 17,
   "new": 17
  },
