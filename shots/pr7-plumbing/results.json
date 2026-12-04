@@ -23,25 +23,34 @@
   "name": "Big Sur, Pfeiffer Big Sur State Park (Monterey)",
   "region": "norcal",
   "h2": "Pfeiffer Big Sur State Park",
-  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "verdict": "Unknown. Don't launch until you confirm.",
   "ok": true
  },
  {
   "vp": "1440",
   "id": "yosemite",
-  "name": "Yosemite edge, just inside at Big Oak Flat (Tuolumne)",
+  "name": "Yosemite edge, Big Oak Flat entrance (Tuolumne)",
   "region": "norcal",
-  "h2": "Yosemite National Park",
+  "h2": "Stanislaus National Forest",
+  "verdict": "Unknown. Don't launch until you confirm.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "trinity-alps",
+  "name": "Trinity Alps Wilderness (far north, Trinity)",
+  "region": "norcal",
+  "h2": "Trinity Alps Wilderness",
   "verdict": "No. The landowner prohibits takeoff and landing here.",
   "ok": true
  },
  {
   "vp": "1440",
-  "id": "stanislaus",
-  "name": "Stanislaus National Forest just outside Yosemite (outside Wilderness)",
+  "id": "redwood",
+  "name": "Redwood National Park (far north, Del Norte)",
   "region": "norcal",
-  "h2": "Stanislaus National Forest",
-  "verdict": "Yes, up to 400 ft.",
+  "h2": "Redwood National Park",
+  "verdict": "Unknown. Don't launch until you confirm.",
   "ok": true
  },
  {
@@ -95,25 +104,34 @@
   "name": "Big Sur, Pfeiffer Big Sur State Park (Monterey)",
   "region": "norcal",
   "h2": "Pfeiffer Big Sur State Park",
-  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "verdict": "Unknown. Don't launch until you confirm.",
   "ok": true
  },
  {
   "vp": "390",
   "id": "yosemite",
-  "name": "Yosemite edge, just inside at Big Oak Flat (Tuolumne)",
+  "name": "Yosemite edge, Big Oak Flat entrance (Tuolumne)",
   "region": "norcal",
-  "h2": "Yosemite National Park",
+  "h2": "Stanislaus National Forest",
+  "verdict": "Unknown. Don't launch until you confirm.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "trinity-alps",
+  "name": "Trinity Alps Wilderness (far north, Trinity)",
+  "region": "norcal",
+  "h2": "Trinity Alps Wilderness",
   "verdict": "No. The landowner prohibits takeoff and landing here.",
   "ok": true
  },
  {
   "vp": "390",
-  "id": "stanislaus",
-  "name": "Stanislaus National Forest just outside Yosemite (outside Wilderness)",
+  "id": "redwood",
+  "name": "Redwood National Park (far north, Del Norte)",
   "region": "norcal",
-  "h2": "Stanislaus National Forest",
-  "verdict": "Yes, up to 400 ft.",
+  "h2": "Redwood National Park",
+  "verdict": "Unknown. Don't launch until you confirm.",
   "ok": true
  },
  {

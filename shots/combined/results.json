@@ -1,0 +1,182 @@
+[
+ {
+  "vp": "1440",
+  "id": "tahoe",
+  "name": "Lake Tahoe, Desolation Wilderness edge (El Dorado)",
+  "region": "norcal",
+  "h2": "Desolation Wilderness",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "redding",
+  "name": "Redding, Sacramento River Trail (Shasta)",
+  "region": "norcal",
+  "h2": "No park or campus mapped here",
+  "verdict": "Unknown. Don't launch until you confirm.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "bigsur",
+  "name": "Big Sur, Pfeiffer Big Sur State Park (Monterey)",
+  "region": "norcal",
+  "h2": "Pfeiffer Big Sur State Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "yosemite",
+  "name": "Yosemite edge, just inside at Big Oak Flat (Tuolumne)",
+  "region": "norcal",
+  "h2": "Yosemite National Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "stanislaus",
+  "name": "Stanislaus National Forest just outside Yosemite (outside Wilderness)",
+  "region": "norcal",
+  "h2": "Stanislaus National Forest",
+  "verdict": "Yes, up to 400 ft.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "trinity-alps",
+  "name": "Trinity Alps Wilderness (far north, Trinity)",
+  "region": "norcal",
+  "h2": "Trinity Alps Wilderness",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "redwood",
+  "name": "Redwood National Park (far north, Del Norte)",
+  "region": "norcal",
+  "h2": "Redwood National Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "tilden",
+  "name": "Tilden Regional Park (Bay control)",
+  "region": "norcal",
+  "h2": "Tilden Regional Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "cedar-roughs",
+  "name": "Cedar Roughs Wilderness (Bay, Wilderness overlay)",
+  "region": "norcal",
+  "h2": "Cedar Roughs Wilderness",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "1440",
+  "id": "kern",
+  "name": "Bakersfield (outside every region)",
+  "region": "norcal",
+  "h2": "Outside the Northern California beta",
+  "verdict": "",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "tahoe",
+  "name": "Lake Tahoe, Desolation Wilderness edge (El Dorado)",
+  "region": "norcal",
+  "h2": "Desolation Wilderness",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "redding",
+  "name": "Redding, Sacramento River Trail (Shasta)",
+  "region": "norcal",
+  "h2": "No park or campus mapped here",
+  "verdict": "Unknown. Don't launch until you confirm.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "bigsur",
+  "name": "Big Sur, Pfeiffer Big Sur State Park (Monterey)",
+  "region": "norcal",
+  "h2": "Pfeiffer Big Sur State Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "yosemite",
+  "name": "Yosemite edge, just inside at Big Oak Flat (Tuolumne)",
+  "region": "norcal",
+  "h2": "Yosemite National Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "stanislaus",
+  "name": "Stanislaus National Forest just outside Yosemite (outside Wilderness)",
+  "region": "norcal",
+  "h2": "Stanislaus National Forest",
+  "verdict": "Yes, up to 400 ft.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "trinity-alps",
+  "name": "Trinity Alps Wilderness (far north, Trinity)",
+  "region": "norcal",
+  "h2": "Trinity Alps Wilderness",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "redwood",
+  "name": "Redwood National Park (far north, Del Norte)",
+  "region": "norcal",
+  "h2": "Redwood National Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "tilden",
+  "name": "Tilden Regional Park (Bay control)",
+  "region": "norcal",
+  "h2": "Tilden Regional Park",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "cedar-roughs",
+  "name": "Cedar Roughs Wilderness (Bay, Wilderness overlay)",
+  "region": "norcal",
+  "h2": "Cedar Roughs Wilderness",
+  "verdict": "No. The landowner prohibits takeoff and landing here.",
+  "ok": true
+ },
+ {
+  "vp": "390",
+  "id": "kern",
+  "name": "Bakersfield (outside every region)",
+  "region": "norcal",
+  "h2": "Outside the Northern California beta",
+  "verdict": "",
+  "ok": true
+ }
+]
