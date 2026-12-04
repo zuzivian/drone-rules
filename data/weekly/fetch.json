@@ -1,62 +1,42 @@
 {
- "osm_paloalto.json": {
+ "cpad_norcal.geojson.gz": {
   "status": "updated",
-  "old": 233,
-  "new": 233
+  "old": 0,
+  "new": 80145,
+  "bytes": 51083564
  },
- "cpad_holdings.geojson": {
-  "status": "unchanged",
-  "old": 237,
-  "new": 237
- },
- "stanford_lands.geojson": {
-  "status": "unchanged",
-  "old": 24,
-  "new": 24
- },
- "faa_uasfm.geojson": {
+ "faa_uasfm_norcal.geojson.gz": {
   "status": "updated",
-  "old": 187,
-  "new": 187
+  "old": 0,
+  "new": 16672,
+  "bytes": 6546533
  },
- "faa_nsufr.geojson": {
-  "status": "unchanged",
-  "old": 5,
-  "new": 5
- },
- "cpad_bay.geojson": {
-  "status": "unchanged",
-  "old": 14202,
-  "new": 14202
- },
- "faa_uasfm_bay.geojson": {
+ "faa_nsufr_norcal.geojson": {
   "status": "updated",
-  "old": 5331,
-  "new": 5331
+  "old": 0,
+  "new": 80,
+  "bytes": 800612
  },
- "faa_nsufr_bay.geojson": {
-  "status": "unchanged",
-  "old": 41,
-  "new": 41
+ "osm_norcal_airports.json.gz": {
+  "status": "error",
+  "error": "HTTP Error 502: Bad Gateway",
+  "old": 0
  },
- "osm_bay_airports.json": {
+ "counties_norcal.geojson.gz": {
   "status": "updated",
-  "old": 51,
-  "new": 51
+  "old": 0,
+  "new": 48,
+  "bytes": 5025363
  },
- "bay_counties.geojson": {
-  "status": "unchanged",
-  "old": 9,
-  "new": 9
- },
- "faa_fria.geojson": {
+ "wilderness_norcal.geojson.gz": {
   "status": "updated",
-  "old": 17,
-  "new": 17
+  "old": 0,
+  "new": 50,
+  "bytes": 1670138
  },
- "games.json": {
-  "status": "updated",
-  "new": 6,
-  "source": "gostanford.com"
+ "county_pop.json": {
+  "status": "error",
+  "error": "Expecting value: line 1 column 1 (char 0)",
+  "old": 0
  }
 }
