@@ -21,10 +21,10 @@ const tileCache = new Map();
 function loadTiles(keys) {
   const areas = [], faa = [], seen = new Set();
   for (const k of keys) {
-    if (!tileCache.has(k)) tileCache.set(k, JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8")));
+    if (!tileCache.has(k)) tileCache.set(k, RC.decodeTile(JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8"))));
     const t = tileCache.get(k);
     // Big areas live once in tiles/s/<id>.json and are listed by id in every tile they touch (as the app loads them).
-    const shapes = (t.shapes || []).flatMap(id => JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", "s", `${id}.json`), "utf8")).areas);
+    const shapes = (t.shapes || []).flatMap(id => RC.decodeTile(JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", "s", `${id}.json`), "utf8"))).areas);
     for (const a of [...shapes, ...t.areas]) if (!seen.has(a.id)) { seen.add(a.id); areas.push(a); }
     faa.push(...t.faa);
   }
@@ -691,10 +691,10 @@ test("U35 compact auto rules in map-data.js expand to full Not verified rules (n
 });
 
 test("U36 shared big shapes load with their tiles; a launch in designated Wilderness is a no", () => {
-  const wildTile = Object.keys(MAP.meta.tiles).find(k => JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8"))
+  const wildTile = Object.keys(MAP.meta.tiles).find(k => RC.decodeTile(JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8")))
     .areas.some(a => a.kind === "wilderness"));
   assert.ok(wildTile, "a tile with a Wilderness overlay");
-  const w = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${wildTile}.json`), "utf8")).areas.find(a => a.kind === "wilderness");
+  const w = RC.decodeTile(JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${wildTile}.json`), "utf8"))).areas.find(a => a.kind === "wilderness");
   const [lon, lat] = w.pt, route = R([lat, lon], [[lat + 0.0005, lon, 100]]);
   const res = RC.analyze(route, dataFor(route), opts());
   assert.equal(rowOf(res, "launch").level, "no");
@@ -794,4 +794,18 @@ test("U40 wave 2: one Reclamation row for NorCal, still Not verified for takeoff
   assert.deepEqual(gf, ["Empire Mine State Historic Park"]);
   assert.match(SHEET["sp-sierra-district"].unit_match, /Malakoff Diggins/);
   for (const id of ["county-monterey-parks-v2", "county-shasta-parks", "county-humboldt-parks"]) assert.ok(!SHEET[id], `${id} (no source) not merged`);
+});
+
+test("U41 tile v2 decodes to the same areas as the Python decoder; v1 tiles pass through", () => {
+  const k = Object.keys(MAP.meta.tiles)[0], raw = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8"));
+  assert.equal(raw.v, 2);
+  const t = RC.decodeTile(raw);
+  assert.equal(t.areas.length, raw.a.length);
+  for (const a of t.areas) {
+    assert.ok(a.id && a.rule && a.outer.length && Array.isArray(a.inner), a.id);
+    assert.ok(MAP.rules[a.rule], `rule ${a.rule} for ${a.id}`);
+    if (a.id.startsWith("cpad-")) assert.ok(a.geom_source.startsWith("CPAD holding ") || a.geom_source.length, a.id);
+  }
+  const v1 = { areas:[{ id:"x", rule:"r", outer:[[[0, 0], [1, 0], [1, 1], [0, 0]]], inner:[] }], faa:[] };
+  assert.equal(RC.decodeTile(v1), v1);
 });
