@@ -19,7 +19,7 @@
  },
  "osm_norcal_airports.json.gz": {
   "status": "error",
-  "error": "cannot access local variable 'e' where it is not associated with a value",
+  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
   "old": 0
  },
  "counties_norcal.geojson.gz": {
@@ -29,9 +29,10 @@
   "bytes": 5025363
  },
  "faa_airports_norcal.geojson": {
-  "status": "error",
-  "error": "all sources failed: ArcGIS error: {'code': 429, 'message': 'Unable to perform query. Too many requests.', 'details': ['API calls quota excee | HTTP Error 400: Bad Request | ArcGIS error: {'code': 429,",
-  "old": 0
+  "status": "updated",
+  "old": 0,
+  "new": 521,
+  "bytes": 301339
  },
  "wilderness_norcal.geojson.gz": {
   "status": "unchanged",
