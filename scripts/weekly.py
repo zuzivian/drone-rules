@@ -481,6 +481,35 @@ def usage(export_file):
 
 
 # ---------------------------------------------------------------- report
+EXPIRE_DAYS = 180   # same as app/route-core.js: a rule not re-checked for this long is shown as Not verified
+RECHECK_DAYS = 45   # report rules whose definite answer would lapse within this many days
+
+
+def last_checked(r):
+    """Same as route-core.js lastChecked: verified_on, or the automated check date when the quote was still on the page."""
+    return max([d for d in (r.get("verified_on"), r.get("auto_checked_on") if r.get("auto_status") == "match" else "") if d] or [""])
+
+
+def freshness(rows, today=None):
+    """Rules whose answer depends on staying fresh (a definite, not-low-confidence takeoff or overflight answer), with the
+    date that answer lapses to Not verified. Writes data/weekly/freshness.json; report() summarises it."""
+    today = today or dt.date.fromisoformat(TODAY)
+    out = []
+    for r in rows:
+        definite = r.get("takeoff_landing") in ("Prohibited", "Permit needed", "Permitted") or r.get("overflight") == "Not restricted"
+        if not definite or r.get("confidence") == "low":
+            continue
+        lc = last_checked(r)
+        if not lc:
+            out.append({"id": r["id"], "last_checked": "", "lapses_on": "", "days_left": -1, "status": r.get("takeoff_landing")})
+            continue
+        lapse = dt.date.fromisoformat(lc) + dt.timedelta(days=EXPIRE_DAYS)
+        out.append({"id": r["id"], "last_checked": lc, "lapses_on": lapse.isoformat(), "days_left": (lapse - today).days,
+                    "status": r.get("takeoff_landing"), "auto_status": r.get("auto_status") or ""})
+    out.sort(key=lambda x: (x["days_left"], x["id"]))
+    return out
+
+
 def report():
     load = lambda n, d: json.loads((STATE / n).read_text()) if (STATE / n).exists() else d
     fetch_r, check_r, review = load("fetch.json", {}), load("check.json", []), load("review.json", [])
@@ -505,6 +534,19 @@ def report():
         L += ["", "### Review: source changed or quote missing"] + [f"- [ ] `{c[0]}` {c[1]}: {c[2]}" for c in needs]
     if blocked:
         L += ["", "<details><summary>Sites that block automated checks</summary>", ""] + [f"- `{c[0]}`: {c[2]}" for c in blocked] + ["", "</details>"]
+    rows = list(csv.DictReader(open(ROOT / "data" / "rules.csv", newline="")))
+    fresh = freshness(rows)
+    (STATE / "freshness.json").write_text(json.dumps(fresh, indent=1))
+    lapsed = [x for x in fresh if x["days_left"] < 0]
+    soon = [x for x in fresh if 0 <= x["days_left"] <= RECHECK_DAYS]
+    next_lapse = next((x["lapses_on"] for x in fresh if x["days_left"] >= 0), "none")
+    L += ["", "## Freshness", f"- {len(fresh)} rules give a definite answer; it lapses to Not verified {EXPIRE_DAYS} days after the last check.",
+          f"- Already lapsed: {len(lapsed)}. Lapsing within {RECHECK_DAYS} days: {len(soon)}. Next lapse: {next_lapse}."]
+    if lapsed or soon:
+        L += ["", "### Re-check (oldest first)"] + [
+            f"- [ ] `{x['id']}` ({x['status']}): last checked {x['last_checked'] or 'never'}, "
+            + (f"lapsed {x['lapses_on']}" if x["days_left"] < 0 and x["lapses_on"] else "lapses " + (x["lapses_on"] or "now"))
+            + (f", automated check: {x['auto_status']}" if x.get("auto_status") else "") for x in lapsed + soon]
     if review:
         L += ["", "## Pilot reports to review"] + [f"- [ ] {r['date']} **{r['kind']}** at {r.get('area') or 'unmapped'} (`{r.get('rule')}`; app said {r.get('app_said')}): {r.get('details') or ''}" for r in review]
     if stats:
