@@ -34,7 +34,10 @@
   "Permit needed": 5919,
   "Permitted": 25688
  },
- "warnings": [],
+ "nlcs_holdings": 0,
+ "warnings": [
+  "data/raw/blm_nlcs_norcal.geojson missing: BLM areas without a CPAD unit (Alabama Hills) keep the agency-wide BLM rule"
+ ],
  "cpad_acres": 31021246,
  "acres_with_researched_rule_pct": 97.4,
  "acres_with_definite_cited_rule_pct": 77.7,

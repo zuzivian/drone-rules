@@ -501,6 +501,43 @@ def managed_rule(rules, derived, mr, manager, owner, owner_rule=None):
     return did
 
 
+# BLM areas that CPAD has no unit for (e.g. Alabama Hills): NLCS_NAME in the BLM NLCS layer (weekly.py NLCS_NAMES) -> the
+# unit name a rules.csv row uses. A BLM holding mostly inside that boundary takes that row's rule.
+NLCS_UNITS = {"Alabama Hills National Scenic Area": "Alabama Hills Recreation Area"}
+NLCS_AGENCY = "United States Bureau of Land Management"
+NLCS_INSIDE = 0.8  # share of a holding's outline vertices (and its label point) that must fall inside the boundary
+
+
+def nlcs_index(raw, warnings):
+    """[(unit name, RingIndex)] for the NLCS areas in data/raw (optional input: missing -> warning, no change)."""
+    name = raw.get("nlcs")
+    if not name:
+        return []
+    if not (RAW / name).exists():
+        warnings.append(f"data/raw/{name} missing: BLM areas without a CPAD unit (Alabama Hills) keep the agency-wide BLM rule")
+        return []
+    out = []
+    for f in load_raw(name)["features"]:
+        unit = NLCS_UNITS.get((f.get("properties") or {}).get("NLCS_NAME"))
+        if unit and f.get("geometry"):
+            outer, _ = geojson_rings(f["geometry"])
+            out.append((unit, RingIndex(outer)))
+    return out
+
+
+def nlcs_rule(nlcs_areas, by_unit, agency, outer):
+    """Rule id for a BLM holding mostly inside an NLCS area that a rules.csv row names (by unit), else None."""
+    if agency != NLCS_AGENCY or not outer:
+        return None
+    ring = max(outer, key=ring_area)
+    pts = [p for r in outer for p in r[:-1]]
+    for unit, ix in nlcs_areas:
+        rid = by_unit.get((agency, unit))
+        if rid and tuple(interior_point(ring)) in ix and sum(tuple(p) in ix for p in pts) >= NLCS_INSIDE * len(pts):
+            return rid
+    return None
+
+
 DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "jurisdiction_type", "overflight", "overflight_note")
 DERIVED_CLEAR = ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot")
 
@@ -615,12 +652,19 @@ def main(argv=None):
 
     # 1. CPAD: every public holding in the region's counties, with its owning agency.
     cpad_feats = [f for f in load_raw(raw["cpad"])["features"] if f.get("geometry") and (f["properties"].get("COUNTY") or "") in reg["counties"]]
+    nlcs_warnings = []
+    nlcs_areas = nlcs_index(raw, nlcs_warnings)
+    nlcs_holdings = 0
     cpad_rings = []
     for f in cpad_feats:
         p, g = f["properties"], f["geometry"]
         outer, inner = geojson_rings(g)
         ag, unit, county = p["AGNCY_NAME"], p["UNIT_NAME"], p.get("COUNTY") or ""
-        rid = by_unit.get((ag, unit)) or by_unit_any.get(unit) or agency_rule(by_agency.get(ag, []), county)
+        rid = by_unit.get((ag, unit)) or by_unit_any.get(unit)
+        if not rid and nlcs_areas:
+            rid = nlcs_rule(nlcs_areas, by_unit, ag, outer)
+            nlcs_holdings += bool(rid)
+        rid = rid or agency_rule(by_agency.get(ag, []), county)
         if not rid:
             # Owner not researched: if another agency manages this land (CPAD MNG_AGNCY) and that agency's rule here says
             # Prohibited or Permit needed, apply it, labeled as the managing agency's rule. Never a Permitted / "yes".
@@ -748,7 +792,7 @@ def main(argv=None):
     # FAA airport reference points for airports with no OSM outline (outside the OSM file's area, or missing from OSM):
     # only for the advisory, never as airport property. A 1 km circle around the reference point stands in for the field,
     # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
-    faa_pts, warnings = 0, []
+    faa_pts, warnings = 0, list(nlcs_warnings)
     faa_apt = raw.get("faa_airports")
     if faa_apt and not (RAW / faa_apt).exists():
         # Non-fatal: one flaky upstream must not block the tiles. Without it, non-towered airports outside the OSM airport
@@ -894,7 +938,7 @@ def main(argv=None):
         "managed_by_inference": {st: sum(1 for a in areas if a["rule"] in derived and rules[a["rule"]]["takeoff_landing"] == st) for st in MANAGER_OK}, "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
         "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
-        "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "warnings": warnings,
+        "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "nlcs_holdings": nlcs_holdings, "warnings": warnings,
     }
     sizes |= coverage_stats(cpad_feats, rules, areas, auto)
     print(json.dumps(sizes))
