@@ -201,6 +201,12 @@ CPAD_FIELDS = ["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", 
 FAA_GRID = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0"
 NSUFR = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0"
 TIGER_COUNTIES = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1"
+# FAA airports (ADDS, same ArcGIS org as the UASFM grid, which answers from Actions). Points with type and use; the build
+# uses them for the uncontrolled-airport advisory where no OSM airport outline is available. First one that answers wins.
+FAA_AIRPORT_SOURCES = [
+    "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/US_Airport/FeatureServer/0",
+    "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/Airports/FeatureServer/0",
+]
 # Federal Wilderness boundaries. USFS EDW has Forest Service-managed Wilderness only (50 in NorCal, 2026-12-04); the
 # wilderness.net layer covers all agencies. Both are fetched and combined; the build dedupes by name.
 WILDERNESS_SOURCES = [
@@ -230,6 +236,9 @@ def region_sources(name=None):
         raw["counties"]: lambda: arcgis_all(TIGER_COUNTIES, where=f"STATE='06' AND BASENAME IN ({in_list})", fields="BASENAME", keep=["BASENAME"],
                                             offset_deg=None if big else 0.0002, page_size=100),
     }
+    if raw.get("faa_airports"):
+        out[raw["faa_airports"]] = lambda: first_working(*[lambda u=u: arcgis_all(u, bbox=bbox, where="STATE='CA'") for u in FAA_AIRPORT_SOURCES]
+                                                          + [lambda u=u: arcgis_all(u, bbox=bbox) for u in FAA_AIRPORT_SOURCES])
     if raw.get("wilderness"):
         out[raw["wilderness"]] = lambda: all_sources(WILDERNESS_SOURCES, bbox)
     if raw.get("population"):

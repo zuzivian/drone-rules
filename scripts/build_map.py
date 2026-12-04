@@ -498,7 +498,9 @@ def main(argv=None):
     in_cpad = lambda pt: any(b[0] <= pt[0] <= b[2] and b[1] <= pt[1] <= b[3] and inside(pt, r) for r, b in cpad_rings)
     # Airports within ~5 km of the coverage too: their property is drawn, and an uncontrolled one still gets its advisory
     # for spots just inside the line.
-    airports = [el for el in load_raw(raw["airports"])["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    # OSM airport outlines: the region's own file, else its fallback (e.g. the Bay file while the NorCal Overpass fetch fails).
+    apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and (RAW / n).exists()), raw.get("airports"))
+    airports = [el for el in load_raw(apt_file)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
     for el in airports:
         outer, inner = osm_rings(el)
         name = el.get("tags", {}).get("name", "Airport")
@@ -570,6 +572,33 @@ def main(argv=None):
         uncontrolled_apts.append({"name": t.get("name", "Airport"), "code": t.get("faa") or t.get("icao") or "",
                                   "outer": [simplify(r, 0.0002) for r in outer],
                                   "bbox": [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]})
+
+    # FAA airport reference points for airports with no OSM outline (outside the OSM file's area, or missing from OSM):
+    # only for the advisory, never as airport property. A 1 km circle around the reference point stands in for the field,
+    # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
+    faa_pts = 0
+    for f in (load_raw(raw["faa_airports"]) or {}).get("features", []) if raw.get("faa_airports") else []:
+        p = {k.upper(): v for k, v in (f.get("properties") or {}).items()}
+        g = f.get("geometry") or {}
+        if g.get("type") != "Point":
+            continue
+        lon, lat = g["coordinates"][:2]
+        kind = str(p.get("TYPE_CODE") or p.get("FAC_TYPE") or "AD").upper()
+        if kind not in ("AD", "AIRPORT", "UL", "ULTRALIGHT", "GL", "GLIDERPORT") or "CLOSED" in str(p.get("OPERSTATUS") or "").upper():
+            continue
+        if not touches_cov([[[lon, lat]]], margin=0.05):
+            continue
+        ring = circle(lat, lon, 1000)
+        xs, ys = [q[0] for q in ring], [q[1] for q in ring]
+        bb = [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]
+        near_osm = any(min(q[0] for r in osm_rings(el)[0] for q in r) - 0.01 <= lon <= max(q[0] for r in osm_rings(el)[0] for q in r) + 0.01 and
+                       min(q[1] for r in osm_rings(el)[0] for q in r) - 0.01 <= lat <= max(q[1] for r in osm_rings(el)[0] for q in r) + 0.01
+                       for el in airports)
+        if near_osm or any(c[0] <= bb[2] and c[2] >= bb[0] and c[1] <= bb[3] and c[3] >= bb[1] for c in grid):
+            continue  # already listed from its OSM outline, or in controlled airspace (the FAA grid decides there)
+        uncontrolled_apts.append({"name": str(p.get("NAME") or "Airport").title(), "code": str(p.get("IDENT") or p.get("ICAO_ID") or ""),
+                                  "outer": [ring], "bbox": bb, "src": "FAA airport reference point (1 km stand-in, advisory only)"})
+        faa_pts += 1
 
     # Federal cautions: static event TFRs (data/cautions.json) plus FAA National Security UAS Flight Restrictions.
     # Kept in the index (never in tiles), so a federal no-fly area is known before any tile loads.
@@ -673,7 +702,8 @@ def main(argv=None):
     sizes = {
         "region": reg["id"], "counties": len(reg["counties"]), "cpad_holdings": len(cpad_feats), "areas": len(areas),
         "agencies": len({f["properties"]["AGNCY_NAME"] for f in cpad_feats}), "unresearched_agencies": len(auto),
-        "wilderness_areas": sum(1 for a in areas if a["kind"] == "wilderness"), "faa_cells": len(grid), "cautions": len(cautions),
+        "wilderness_areas": sum(1 for a in areas if a["kind"] == "wilderness"), "osm_airports": len(airports), "osm_airports_file": apt_file,
+        "uncontrolled_airports": len(uncontrolled_apts), "uncontrolled_from_faa_points": faa_pts, "faa_cells": len(grid), "cautions": len(cautions),
         "coverage": "union" if union else "per-county", "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
         "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
