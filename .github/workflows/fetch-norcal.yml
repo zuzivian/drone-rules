@@ -1,0 +1,52 @@
+# One-off, manual: fetch the Northern California raw data (CPAD, FAA grid, national-security areas, OSM airports,
+# county outlines, Wilderness boundaries, Census county population) with the region-driven fetch code, and commit it
+# to the branch data/norcal-raw. Never touches main, never deploys, uses no secrets.
+#
+# Run: Actions > fetch-norcal > Run workflow (code_ref = the branch with the region-driven scripts/weekly.py).
+name: fetch-norcal
+
+on:
+  workflow_dispatch:
+    inputs:
+      code_ref:
+        description: "Branch whose scripts/weekly.py and data/regions.json to run"
+        required: true
+        default: "claude/norcal-plumbing"
+
+permissions:
+  contents: write
+
+concurrency: fetch-norcal
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.code_ref }}
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Fetch Northern California raw data
+        run: python -I scripts/weekly.py fetch --region norcal --no-legacy
+
+      - name: Trial build (sizes only; app/ is not committed)
+        run: |
+          python -I scripts/build_map.py --region norcal 2>&1 | tail -20 || true
+          {
+            echo "## fetch.json"; echo '```json'; cat data/weekly/fetch.json; echo '```'
+            echo "## sizes.json"; echo '```json'; cat data/weekly/sizes.json 2>/dev/null || echo "(build failed before sizes)"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit raw data to data/norcal-raw (never main)
+        run: |
+          git config user.name "drone-rules-bot"
+          git config user.email "drone-rules-bot@users.noreply.github.com"
+          git checkout -B data/norcal-raw
+          git add data/raw data/weekly/fetch.json
+          [ -f data/weekly/sizes.json ] && git add data/weekly/sizes.json
+          git commit -m "NorCal raw data fetch $(date -u +%F) (from ${{ inputs.code_ref }})" || { echo "Nothing new"; exit 0; }
+          git push -f origin data/norcal-raw
