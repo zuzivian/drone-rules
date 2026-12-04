@@ -576,8 +576,15 @@ def main(argv=None):
     # FAA airport reference points for airports with no OSM outline (outside the OSM file's area, or missing from OSM):
     # only for the advisory, never as airport property. A 1 km circle around the reference point stands in for the field,
     # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
-    faa_pts = 0
-    for f in (load_raw(raw["faa_airports"]) or {}).get("features", []) if raw.get("faa_airports") else []:
+    faa_pts, warnings = 0, []
+    faa_apt = raw.get("faa_airports")
+    if faa_apt and not (RAW / faa_apt).exists():
+        # Non-fatal: one flaky upstream must not block the tiles. Without it, non-towered airports outside the OSM airport
+        # file get no advisory, so the region must not be made active until this file exists (see sizes.json warnings).
+        warnings.append(f"missing data/raw/{faa_apt}: no uncontrolled-airport advisory outside {apt_file}")
+        print("WARNING:", warnings[-1], file=sys.stderr)
+        faa_apt = None
+    for f in (load_raw(faa_apt) or {}).get("features", []) if faa_apt else []:
         p = {k.upper(): v for k, v in (f.get("properties") or {}).items()}
         g = f.get("geometry") or {}
         if g.get("type") != "Point":
@@ -707,7 +714,7 @@ def main(argv=None):
         "coverage": "union" if union else "per-county", "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
         "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
-        "search": search_files, "search_entries": len(search), "areas_by_status": by_status,
+        "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "warnings": warnings,
     }
     sizes |= coverage_stats(cpad_feats, rules, areas, auto)
     print(json.dumps(sizes))
