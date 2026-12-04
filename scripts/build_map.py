@@ -452,27 +452,68 @@ def decode_tile(t):
 MANAGER_OK = ("Prohibited", "Permit needed")  # statuses a managing agency's rule may pass on to land it operates
 
 
-def managed_rule(rules, derived, mr, manager, owner):
+# A manager's rule may override an owner's own researched "Not verified" only if it is cited, not low confidence, and its
+# section_cite names an order, regulation or code section (not a FAQ, brochure, web notice, or a code that wasn't read).
+ORDER_BASED = re.compile(r"\border\b|compendium|\bC\.?F\.?R\b|\bCCR\b|U\.S\.C|\b\d+ FR \d|§|\bOrd(inance)?\b"
+                         r"|\bcode\s+(§|\d|ch|title|app|sec|b\d)|\b[A-Z]{2,6}C\s+\d|\bSec\.\s*\d", re.I)
+NOT_ORDER = re.compile(r"not (loaded|read|given)|no (regulation|code section)|\bFAQ\b|brochure|know before you go|web page"
+                       r"|\bciting\b|cited on|as cited", re.I)  # an order only cited by a web page was not itself read
+
+
+def order_based(r):
+    cite = r.get("section_cite") or ""
+    return bool(r.get("source_url") and r.get("verified_on") and r.get("confidence") in ("high", "medium")
+                and ORDER_BASED.search(cite) and not NOT_ORDER.search(cite))
+
+
+OVER_RANK = {"Prohibited": 2, "Permit needed": 1}  # stricter overflight answers; anything else counts as none
+
+
+def managed_rule(rules, derived, mr, manager, owner, owner_rule=None):
     """Copy of the managing agency's rule for land another agency owns (id mgr-<rule>-<owner>), labeled so it never reads
-    as the owner's researched rule. Only Prohibited / Permit needed rules are passed on."""
-    did = f"mgr-{mr['id']}-{slug(owner)}"[:90]
+    as the owner's researched rule. Only Prohibited / Permit needed rules are passed on. owner_rule: the owner's own
+    researched rule when that rule is Not verified (the copy says so; id gets -nv)."""
+    did = f"mgr-{mr['id']}-{slug(owner)}"[:87] + ("-nv" if owner_rule else "")
     if did not in derived:
         d = dict(mr)
+        why = (f"{owner}'s own rule ({owner_rule}) is researched but not verified; " if owner_rule else
+               f"This is {manager}'s rule, not a researched rule of {owner}. ")
         d.update({"id": did, "landowner": owner, "managed_by": manager, "derived_from": mr["id"],
-                  "jurisdiction_type": f"Rule of the managing agency ({manager}), applied because it operates this land",
-                  "flags": (f"{owner} owns this land and {manager} manages it (CPAD). This is {manager}'s rule, not a researched rule "
-                            f"of {owner}. " + (mr.get("flags") or "")).strip()})
+                  "jurisdiction_type": (("Owner's own rule: not verified. " if owner_rule else "") +
+                                        f"Rule of the managing agency ({manager}), applied because it operates this land"),
+                  "flags": (f"{owner} owns this land and {manager} manages it (CPAD). " + why + (
+                      f"{manager}'s rule applies here. " if owner_rule else "") + (mr.get("flags") or "")).strip()})
+        if owner_rule:
+            d["owner_rule"] = owner_rule
         for k in ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot"):
             d[k] = "" if k != "pilot_reports" else ""
         d["radius_m"] = "0"
         if d.get("overflight") not in MANAGER_OK:
             d["overflight"] = "Not verified"  # inference never passes on a "yes", for flying over either
+        own = rules.get(owner_rule) if owner_rule else None
+        if own and OVER_RANK.get(own.get("overflight"), 0) > OVER_RANK.get(d["overflight"], 0):
+            # The owner's own overflight answer is stricter (e.g. Reclamation's 400 ft rule): keep it, with its note.
+            d["overflight"], d["overflight_note"] = own["overflight"], own.get("overflight_note") or ""
+            base = mr.get("flags") or ""  # the note goes before the base rule's flags (the index ships only that prefix)
+            pre = d["flags"][: len(d["flags"]) - len(base)].strip() if base and d["flags"].endswith(base) else d["flags"]
+            d["flags"] = f"{pre} Flying over: {owner}'s own rule ({owner_rule}) is stricter and applies. {base}".strip()
         derived[did] = d
     return did
 
 
-def compact_rule(r):
-    """Auto (unresearched) rules repeat the same text; the index stores only what differs and map-data.js expands it."""
+DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "jurisdiction_type", "overflight", "overflight_note")
+DERIVED_CLEAR = ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot")
+
+
+def compact_rule(r, rules=None):
+    """Auto (unresearched) rules repeat the same text; the index stores only what differs and map-data.js expands it.
+    A managing-agency copy (derived_from) stores only what differs from its base rule; the loader copies the rest."""
+    if r.get("derived_from") and rules is not None:
+        base = rules[r["derived_from"]]
+        keep = {k: r[k] for k in DERIVED_KEEP if k in r and (k in ("id", "derived_from") or r[k] != base.get(k))}
+        pre = r["flags"][: len(r["flags"]) - len(base.get("flags") or "")].strip() if (base.get("flags") or "") and r["flags"].endswith(base["flags"]) else r["flags"]
+        keep["flags_pre"] = pre
+        return keep
     if r.get("auto") != "yes" or r["id"] == "airport-property":
         return r
     keep = {k: r[k] for k in ("id", "landowner", "unit_name", "jurisdiction_type", "flags") if r.get(k)}
@@ -484,7 +525,13 @@ def compact_rule(r):
     return keep
 
 
-AUTO_EXPAND = ("(function(){var d={takeoff_landing:'Not verified',overflight:'Not verified',overflight_note:'',permit_path:'Ask the landowner.',"
+AUTO_EXPAND = ("(function(){var R0=window.MAP.rules,C=['auto_checked_on','auto_status','source_hash','pilot_confirmed_on','pilot_reports','lat','lon','spot'];"
+               # managing-agency copies: base rule's fields, then the copy's own (landowner, labels, overflight), flags prefixed
+               "for(var j in R0){var x=R0[j];if(!x.derived_from||!R0[x.derived_from])continue;var b=R0[x.derived_from],y={};for(var f0 in b)y[f0]=b[f0];"
+               "for(var f1 in x)y[f1]=x[f1];C.forEach(function(c){y[c]='';});y.radius_m='0';"
+               "if(y.overflight!=='Prohibited'&&y.overflight!=='Permit needed')y.overflight='Not verified';"
+               "y.flags=((x.flags_pre||'')+' '+(b.flags||'')).trim();delete y.flags_pre;R0[j]=y;}"
+               "var d={takeoff_landing:'Not verified',overflight:'Not verified',overflight_note:'',permit_path:'Ask the landowner.',"
                "contact:'',source_url:'',section_cite:'',quote:'',verified_on:'',confidence:'low',flags:\"We haven't researched this landowner's drone rule yet.\","
                "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){for(var f in d)"
                "{if(!(f in R[k]))R[k][f]=d[f];}if(!R[k].unit_name)R[k].unit_name=R[k].landowner+' land';}}"
@@ -581,6 +628,13 @@ def main(argv=None):
             mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
             if mrid and rules[mrid].get("takeoff_landing") in MANAGER_OK and rules[mrid].get("source_url"):
                 rid = managed_rule(rules, derived, rules[mrid], mgr, ag)
+        elif rules[rid].get("takeoff_landing") == "Not verified" and rules[rid].get("spot") != "yes":
+            # Owner researched, but its own rule is Not verified: an order-based, cited Prohibited / Permit needed rule of the
+            # agency that manages this land applies instead (stricter only; never overrides a definite owner answer).
+            mgr = (p.get("MNG_AGNCY") or "").strip()
+            mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
+            if mrid and rules[mrid].get("takeoff_landing") in MANAGER_OK and order_based(rules[mrid]):
+                rid = managed_rule(rules, derived, rules[mrid], mgr, ag, owner_rule=rid)
         if not rid:
             ar = auto.setdefault(ag, auto_rule(ag, p.get("AGNCY_LEV")))
             rid = ar["id"]
@@ -800,10 +854,11 @@ def main(argv=None):
     search_files = write_search(search, reg, budgets)
 
     spots = [r["id"] for r in rows if r.get("spot") == "yes"]
-    used = sorted({a["rule"] for a in areas} | set(spots))
+    used = {a["rule"] for a in areas} | set(spots)
+    used = sorted(used | {rules[k]["derived_from"] for k in used if rules[k].get("derived_from")})  # copies need their base
     tfr_area = [round(bbox[0] - 0.3, 2), round(bbox[1] - 0.3, 2), round(bbox[2] + 0.3, 2), round(bbox[3] + 0.3, 2)]
     out = {
-        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: compact_rule(rules[k]) for k in used}, "spots": spots,
+        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: compact_rule(rules[k], rules) for k in used}, "spots": spots,
         "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
         "history": {k: v for k, v in rule_history().items() if k in used},
         "counties": coverage,

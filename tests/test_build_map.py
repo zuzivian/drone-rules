@@ -45,6 +45,20 @@ def faa_cell(w, s, ceil):
     return feat({"CEILING": ceil, "MAP_EFF": "10/1/2026", "APT1_FAAID": "TST", "AIRSPACE_1": "D"}, box(w, s, w + 0.0083, s + 0.0083))
 
 
+def expand_derived(R):
+    """Python mirror of the map-data.js loader for managing-agency copies (base rule's fields, then the copy's own)."""
+    for k, x in list(R.items()):
+        if not x.get("derived_from") or x["derived_from"] not in R:
+            continue
+        b = R[x["derived_from"]]
+        y = {**b, **x, **{c: "" for c in bm.DERIVED_CLEAR}, "radius_m": "0"}
+        if y.get("overflight") not in ("Prohibited", "Permit needed"):
+            y["overflight"] = "Not verified"
+        y["flags"] = f"{x.get('flags_pre', '')} {b.get('flags', '')}".strip()
+        y.pop("flags_pre", None)
+        R[k] = y
+
+
 class Fixture:
     def __init__(self, budgets=None, extra_rows=()):
         self.dir = pathlib.Path(tempfile.mkdtemp())
@@ -105,6 +119,8 @@ class Fixture:
             bm.ROOT, bm.RAW, bm.REGIONS = saved
         s = (self.dir / "app" / "map-data.js").read_text()
         self.map = json.loads(s[len("window.MAP = "):s.index(";\n")])
+        self.compact_rules = {k: dict(v) for k, v in self.map["rules"].items()}
+        expand_derived(self.map["rules"])
         self.sizes = json.loads((self.dir / "data" / "weekly" / "sizes.json").read_text())
         self.areas = {}
         for f in list((self.dir / "app" / "tiles").glob("*.json")) + list((self.dir / "app" / "tiles" / "s").glob("*.json")):
@@ -310,6 +326,67 @@ class ManagingAgencyTest(unittest.TestCase):
             if r.get("derived_from"):
                 self.assertIn(r["takeoff_landing"], ("Prohibited", "Permit needed"))
         self.assertEqual(self.fx.sizes["managed_by_inference"], {"Prohibited": 1, "Permit needed": 0})
+
+
+class ManagerOverNotVerifiedTest(unittest.TestCase):
+    """Extension: an owner whose own researched rule is Not verified takes an order-based, cited Prohibited / Permit needed
+    rule of the agency managing its land. Never over a definite owner answer, never from a FAQ/brochure-based rule."""
+    @classmethod
+    def setUpClass(cls):
+        mk = lambda rid, ag, st, cite: {"id": rid, "landowner": ag, "agency_match": ag, "scope": "county:Westco", "unit_name": "x",
+                                        "takeoff_landing": st, "overflight": "Not verified", "source_url": "https://example.gov/rules",
+                                        "verified_on": "2026-12-04", "confidence": "high", "quote": "q", "radius_m": "0",
+                                        "section_cite": cite, "flags": "Base flags."}
+        rows = [mk("ord-mgr", "Order Parks Dept", "Prohibited", "Park District Ordinance No. 12, Sec. 4"),
+                mk("faq-mgr", "Faq Parks Dept", "Prohibited", "Parks FAQ page"),
+                mk("nv-owner", "Unclear Water District", "Not verified", ""),
+                mk("pn-owner", "Permit Water District", "Permit needed", "Water District Code Sec. 2"),
+                mk("yes-owner", "Open Water District", "Permitted", "Water District Code Sec. 3")]
+        fx = Fixture(extra_rows=rows)
+        raw = fx.dir / "data" / "raw" / "cpad.geojson.gz"
+        d = json.loads(gzip.decompress(raw.read_bytes()))
+        h = lambda hid, owner, mgr, x: (lambda f: (f["properties"].__setitem__("MNG_AGNCY", mgr), f)[1])(
+            holding(hid, owner, "Special District", f"Unit {hid}", "Westco", box(x, 40.2, x + 0.01, 40.21)))
+        d["features"] += [h(11, "Unclear Water District", "Order Parks Dept", -121.3),   # extension applies
+                          h(12, "Unclear Water District", "Faq Parks Dept", -121.25),    # manager rule not order-based: stays
+                          h(13, "Permit Water District", "Order Parks Dept", -121.2),    # definite owner answer: never overridden
+                          h(14, "Open Water District", "Order Parks Dept", -121.15)]     # Permitted owner answer: never overridden
+        raw.write_bytes(gzip.compress(json.dumps(d).encode(), mtime=0))
+        cls.fx = fx.build()
+        cls.rule = lambda self, hid: self.fx.map["rules"][self.fx.areas[f"cpad-{hid}"]["rule"]]
+
+    def test_order_based_manager_overrides_owner_not_verified_and_says_so(self):
+        r = self.rule(11)
+        self.assertEqual((r["takeoff_landing"], r["derived_from"], r["owner_rule"]), ("Prohibited", "ord-mgr", "nv-owner"))
+        self.assertTrue(r["jurisdiction_type"].startswith("Owner's own rule: not verified. Rule of the managing agency (Order Parks Dept)"))
+        self.assertIn("own rule (nv-owner) is researched but not verified", r["flags"])
+        self.assertTrue(r["flags"].endswith("Base flags."))
+        self.assertEqual(r["landowner"], "Unclear Water District")
+        self.assertTrue(r["id"].endswith("-nv"))
+
+    def test_faq_based_manager_rule_does_not_override(self):
+        self.assertEqual(self.fx.areas["cpad-12"]["rule"], "nv-owner")
+
+    def test_definite_owner_answers_are_never_overridden(self):
+        self.assertEqual(self.fx.areas["cpad-13"]["rule"], "pn-owner")
+        self.assertEqual(self.fx.areas["cpad-14"]["rule"], "yes-owner")
+
+    def test_index_stores_only_what_differs(self):
+        c = self.fx.compact_rules[self.fx.areas["cpad-11"]["rule"]]
+        self.assertNotIn("quote", c)
+        self.assertNotIn("source_url", c)
+        self.assertIn("ord-mgr", self.fx.map["rules"], "base rule shipped for the copy")
+
+    def test_order_based_filter(self):
+        ok = lambda cite, conf="high": bm.order_based({"source_url": "u", "verified_on": "d", "confidence": conf, "section_cite": cite})
+        self.assertTrue(ok("14 CCR 550(aa)"))
+        self.assertTrue(ok("Superintendent's Compendium (approved 6/8/2026), 36 CFR 1.5"))
+        self.assertTrue(ok("DCMC 12.36.050(P) (Ord. 1402)"))
+        self.assertFalse(ok("EBMUD Trail Use Permits FAQ"))
+        self.assertFalse(ok("Park page, citing the District Superintendent's order"))
+        self.assertFalse(ok("Park Code §3.09 text not loaded"))
+        self.assertFalse(ok("City open space Rules & Regulations web page"))
+        self.assertFalse(ok("14 CCR 550(aa)", conf="low"))
 
 
 class GeometryTest(unittest.TestCase):

@@ -815,6 +815,27 @@ test("U43 wave 3: -v2 district rows replace the old ones; UC is unit-scoped; Not
   assert.ok(!sm.includes("Sonoma Coast State Park") && sm.includes("Point Cabrillo Light Station"));
 });
 
+test("U44 managing-agency copies expand to the full base rule, are never a yes, and say when the owner's rule is not verified", () => {
+  const D = Object.values(MAP.rules).filter(r => r.derived_from);
+  assert.ok(D.length > 0);
+  for (const r of D) {
+    const b = MAP.rules[r.derived_from];
+    assert.ok(b, `${r.id}: base rule shipped`);
+    assert.ok(["Prohibited", "Permit needed"].includes(r.takeoff_landing), r.id);
+    assert.ok(["Prohibited", "Permit needed", "Not verified"].includes(r.overflight), r.id);
+    assert.equal(r.source_url, b.source_url); assert.equal(r.quote, b.quote); assert.equal(r.verified_on, b.verified_on);
+    assert.ok(!("flags_pre" in r) && r.flags.endsWith(b.flags || ""), r.id);
+    assert.match(r.jurisdiction_type, /Rule of the managing agency \(.+\), applied because it operates this land/);
+    if (r.owner_rule) {
+      assert.equal(SHEET[r.owner_rule].takeoff_landing, "Not verified", `${r.id}: only over an owner's Not verified`);
+      assert.match(r.jurisdiction_type, /^Owner's own rule: not verified\. /);
+      assert.ok(!/FAQ|brochure|citing|not (loaded|read|given)/i.test(b.section_cite), `${r.id}: manager rule is order-based`);
+      const rank = { "Prohibited":2, "Permit needed":1 };
+      assert.ok((rank[r.overflight] || 0) >= (rank[SHEET[r.owner_rule].overflight] || 0), `${r.id}: never weaker than the owner's own overflight answer`);
+    }
+  }
+});
+
 test("U42 whyUnknown gives the specific reason and never implies allowed", () => {
   const ar = MAP.meta.agency_rules || {};
   const auto = Object.values(MAP.rules).find(r => r.auto === "yes" && !ar[r.landowner]);
