@@ -4,7 +4,7 @@
   "description": "Can I launch here? Vercel functions (api/) for live TFRs and anonymous usage/report logging.",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "TZ=America/Los_Angeles node --test tests/route-core.test.js && python3 -I tests/test_build_map.py"
+    "test": "TZ=America/Los_Angeles node --test tests/route-core.test.js tests/app-syntax.test.js && python3 -I tests/test_build_map.py"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2"
