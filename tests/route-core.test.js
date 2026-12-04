@@ -480,8 +480,8 @@ test("U23 codec round-trip and rejection", () => {
     base.replace("route=1~", "route=2~"), "", "route=garbage", base + "&t=notadate", base + "&w=45",
   ];
   bad.forEach((s, i) => assert.equal(RC.decode(s), null, `bad[${i}]: ${s.slice(0, 80)}`));
-  assert.equal(RC.decode(RC.encode(R([39.5, -122.16], [[39.501, -122.16, 100]])), { bbox }), null);
-  assert.ok(RC.decode(RC.encode(R([39.5, -122.16], [[39.501, -122.16, 100]]))), "bbox only applies when given");
+  assert.equal(RC.decode(RC.encode(R([35.0, -119.0], [[35.001, -119.0, 100]])), { bbox }), null); // south of every region
+  assert.ok(RC.decode(RC.encode(R([35.0, -119.0], [[35.001, -119.0, 100]]))), "bbox only applies when given");
   const r3 = R([37.44400, -122.16100], [[37.44600, -122.16300, 150], [37.44700, -122.16000, 200]]);
   const strip = x => { const { key, opts:_o, ...rest } = x; return rest; };
   assert.deepEqual(strip(RC.analyze(RC.decode(RC.encode(r3)).route, dataFor(r3), opts())), strip(RC.analyze(r3, dataFor(r3), opts())));
@@ -607,7 +607,7 @@ test("worst, legsOf, samplePoints, validate, keyOf, statusOf parity", () => {
   assert.equal(RC.validate(R([37.444, -122.161], [[37.48, -122.161, 100]]), ctx).code, "too-far");
   assert.equal(RC.validate(R([37.444, -122.161], [[37.444, -122.161, 100]]), ctx).code, "too-close");
   assert.equal(RC.validate(R([37.444, -122.161], [[37.446, -122.163, 5]]), ctx).code, "alt");
-  assert.equal(RC.validate(R([38.6, -121.4], [[38.601, -121.4, 100]]), ctx).code, "outside");
+  assert.equal(RC.validate(R([39.53, -119.81], [[39.531, -119.81, 100]]), ctx).code, "outside"); // Reno: in the NorCal box, not in California
   assert.equal(RC.validate({ ...route, wps:Array(26).fill(route.wps[0]) }, ctx).code, "too-many");
   const k1 = RC.keyOf(route, opts()), k2 = RC.keyOf(route, opts({ permission:{ launch:true, land:false } }));
   assert.notEqual(k1, k2);
@@ -761,4 +761,25 @@ test("U38 nps-norcal: overflight 'Not restricted' never makes a launch on NPS la
   // "yes" for the NPS land itself (only the fly-over display uses the overflight value).
   const over = RC.analyze(R(ll(-1500, 0), [[...ll(1500, 0), 100]]), synthData({ rules, areas:[park] }), opts(t));
   assert.notEqual(rowOf(over, "launch").level, "no");
+});
+
+test("U39 FAA airport points expand to a 1 km stand-in on load and still give the uncontrolled-airport advisory", () => {
+  const faaApts = (MAP.uncontrolled_airports || []).filter(a => a.pt);
+  if (!faaApts.length) return; // Bay-only build: every advisory airport has an OSM outline
+  for (const a of faaApts) {
+    assert.equal(a.outer[0].length, 25, a.name);
+    assert.ok(a.bbox[0] < a.pt[0] && a.pt[0] < a.bbox[2] && a.bbox[1] < a.pt[1] && a.pt[1] < a.bbox[3], a.name);
+  }
+  // A launch 1.5 km east of an FAA-point airport (outside the 1 km stand-in, inside the 3 km advisory) with no grid cell.
+  for (const a of faaApts.slice(0, 40)) {
+    const lat = a.pt[1], lon = a.pt[0] + 1500 / (111320 * Math.cos(lat * Math.PI / 180));
+    const route = R([lat, lon], [[lat + 0.0005, lon, 100]]);
+    const data = dataFor(route, { uncontrolledAirports:MAP.uncontrolled_airports });
+    if (data.faa.some(c => G.cellAt([lon, lat], [c]))) continue;
+    const c = rowOf(RC.analyze(route, data, opts()), "ceiling");
+    assert.equal(c.level, "cond", a.name);
+    assert.match(c.title, /Uncontrolled airspace/);
+    return;
+  }
+  assert.fail("no FAA-point airport without a grid cell nearby to test");
 });

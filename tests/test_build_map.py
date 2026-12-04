@@ -189,8 +189,10 @@ class BuildTest(unittest.TestCase):
         self.assertIn("advisory only", a["src"])
         self.assertEqual(a["name"], "Quiet Field")
         self.assertFalse(any(x["kind"] == "airport" for x in self.fx.areas.values()), "a point never becomes airport property")
-        xs = [p[0] for p in a["outer"][0]]
-        self.assertAlmostEqual((max(xs) - min(xs)) / 2 * 111320 * 0.76, 1000, delta=30)  # ~1 km stand-in radius at 40.4 N
+        self.assertEqual((a["pt"], a["r"]), ([-121.4, 40.4], 1000))  # map-data.js builds the 1 km stand-in circle on load
+        self.assertNotIn("outer", a)
+        js = (self.fx.dir / "app" / "map-data.js").read_text()
+        self.assertIn("uncontrolled_airports", js.split(";\n", 1)[1])
 
     def test_search_single_file_under_budget(self):
         self.assertEqual(self.fx.map["meta"]["search"], ["search.json"])
@@ -204,6 +206,13 @@ class BudgetAndShardTest(unittest.TestCase):
             fx.build()
         files = sorted(p.name for p in (fx.dir / "app" / "search").glob("*.json"))
         self.assertEqual(files, ["e.json", "w.json"])
+
+    def test_missing_faa_airports_is_a_warning_not_a_failure(self):
+        fx = Fixture()
+        (fx.dir / "data" / "raw" / "faa_apt.geojson").unlink()
+        fx.build()
+        self.assertEqual(fx.map["uncontrolled_airports"], [])
+        self.assertTrue(any("faa_apt.geojson" in w for w in fx.sizes["warnings"]))
 
     def test_tile_budget_fails_build(self):
         fx = Fixture(budgets=dict(bm.REGIONS["budgets"], tile_max_kb=0))
