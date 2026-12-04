@@ -26,7 +26,7 @@
       "raw": {
         "cpad": "cpad_norcal.geojson.gz", "counties": "counties_norcal.geojson.gz", "faa": "faa_uasfm_norcal.geojson.gz",
         "nsufr": "faa_nsufr_norcal.geojson", "airports": "osm_norcal_airports.json.gz", "airports_fallback": "osm_bay_airports.json",
-        "faa_airports": "faa_airports_norcal.geojson", "wilderness": "wilderness_norcal.geojson.gz",
+        "faa_airports": "faa_airports_norcal.geojson", "wilderness": "wilderness_norcal.geojson.gz", "nlcs": "blm_nlcs_norcal.geojson",
         "population": "county_pop.json"
       },
       "search_groups": {
