@@ -144,5 +144,5 @@
    "why": "kept for the record; 'Alabama Hills Recreation Area' has no CPAD unit, so it has no map area yet and that BLM land stays under blm-norcal (Not verified). Needs a boundary source (BLM NLCS layer) to map"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule."
 }

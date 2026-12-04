@@ -29,14 +29,14 @@
  ],
  "search_entries": 8979,
  "areas_by_status": {
-  "Not verified": 35411,
+  "Not verified": 35594,
   "Prohibited": 13633,
   "Permit needed": 5405,
-  "Permitted": 25871
+  "Permitted": 25688
  },
  "warnings": [],
  "cpad_acres": 31021246,
  "acres_with_researched_rule_pct": 94.5,
- "acres_with_definite_cited_rule_pct": 74.8,
+ "acres_with_definite_cited_rule_pct": 74.6,
  "agencies_with_researched_rule": 151
 }
