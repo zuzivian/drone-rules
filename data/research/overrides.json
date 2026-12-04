@@ -97,7 +97,52 @@
     "confidence": "medium"
    },
    "why": "cited to the parks department's picnic-rental terms, not an ordinance"
+  },
+  "county-monterey-parks-v2": {
+   "drop": true,
+   "why": "no source_url or quote_url: no source, no row (the agency keeps its existing Not verified answer)"
+  },
+  "county-shasta-parks": {
+   "drop": true,
+   "why": "no source_url or quote_url: no source, no row (the agency keeps its existing Not verified answer)"
+  },
+  "county-humboldt-parks": {
+   "drop": true,
+   "why": "no source_url or quote_url: no source, no row (the agency keeps its existing Not verified answer)"
+  },
+  "sp-gold-fields-district": {
+   "drop_units": [
+    "Folsom Lake State Recreation Area",
+    "Marshall Gold Discovery State Historic Park",
+    "Auburn State Recreation Area",
+    "Malakoff Diggins State Historic Park"
+   ],
+   "why": "the row's own flags say the 'special permit' notice was verified only on the Empire Mine SHP and Malakoff Diggins SHP pages; the other three units stay Not verified; Malakoff Diggins SHP also dropped: sp-sierra-district (wave 1, Prohibited, order covers units 'owned or operated as part of the Sierra District') already lists it, and the stricter answer stands until wave 3 confirms which district/sector it belongs to"
+  },
+  "usbr-general-v2": {
+   "set": {
+    "scope": "norcal"
+   },
+   "why": "one Reclamation row for all 48 counties; replaces usbr-general (Bay, retired in the sheet) and usbr-norcal (wave 1, retired). Takeoff/landing stays Not verified (no text grants permission); overflight Permit needed per 43 CFR 423.41(b)(1) (400 ft of facilities needs prior approval)"
+  },
+  "sp-capital-district": {
+   "rename_units": {
+    "California State Indian Museum": "State Indian Museum State Historic Park"
+   },
+   "why": "CPAD unit name; California State Railroad Museum and Woodland Opera House SHP are not in CPAD (no map area)"
+  },
+  "sp-central-valley-district": {
+   "drop_units": [
+    "Pacheco State Park"
+   ],
+   "rename_units": {
+    "California State Mining and Mineral Museum": "California Mining & Mineral Museum"
+   },
+   "why": "Pacheco SP already has the Bay row sp-pacheco (same answer, Not verified); CPAD name for the mining museum; Bethany Reservoir SRA (held by DWR) and San Luis Reservoir SRA (held by Reclamation) don't map under the State Parks agency and keep their holders' rules (both Not verified for takeoff)"
+  },
+  "blm-bishop-alabama-hills": {
+   "why": "kept for the record; 'Alabama Hills Recreation Area' has no CPAD unit, so it has no map area yet and that BLM land stays under blm-norcal (Not verified). Needs a boundary source (BLM NLCS layer) to map"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04; quoted 43 CFR 423.41 text removed in 2023)."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023."
 }
