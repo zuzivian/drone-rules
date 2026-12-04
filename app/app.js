@@ -67,8 +67,10 @@ const mi = k => k < 0.3 ? Math.round(k * 3280.84 / 10) * 10 + " ft" : (k * 0.621
 
 // ---------- map ----------
 const [W, S, E, N] = MAP.meta.bbox;
-// Inside one of the nine counties (Census outlines), not just the bounding box (which would include Sacramento).
+// Inside the covered counties (Census outlines; MAP.meta.region names them), not just the bounding box.
+const REGION = MAP.meta.region || { label:"Bay Area", long:"the nine Bay Area counties" };
 const inBay = (lat, lon) => lon >= W && lon <= E && lat >= S && lat <= N && (MAP.counties || []).some(c => c.outer.some(r => inRing([lon, lat], r)));
+document.querySelectorAll("[data-region]").forEach(el => { el.textContent = REGION.label; });
 const map = L.map("map", { zoomControl:false, preferCanvas:true, maxBounds:[[S - .5, W - .6], [N + .5, E + .6]], minZoom:8, tap:true })
   .setView([37.45, -122.17], 11);
 const canvas = L.canvas({ padding:0.4, tolerance:0 });
@@ -118,9 +120,20 @@ function addTile(t) {
     else L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
   }
 }
+// Big areas (national forests, big parks) are stored once in tiles/s/<id>.json; a tile lists the ones it touches.
+// A tile only counts as loaded once its shapes are in too, so a check never runs on part of an area.
+const loadedShapes = new Map();
+const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u} ${r.status}`); return r.json(); });
+function ensureShapes(ids) {
+  return Promise.all(ids.map(id => {
+    if (!loadedShapes.has(id)) loadedShapes.set(id, getJson(`tiles/s/${id}.json`).then(addTile)
+      .catch(e => { loadedShapes.delete(id); throw e; }));
+    return loadedShapes.get(id);
+  }));
+}
 function ensureTiles(keys) {
   return Promise.all(keys.map(k => {
-    if (!loadedTiles.has(k)) loadedTiles.set(k, fetch(`tiles/${k}.json`).then(r => r.json()).then(addTile)
+    if (!loadedTiles.has(k)) loadedTiles.set(k, getJson(`tiles/${k}.json`).then(t => ensureShapes(t.shapes || []).then(() => addTile(t)))
       .catch(() => { loadedTiles.delete(k); }));
     return loadedTiles.get(k);
   }));
@@ -358,7 +371,7 @@ const routeOn = () => !!(window.Route && Route.active);
 function refresh() { if (routeOn()) Route.refresh(); else if (last) check(last.lat, last.lon, last.how); }
 function check(lat, lon, how, acc) {
   if (!inBay(lat, lon)) {
-    $("#sheet-body").innerHTML = `<h2>Outside the Bay Area beta</h2><p class="muted">We cover the nine Bay Area counties so far. Here are the nearest places you can fly.</p>${spotsHtml({ lat, lon })}`;
+    $("#sheet-body").innerHTML = `<h2>Outside the ${esc(REGION.label)} beta</h2><p class="muted">We cover ${esc(REGION.long)} so far. Here are the nearest places you can fly.</p>${spotsHtml({ lat, lon })}`;
     return Promise.resolve();
   }
   $("#sheet").classList.remove("collapsed");
@@ -490,11 +503,11 @@ function openFinder(keepView) {
 }
 
 // ---------- search ----------
-// Bay-wide name index (app/search.json, ~5k parks and preserves) loads on first use.
+// Region-wide name index (search.json, or one file per county group when it gets big: MAP.meta.search) loads on first use.
 let INDEX = SPOTS.map(s => ({ name:s.r.unit_name, sub:`Place you can fly · ${s.st}`, lat:s.lat, lon:s.lon, zoom:15 }));
 let indexLoad = null;
-const loadIndex = () => indexLoad || (indexLoad = fetch("search.json").then(r => r.json()).then(rows => {
-  INDEX = INDEX.concat(rows.map(([name, lat, lon, rid, place]) => ({ name, sub:`${place} · ${statusOf(MAP.rules[rid])}`, lat, lon, zoom:16 })));
+const loadIndex = () => indexLoad || (indexLoad = Promise.all((MAP.meta.search || ["search.json"]).map(getJson)).then(parts => {
+  INDEX = INDEX.concat(parts.flat().map(([name, lat, lon, rid, place]) => ({ name, sub:`${place} · ${statusOf(MAP.rules[rid])}`, lat, lon, zoom:16 })));
 }).catch(() => { indexLoad = null; }));
 $("#q").addEventListener("focus", loadIndex);
 // Names that start with the query first, then whole-word matches, then anything; ties go to what's nearest the map center.
@@ -522,12 +535,12 @@ $("#search").addEventListener("submit", async e => {
   await loadIndex();
   const local = rank(q.toLowerCase());
   if (local.length) return pick(local[0]);
-  // Address search: one request per submit (no autocomplete), bounded to the Bay Area.
+  // Address search: one request per submit (no autocomplete), bounded to the covered region's box.
   try {
     const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&bounded=1&viewbox=${W},${N},${E},${S}&q=${encodeURIComponent(q)}`;
     const res = await (await fetch(u, { headers:{ "Accept-Language":"en" } })).json();
     showResults(res.map(x => ({ name:x.display_name.split(",").slice(0, 2).join(","), sub:x.display_name.split(",").slice(2, 4).join(","), lat:+x.lat, lon:+x.lon, zoom:17 })));
-    if (!res.length) showResults([{ name:"No match in the Bay Area", sub:"Try a park name or street address", lat:null }]);
+    if (!res.length) showResults([{ name:`No match in the ${REGION.label}`, sub:"Try a park name or street address", lat:null }]);
   } catch (err) { showResults([{ name:"Address search unavailable offline", sub:"Try a park name", lat:null }]); }
 });
 $("#results").addEventListener("click", e => { const li = e.target.closest("li"); if (li) pick($("#results")._items[+li.dataset.i]); });
@@ -663,7 +676,7 @@ addEventListener("pagehide", flush);
 
 // ---------- start ----------
 log("open", { how:new URLSearchParams(location.search).has("lat") ? "link" : "home" });
-$("#intro-spots").innerHTML = `<h3>Places you can fly in the Bay Area</h3>${spotsHtml({ lat:37.62, lon:-122.22 }, 3)}`;
+$("#intro-spots").innerHTML = `<h3>Places you can fly near the Bay Area</h3>${spotsHtml({ lat:37.62, lon:-122.22 }, 3)}`;
 const q0 = new URLSearchParams(location.search);
 if (q0.get("lat") && q0.get("long")) { const lat = +q0.get("lat"), lon = +q0.get("long"); map.setView([lat, lon], 15); check(lat, lon, "link"); }
 loadTfrs();

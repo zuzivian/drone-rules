@@ -1,0 +1,45 @@
+{
+  "_doc": "Coverage regions. scripts/weekly.py fetch and scripts/build_map.py read the active region, so adding counties is a data change here, not a code change. Agency-wide rules in data/rules.csv with an empty scope apply only in the 'bay' counties, where they were researched.",
+  "active": "norcal",
+  "regions": {
+    "bay": {
+      "label": "Bay Area",
+      "long": "the nine Bay Area counties",
+      "counties": ["Alameda", "Contra Costa", "Marin", "Napa", "San Francisco", "San Mateo", "Santa Clara", "Solano", "Sonoma"],
+      "bbox": [-123.65, 36.88, -121.20, 38.87],
+      "raw": {
+        "cpad": "cpad_bay.geojson", "counties": "bay_counties.geojson", "faa": "faa_uasfm_bay.geojson",
+        "nsufr": "faa_nsufr_bay.geojson", "airports": "osm_bay_airports.json", "wilderness": null, "population": null
+      }
+    },
+    "norcal": {
+      "label": "Northern California",
+      "long": "the 48 Northern California counties",
+      "source": "Standard 48-county definition: all 58 California counties except the 10 Southern California counties (Imperial, Kern, Los Angeles, Orange, Riverside, San Bernardino, San Diego, San Luis Obispo, Santa Barbara, Ventura). Wikipedia, Northern California (48 counties) and Southern California (10 counties), en.wikipedia.org/wiki/Northern_California. Choice logged in NOTES.md.",
+      "counties": ["Alameda", "Alpine", "Amador", "Butte", "Calaveras", "Colusa", "Contra Costa", "Del Norte", "El Dorado", "Fresno",
+                   "Glenn", "Humboldt", "Inyo", "Kings", "Lake", "Lassen", "Madera", "Marin", "Mariposa", "Mendocino",
+                   "Merced", "Modoc", "Mono", "Monterey", "Napa", "Nevada", "Placer", "Plumas", "Sacramento", "San Benito",
+                   "San Francisco", "San Joaquin", "San Mateo", "Santa Clara", "Santa Cruz", "Shasta", "Sierra", "Siskiyou", "Solano", "Sonoma",
+                   "Stanislaus", "Sutter", "Tehama", "Trinity", "Tulare", "Tuolumne", "Yolo", "Yuba"],
+      "excluded": ["Imperial", "Kern", "Los Angeles", "Orange", "Riverside", "San Bernardino", "San Diego", "San Luis Obispo", "Santa Barbara", "Ventura"],
+      "bbox": [-124.48, 35.78, -115.64, 42.01],
+      "raw": {
+        "cpad": "cpad_norcal.geojson.gz", "counties": "counties_norcal.geojson.gz", "faa": "faa_uasfm_norcal.geojson.gz",
+        "nsufr": "faa_nsufr_norcal.geojson", "airports": "osm_norcal_airports.json.gz", "airports_fallback": "osm_bay_airports.json",
+        "faa_airports": "faa_airports_norcal.geojson", "wilderness": "wilderness_norcal.geojson.gz",
+        "population": "county_pop.json"
+      },
+      "search_groups": {
+        "bay": ["Alameda", "Contra Costa", "Marin", "Napa", "San Francisco", "San Mateo", "Santa Clara", "Solano", "Sonoma"],
+        "north": ["Del Norte", "Humboldt", "Mendocino", "Lake", "Trinity", "Siskiyou", "Modoc", "Lassen", "Shasta", "Tehama", "Plumas"],
+        "valley": ["Butte", "Colusa", "Glenn", "Sacramento", "San Joaquin", "Stanislaus", "Merced", "Sutter", "Yolo", "Yuba", "Fresno", "Kings", "Madera", "Tulare"],
+        "sierra": ["Alpine", "Amador", "Calaveras", "El Dorado", "Inyo", "Mariposa", "Mono", "Nevada", "Placer", "Sierra", "Tuolumne"],
+        "coast": ["Monterey", "San Benito", "Santa Cruz"]
+      }
+    }
+  },
+  "budgets": {
+    "_doc": "scripts/build_map.py exits non-zero (so the weekly job does not deploy) if the build goes over any of these.",
+    "tile_max_kb": 1500, "shape_max_kb": 1500, "tiles_total_mb": 150, "tile_count": 2500, "index_max_kb": 900, "search_gz_kb_per_file": 300
+  }
+}

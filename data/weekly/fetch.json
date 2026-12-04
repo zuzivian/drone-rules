@@ -1,62 +1,49 @@
 {
- "osm_paloalto.json": {
-  "status": "updated",
-  "old": 233,
-  "new": 233
- },
- "cpad_holdings.geojson": {
+ "cpad_norcal.geojson.gz": {
   "status": "unchanged",
-  "old": 237,
-  "new": 237
+  "old": 80145,
+  "new": 80145,
+  "bytes": 51083564
  },
- "stanford_lands.geojson": {
+ "faa_uasfm_norcal.geojson.gz": {
   "status": "unchanged",
-  "old": 24,
-  "new": 24
+  "old": 16672,
+  "new": 16672,
+  "bytes": 6546533
  },
- "faa_uasfm.geojson": {
-  "status": "updated",
-  "old": 187,
-  "new": 187
- },
- "faa_nsufr.geojson": {
+ "faa_nsufr_norcal.geojson": {
   "status": "unchanged",
-  "old": 5,
-  "new": 5
+  "old": 80,
+  "new": 80,
+  "bytes": 800612
  },
- "cpad_bay.geojson": {
+ "osm_norcal_airports.json.gz": {
+  "status": "error",
+  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
+  "old": 0
+ },
+ "counties_norcal.geojson.gz": {
   "status": "unchanged",
-  "old": 14202,
-  "new": 14202
+  "old": 48,
+  "new": 48,
+  "bytes": 5025363
  },
- "faa_uasfm_bay.geojson": {
+ "faa_airports_norcal.geojson": {
   "status": "updated",
-  "old": 5331,
-  "new": 5331
+  "old": 0,
+  "new": 521,
+  "bytes": 301339
  },
- "faa_nsufr_bay.geojson": {
+ "wilderness_norcal.geojson.gz": {
   "status": "unchanged",
-  "old": 41,
-  "new": 41
+  "old": 162,
+  "new": 162,
+  "bytes": 40904748
  },
- "osm_bay_airports.json": {
-  "status": "updated",
-  "old": 51,
-  "new": 51
- },
- "bay_counties.geojson": {
+ "county_pop.json": {
   "status": "unchanged",
-  "old": 9,
-  "new": 9
- },
- "faa_fria.geojson": {
-  "status": "updated",
-  "old": 17,
-  "new": 17
- },
- "games.json": {
-  "status": "updated",
-  "new": 6,
-  "source": "gostanford.com"
+  "old": 58,
+  "new": 58,
+  "bytes": 1117
  }
 }
