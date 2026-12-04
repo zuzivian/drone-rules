@@ -796,6 +796,21 @@ test("U40 wave 2: one Reclamation row for NorCal, still Not verified for takeoff
   for (const id of ["county-monterey-parks-v2", "county-shasta-parks", "county-humboldt-parks"]) assert.ok(!SHEET[id], `${id} (no source) not merged`);
 });
 
+test("U42 whyUnknown gives the specific reason and never implies allowed", () => {
+  const ar = MAP.meta.agency_rules || {};
+  const auto = Object.values(MAP.rules).find(r => r.auto === "yes" && !ar[r.landowner]);
+  assert.match(RC.whyUnknown(auto, { owner:auto.landowner }, ar), /haven't researched .*drone rule yet/);
+  // An agency with a Bay-only researched rule, on land outside the Bay (auto rule): says where it was researched.
+  const fake = { id:"auto-x", auto:"yes", landowner:"Some Agency" };
+  assert.match(RC.whyUnknown(fake, { owner:"Some Agency" }, { "Some Agency":[["x-bay", "the nine Bay Area counties"]] }),
+    /researched Some Agency's drone rule for the nine Bay Area counties, but not for this county/);
+  assert.match(RC.whyUnknown({ id:"p", takeoff_landing:"Permitted", confidence:"low" }, null, ar), /weak/);
+  assert.match(RC.whyUnknown({ id:"q", takeoff_landing:"Permitted", confidence:"high", verified_on:"2025-01-01" }, null, ar), /re-check/);
+  assert.match(RC.whyUnknown({ id:"c", takeoff_landing:"Not verified", source_url:"https://x", section_cite:"Code 1.2", verified_on:"2026-12-04" }, null, ar),
+    /We read Code 1\.2 \(2026-12-04\), and it doesn't settle/);
+  for (const r of Object.values(MAP.rules)) assert.doesNotMatch(RC.whyUnknown(r, null, ar), /\b(is|are) (allowed|permitted|ok|okay|safe)\b|you can (fly|launch)|safe to/i);
+});
+
 test("U41 tile v2 decodes to the same areas as the Python decoder; v1 tiles pass through", () => {
   const k = Object.keys(MAP.meta.tiles)[0], raw = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8"));
   assert.equal(raw.v, 2);
