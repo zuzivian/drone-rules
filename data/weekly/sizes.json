@@ -21,13 +21,13 @@
  ],
  "search_entries": 3977,
  "areas_by_status": {
-  "Not verified": 5850,
+  "Not verified": 5872,
   "Prohibited": 6533,
   "Permit needed": 1692,
-  "Permitted": 209
+  "Permitted": 187
  },
  "cpad_acres": 1173226,
  "acres_with_researched_rule_pct": 86.9,
- "acres_with_definite_cited_rule_pct": 71.3,
+ "acres_with_definite_cited_rule_pct": 69.1,
  "agencies_with_researched_rule": 107
 }
