@@ -205,6 +205,13 @@ class BudgetAndShardTest(unittest.TestCase):
         files = sorted(p.name for p in (fx.dir / "app" / "search").glob("*.json"))
         self.assertEqual(files, ["e.json", "w.json"])
 
+    def test_missing_faa_airports_is_a_warning_not_a_failure(self):
+        fx = Fixture()
+        (fx.dir / "data" / "raw" / "faa_apt.geojson").unlink()
+        fx.build()
+        self.assertEqual(fx.map["uncontrolled_airports"], [])
+        self.assertTrue(any("faa_apt.geojson" in w for w in fx.sizes["warnings"]))
+
     def test_tile_budget_fails_build(self):
         fx = Fixture(budgets=dict(bm.REGIONS["budgets"], tile_max_kb=0))
         with self.assertRaises(SystemExit) as cm:
