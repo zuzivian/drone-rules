@@ -205,6 +205,19 @@ class BudgetAndShardTest(unittest.TestCase):
         self.assertEqual(fx.areas["cpad-1"]["rule"], "blm-test-westco")
 
 
+class ScopeTest(unittest.TestCase):
+    def test_scopes(self):
+        self.assertIn("Marin", bm.rule_scope({"id": "x", "scope": ""}))
+        self.assertNotIn("Shasta", bm.rule_scope({"id": "x", "scope": ""}))
+        ex = bm.rule_scope({"id": "x", "scope": "norcal-ex-bay"})
+        self.assertIn("Shasta", ex)
+        self.assertNotIn("Marin", ex)
+        self.assertEqual(len(ex), 39)
+        self.assertIsNone(bm.rule_scope({"id": "x", "scope": "statewide"}))
+        with self.assertRaises(SystemExit):
+            bm.rule_scope({"id": "x", "scope": "everywhere"})
+
+
 class GeometryTest(unittest.TestCase):
     def test_union_rejects_unmatched_outlines(self):
         a, b = box(0, 0, 1, 1), box(1.00001, 0, 2, 1)

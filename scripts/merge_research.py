@@ -30,7 +30,7 @@ def main():
         if p.exists():
             b = p.read_bytes()
             agencies += json.loads(gzip.decompress(b) if p.name.endswith(".gz") else b)["features"]
-    scopes = {"", "bay", "statewide", *regions["regions"]}
+    scopes = {"", "bay", "statewide", "norcal-ex-bay", *regions["regions"]}
     known_ag = {f["properties"]["AGNCY_NAME"] for f in agencies}
     known_unit = {(f["properties"]["AGNCY_NAME"], f["properties"]["UNIT_NAME"]) for f in agencies}
     added, skipped, problems = 0, 0, []
@@ -60,7 +60,7 @@ def main():
             units = [u.strip() for u in (r.get("unit_match") or "").split("|") if u.strip()]
             sc = (r.get("scope") or "").strip()
             if sc not in scopes and not sc.startswith("county:"):
-                errs.append(f"scope {sc!r} (use bay, norcal, statewide or county:A|B)")
+                errs.append(f"scope {sc!r} (use bay, norcal, norcal-ex-bay, statewide or county:A|B)")
             if ags and not any(a in known_ag for a in ags):
                 errs.append(f"agency not in CPAD: {ags}")
             if ags and units and not any((a, u) in known_unit for a in ags for u in units):
