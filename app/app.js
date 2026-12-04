@@ -241,7 +241,8 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   if (air0) return ["v-no", `No. ${cell.cls ? `Class ${esc(cell.cls)}` : "Controlled"} airspace at 0 ft (${esc(cell.apts.replace(/\//g, ", "))}).`,
     pilot === "rec" ? "Too close to the airport: LAANC can't approve here. Recreational flyers would need an FAA-recognized fixed site or other FAA authorization."
                     : "Too close to the airport: LAANC can't approve here. Part 107 needs a DroneZone airspace authorization (often weeks)."];
-  if (st === "Prohibited") return ["v-no", "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
+  if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. The managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`
+    : "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
   if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", `${esc(whyUnknown(r, ctx.top))} Ask the landowner (below) or check posted signs.`];
   const req = st === "Permit needed" && !perm ? firstSentence(r.permit_path) : "";

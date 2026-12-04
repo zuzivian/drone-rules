@@ -449,6 +449,28 @@ def decode_tile(t):
     return out
 
 
+MANAGER_OK = ("Prohibited", "Permit needed")  # statuses a managing agency's rule may pass on to land it operates
+
+
+def managed_rule(rules, derived, mr, manager, owner):
+    """Copy of the managing agency's rule for land another agency owns (id mgr-<rule>-<owner>), labeled so it never reads
+    as the owner's researched rule. Only Prohibited / Permit needed rules are passed on."""
+    did = f"mgr-{mr['id']}-{slug(owner)}"[:90]
+    if did not in derived:
+        d = dict(mr)
+        d.update({"id": did, "landowner": owner, "managed_by": manager, "derived_from": mr["id"],
+                  "jurisdiction_type": f"Rule of the managing agency ({manager}), applied because it operates this land",
+                  "flags": (f"{owner} owns this land and {manager} manages it (CPAD). This is {manager}'s rule, not a researched rule "
+                            f"of {owner}. " + (mr.get("flags") or "")).strip()})
+        for k in ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot"):
+            d[k] = "" if k != "pilot_reports" else ""
+        d["radius_m"] = "0"
+        if d.get("overflight") not in MANAGER_OK:
+            d["overflight"] = "Not verified"  # inference never passes on a "yes", for flying over either
+        derived[did] = d
+    return did
+
+
 def compact_rule(r):
     """Auto (unresearched) rules repeat the same text; the index stores only what differs and map-data.js expands it."""
     if r.get("auto") != "yes" or r["id"] == "airport-property":
@@ -509,7 +531,7 @@ def main(argv=None):
                 by_agency.setdefault(ag, []).append((scope, r["id"]))
     if clashes:
         raise SystemExit("Two rules claim the same land (fix agency_match/unit_match/scope in rules.csv):\n  " + "\n  ".join(clashes))
-    areas, auto = [], {}
+    areas, auto, derived = [], {}, {}
 
     # Coverage: the union of the region's county outlines (falls back to the separate outlines if they aren't edge-matched).
     county_feats = [f for f in load_raw(raw["counties"])["features"] if f["properties"].get("BASENAME") in reg["counties"]]
@@ -552,6 +574,13 @@ def main(argv=None):
         outer, inner = geojson_rings(g)
         ag, unit, county = p["AGNCY_NAME"], p["UNIT_NAME"], p.get("COUNTY") or ""
         rid = by_unit.get((ag, unit)) or by_unit_any.get(unit) or agency_rule(by_agency.get(ag, []), county)
+        if not rid:
+            # Owner not researched: if another agency manages this land (CPAD MNG_AGNCY) and that agency's rule here says
+            # Prohibited or Permit needed, apply it, labeled as the managing agency's rule. Never a Permitted / "yes".
+            mgr = (p.get("MNG_AGNCY") or "").strip()
+            mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
+            if mrid and rules[mrid].get("takeoff_landing") in MANAGER_OK and rules[mrid].get("source_url"):
+                rid = managed_rule(rules, derived, rules[mrid], mgr, ag)
         if not rid:
             ar = auto.setdefault(ag, auto_rule(ag, p.get("AGNCY_LEV")))
             rid = ar["id"]
@@ -628,6 +657,7 @@ def main(argv=None):
                                   f"{r['radius_m']} m around the designated area (approximate)", kind="launch_site", owner=r["landowner"]))
 
     rules.update({a["id"]: a for a in auto.values()})
+    rules.update(derived)
     rules["airport-property"] = AIRPORT_RULE
     missing = sorted({a["rule"] for a in areas} - rules.keys())
     if missing:
@@ -800,7 +830,8 @@ def main(argv=None):
         "agencies": len({f["properties"]["AGNCY_NAME"] for f in cpad_feats}), "unresearched_agencies": len(auto),
         "wilderness_areas": sum(1 for a in areas if a["kind"] == "wilderness"), "osm_airports": len(airports), "osm_airports_file": apt_file,
         "uncontrolled_airports": len(uncontrolled_apts), "uncontrolled_from_faa_points": faa_pts, "faa_cells": len(grid), "cautions": len(cautions),
-        "coverage": "union" if union else "per-county", "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
+        "coverage": "union" if union else "per-county",
+        "managed_by_inference": {st: sum(1 for a in areas if a["rule"] in derived and rules[a["rule"]]["takeoff_landing"] == st) for st in MANAGER_OK}, "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
         "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
         "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "warnings": warnings,
