@@ -1010,8 +1010,28 @@
     return [LITCHI_HEADER, ...lines].join("\n") + "\n";
   }
 
+  // Map tiles (scripts/build_map.py encode_tile): v2 is a string table plus one positional array per area, so repeated
+  // owner/rule/city strings and key names aren't sent thousands of times. v1 tiles ({areas:[{...}]}) pass through unchanged.
+  // Area row: [id, name, rule, kind, owner, access, city, county, src, outer, inner, pt]; strings are indexes into t.s,
+  // src null = "CPAD holding <n> (GreenInfo Network)" for cpad-<n> ids.
+  function decodeTile(t) {
+    if (!t || t.v !== 2) return t;
+    const S = t.s, str = i => i == null || i < 0 ? "" : S[i];
+    const areas = t.a.map(r => {
+      const id = r[0], src = r[8] == null ? (id.startsWith("cpad-") ? `CPAD holding ${id.slice(5)} (GreenInfo Network)` : "") : str(r[8]);
+      const a = { id, name:str(r[1]), rule:str(r[2]), kind:str(r[3]), owner:str(r[4]), access:str(r[5]), city:str(r[6]),
+                  outer:r[9], inner:r[10] || [], geom_source:src, pt:r[11] };
+      const county = str(r[7]);
+      if (county) a.county = county;
+      return a;
+    });
+    const out = { areas, faa:t.faa || [] };
+    if (t.shapes) out.shapes = t.shapes;
+    return out;
+  }
+
   const API = {
-    VERSION, LIMITS, BUF, EXPIRE_DAYS, RANK, OVRANK, LABEL, CLS, LITCHI_HEADER, HEADLINE_ORDER,
+    VERSION, LIMITS, decodeTile, BUF, EXPIRE_DAYS, RANK, OVRANK, LABEL, CLS, LITCHI_HEADER, HEADLINE_ORDER,
     worst, statusOf, overStatusOf, decide, gamesOverlapping,
     legsOf, requiredTiles, samplePoints, validate, keyOf, analyze, defaultAlt,
     encode, decode,

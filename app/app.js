@@ -126,14 +126,14 @@ const loadedShapes = new Map();
 const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(`${u} ${r.status}`); return r.json(); });
 function ensureShapes(ids) {
   return Promise.all(ids.map(id => {
-    if (!loadedShapes.has(id)) loadedShapes.set(id, getJson(`tiles/s/${id}.json`).then(addTile)
+    if (!loadedShapes.has(id)) loadedShapes.set(id, getJson(`tiles/s/${id}.json`).then(t => addTile(RouteCore.decodeTile(t)))
       .catch(e => { loadedShapes.delete(id); throw e; }));
     return loadedShapes.get(id);
   }));
 }
 function ensureTiles(keys) {
   return Promise.all(keys.map(k => {
-    if (!loadedTiles.has(k)) loadedTiles.set(k, getJson(`tiles/${k}.json`).then(t => ensureShapes(t.shapes || []).then(() => addTile(t)))
+    if (!loadedTiles.has(k)) loadedTiles.set(k, getJson(`tiles/${k}.json`).then(RouteCore.decodeTile).then(t => ensureShapes(t.shapes || []).then(() => addTile(t)))
       .catch(() => { loadedTiles.delete(k); }));
     return loadedTiles.get(k);
   }));

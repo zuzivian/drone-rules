@@ -108,7 +108,7 @@ class Fixture:
         self.sizes = json.loads((self.dir / "data" / "weekly" / "sizes.json").read_text())
         self.areas = {}
         for f in list((self.dir / "app" / "tiles").glob("*.json")) + list((self.dir / "app" / "tiles" / "s").glob("*.json")):
-            for a in json.loads(f.read_text())["areas"]:
+            for a in bm.decode_tile(json.loads(f.read_text()))["areas"]:
                 self.areas[a["id"]] = a
         return self
 
@@ -162,11 +162,11 @@ class BuildTest(unittest.TestCase):
                 if "cpad-2" in json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text()).get("shapes", [])]
         self.assertGreaterEqual(len(refs), bm.SHAPE_MIN_TILES)
         for k in refs:
-            t = json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text())
+            t = bm.decode_tile(json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text()))
             self.assertNotIn("cpad-2", [a["id"] for a in t["areas"]], "stored once, not copied into each tile")
 
     def test_faa_cells_outside_coverage_dropped(self):
-        cells = [c for k in self.fx.map["meta"]["tiles"] for c in json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text())["faa"]]
+        cells = [c for k in self.fx.map["meta"]["tiles"] for c in bm.decode_tile(json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text()))["faa"]]
         self.assertEqual(len(cells), 1)
         self.assertEqual(cells[0][4], 100)
 
@@ -245,6 +245,21 @@ class ScopeTest(unittest.TestCase):
         self.assertIsNone(bm.rule_scope({"id": "x", "scope": "statewide"}))
         with self.assertRaises(SystemExit):
             bm.rule_scope({"id": "x", "scope": "everywhere"})
+
+
+class TileFormatTest(unittest.TestCase):
+    def test_v2_round_trip(self):
+        areas = [{"id": "cpad-77", "name": "Park", "rule": "auto-x", "kind": "park", "owner": "City of X", "access": "", "city": "X",
+                  "county": "Westco", "geom_source": "CPAD holding 77 (GreenInfo Network)", "outer": [box(0, 0, 1, 1)], "inner": [], "pt": [0.5, 0.5]},
+                 {"id": "wild-a-0", "name": "A Wilderness", "rule": "wilderness", "kind": "wilderness", "owner": "FS", "access": "",
+                  "city": "", "geom_source": "Federal Wilderness boundary", "outer": [box(0, 0, 2, 2)], "inner": [box(0.5, 0.5, 0.6, 0.6)], "pt": [1, 1]}]
+        enc = bm.encode_tile({"areas": areas, "faa": [[0, 0, 1, 1, 100, "TST", "D"]], "shapes": ["cpad-9"]})
+        self.assertEqual(enc["v"], 2)
+        self.assertIsNone(enc["a"][0][8], "CPAD source string is rebuilt from the id, not stored")
+        dec = bm.decode_tile(json.loads(json.dumps(enc)))
+        self.assertEqual(dec["areas"], areas)
+        self.assertEqual(dec["shapes"], ["cpad-9"])
+        self.assertEqual(dec["faa"][0][4], 100)
 
 
 class GeometryTest(unittest.TestCase):
