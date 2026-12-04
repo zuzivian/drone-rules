@@ -405,12 +405,22 @@ def main(argv=None):
     if WILDERNESS_RULE not in rules:
         raise SystemExit(f"rules.csv needs the '{WILDERNESS_RULE}' row (designated Wilderness overlay)")
     by_unit, by_agency, clashes = {}, {}, []
+    by_unit_any = {}  # agency_match "*": the unit's rule applies to every holding with that UNIT_NAME, whoever holds it
+                      # (CPAD splits a state park unit across fee owners: Forest Service, State Lands, DWR ...)
     for r in rows:
         if r.get("spot") == "yes" and not r.get("unit_match"):
             continue  # a designated spot covers its own circle only, never a whole agency's land
         units = [u.strip() for u in r.get("unit_match", "").split("|") if u.strip()]
         scope = rule_scope(r)
         for ag in filter(None, (x.strip() for x in r.get("agency_match", "").split("|"))):
+            if ag == "*":
+                if not units:
+                    raise SystemExit(f"rules.csv {r['id']}: agency_match '*' needs unit_match")
+                for u in units:
+                    if u in by_unit_any and by_unit_any[u] != r["id"]:
+                        clashes.append(f"('*', {u!r}): {by_unit_any[u]} vs {r['id']}")
+                    by_unit_any[u] = r["id"]
+                continue
             for u in units:  # a named unit is one place: its rule applies wherever that unit is
                 if (ag, u) in by_unit and by_unit[(ag, u)] != r["id"]:
                     clashes.append(f"{(ag, u)}: {by_unit[(ag, u)]} vs {r['id']}")
@@ -464,7 +474,7 @@ def main(argv=None):
         p, g = f["properties"], f["geometry"]
         outer, inner = geojson_rings(g)
         ag, unit, county = p["AGNCY_NAME"], p["UNIT_NAME"], p.get("COUNTY") or ""
-        rid = by_unit.get((ag, unit)) or agency_rule(by_agency.get(ag, []), county)
+        rid = by_unit.get((ag, unit)) or by_unit_any.get(unit) or agency_rule(by_agency.get(ag, []), county)
         if not rid:
             ar = auto.setdefault(ag, auto_rule(ag, p.get("AGNCY_LEV")))
             rid = ar["id"]
@@ -735,16 +745,19 @@ def coverage_stats(cpad_feats, rules, areas, auto):
     """Counts for PR bodies: share of CPAD acreage whose rule is researched (cited), not an auto placeholder."""
     rid_of = {a["id"]: a["rule"] for a in areas}
     acres = lambda f: float(f["properties"].get("ACRES") or 0) or ring_area(max(geojson_rings(f["geometry"])[0], key=ring_area)) * 2.47e-4 * 111320 ** 2 * 0.79
-    tot = res = 0.0
+    tot = res = det = 0.0
     for f in cpad_feats:
         ac = acres(f)
         tot += ac
         r = rules[rid_of[f"cpad-{f['properties']['HOLDING_ID']}"]]
         if r.get("auto") != "yes" and r.get("source_url") and r.get("verified_on"):
             res += ac
+            if r.get("takeoff_landing") != "Not verified":
+                det += ac  # cited and gives a definite answer (Prohibited / Permit needed / Permitted)
     researched = sorted({rules[rid_of[f"cpad-{f['properties']['HOLDING_ID']}"]]["landowner"] for f in cpad_feats
                          if rules[rid_of[f"cpad-{f['properties']['HOLDING_ID']}"]].get("auto") != "yes"})
     return {"cpad_acres": round(tot), "acres_with_researched_rule_pct": round(100 * res / tot, 1) if tot else 0,
+            "acres_with_definite_cited_rule_pct": round(100 * det / tot, 1) if tot else 0,
             "agencies_with_researched_rule": len(researched)}
 
 

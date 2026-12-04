@@ -15,18 +15,19 @@
  "shapes": 2,
  "shapes_total_kb": 83,
  "shape_max_kb": 73,
- "index_kb": 534,
+ "index_kb": 537,
  "search": [
   "search.json"
  ],
  "search_entries": 3977,
  "areas_by_status": {
-  "Not verified": 5861,
-  "Prohibited": 6522,
+  "Not verified": 5850,
+  "Prohibited": 6533,
   "Permit needed": 1692,
   "Permitted": 209
  },
  "cpad_acres": 1173226,
  "acres_with_researched_rule_pct": 86.9,
+ "acres_with_definite_cited_rule_pct": 71.3,
  "agencies_with_researched_rule": 107
 }

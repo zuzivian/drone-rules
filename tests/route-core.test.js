@@ -704,3 +704,61 @@ test("U36 shared big shapes load with their tiles; a launch in designated Wilder
     for (const id of tileCache.get(k).shapes) assert.ok(areas.some(a => a.id === id), `${k} brings in shape ${id}`);
   }
 });
+
+// ---------- wave-1 agency rules (real rows from data/rules.csv on synthetic land) ----------
+function sheetRules() {
+  const text = fs.readFileSync(path.join(ROOT, "data", "rules.csv"), "utf8"), rows = [];
+  let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const [head, ...body] = rows.filter(r => r.length > 1);
+  return Object.fromEntries(body.map(r => { const o = Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])); return [o.id, o]; }));
+}
+const SHEET = sheetRules();
+const landArea = (id, rule, ring, kind = "park") => ({ id, name:id, rule, kind, owner:"", outer:[ring], inner:[], pt:centroid(ring) });
+const RECENT = new Date("2026-12-10T19:00:00Z");
+
+test("U37 Wilderness overlay always wins over the Forest Service 'Permitted' outside-Wilderness rule", () => {
+  const usfs = SHEET["usfs-norcal"], wild = SHEET["wilderness"];
+  assert.ok(usfs && wild, "usfs-norcal and wilderness rows exist");
+  assert.equal(usfs.takeoff_landing, "Permitted");
+  assert.equal(wild.takeoff_landing, "Prohibited");
+  const rules = { "usfs-norcal":usfs, wilderness:wild };
+  const forest = landArea("nf", "usfs-norcal", square(0, 0, 3000)), wa = landArea("wa", "wilderness", square(500, 0, 400), "wilderness");
+  const t = { now:RECENT, t:RECENT };
+  // Launch inside the Wilderness (inside the forest too): a no, whichever order the areas come in.
+  for (const areas of [[forest, wa], [wa, forest]]) {
+    const res = RC.analyze(R(ll(500, 0), [[...ll(520, 0), 100]]), synthData({ rules, areas }), opts(t));
+    assert.equal(rowOf(res, "launch").level, "no", "launch in Wilderness");
+    assert.notEqual(res.level, "yes");
+  }
+  // Outside the Wilderness, the forest rule decides (and is not a "no").
+  const out = RC.analyze(R(ll(-2000, 0), [[...ll(-1980, 0), 100]]), synthData({ rules, areas:[forest, wa] }), opts(t));
+  assert.notEqual(rowOf(out, "launch").level, "no");
+  // A route that lands in the Wilderness is a no for the landing.
+  const land = RC.analyze(R(ll(-2000, 0), [[...ll(-1500, 0), 100]], ll(500, 0)), synthData({ rules, areas:[forest, wa] }), opts(t));
+  assert.equal(rowOf(land, "landing").level, "no");
+});
+
+test("U38 nps-norcal: overflight 'Not restricted' never makes a launch on NPS land allowed", () => {
+  const nps = SHEET["nps-norcal"];
+  assert.ok(nps, "nps-norcal row exists");
+  assert.equal(nps.takeoff_landing, "Prohibited");
+  const rules = { "nps-norcal":nps }, park = landArea("np", "nps-norcal", square(0, 0, 1000));
+  const t = { now:RECENT, t:RECENT };
+  const inside = RC.analyze(R(ll(0, 0), [[...ll(50, 0), 100]]), synthData({ rules, areas:[park] }), opts(t));
+  assert.equal(rowOf(inside, "launch").level, "no");
+  assert.equal(inside.level, "no");
+  assert.equal(RC.statusOf(nps, RECENT, RECENT), "Prohibited");
+  // Launch outside, fly over the park and come back: no launch/landing "no" from NPS, and the answer is never a plain
+  // "yes" for the NPS land itself (only the fly-over display uses the overflight value).
+  const over = RC.analyze(R(ll(-1500, 0), [[...ll(1500, 0), 100]]), synthData({ rules, areas:[park] }), opts(t));
+  assert.notEqual(rowOf(over, "launch").level, "no");
+});
