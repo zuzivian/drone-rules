@@ -1,0 +1,32 @@
+{
+ "region": "bay",
+ "counties": 9,
+ "cpad_holdings": 14202,
+ "areas": 14284,
+ "agencies": 250,
+ "unresearched_agencies": 148,
+ "wilderness_areas": 3,
+ "faa_cells": 3649,
+ "cautions": 41,
+ "coverage": "union",
+ "tiles": 82,
+ "tiles_total_kb": 10284,
+ "tile_max_kb": 659,
+ "shapes": 2,
+ "shapes_total_kb": 83,
+ "shape_max_kb": 73,
+ "index_kb": 534,
+ "search": [
+  "search.json"
+ ],
+ "search_entries": 3977,
+ "areas_by_status": {
+  "Not verified": 5861,
+  "Prohibited": 6522,
+  "Permit needed": 1692,
+  "Permitted": 209
+ },
+ "cpad_acres": 1173226,
+ "acres_with_researched_rule_pct": 86.9,
+ "agencies_with_researched_rule": 107
+}

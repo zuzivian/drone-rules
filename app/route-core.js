@@ -362,7 +362,8 @@
   function inBayPt(pt, counties, bbox) { // pt = [lon, lat]
     return (!bbox || inBox(pt, bbox)) && (counties || []).some(c => inBox(pt, polyBox(c)) && c.outer.some(r => inRingB(pt, r)));
   }
-  function validate(route, { counties, bbox } = {}) {
+  function validate(route, { counties, bbox, region } = {}) {
+    const where = (region && region.long) || "the nine Bay Area counties";
     const n = route.wps.length;
     if (n > LIMITS.MAX_WPS) return { code:"too-many", i:LIMITS.MAX_WPS, msg:`At most ${LIMITS.MAX_WPS} waypoints.` };
     for (let i = 0; i < n; i++) {
@@ -372,7 +373,7 @@
     // i: -1 = launch, 0..n-1 = waypoint, n = landing.
     const pts = [[-1, route.launch], ...route.wps.map((w, i) => [i, [w.lat, w.lon]]), ...(route.land ? [[n, route.land]] : [])];
     const name = i => i < 0 ? "Launch" : i === n ? "Landing" : `WP${i + 1}`;
-    if (counties || bbox) for (const [i, p] of pts) if (!inBayPt(lonlat(p), counties, bbox)) return { code:"outside", i, msg:`${name(i)} is outside the nine Bay Area counties.` };
+    if (counties || bbox) for (const [i, p] of pts) if (!inBayPt(lonlat(p), counties, bbox)) return { code:"outside", i, msg:`${name(i)} is outside ${where}.` };
     for (const [i, p] of pts.slice(1)) if (km(LL(route.launch), LL(p)) * 1000 > LIMITS.MAX_FROM_LAUNCH_M) return { code:"too-far", i, msg:`${name(i)} is more than 3 km from the launch.` };
     for (let k = 1; k < pts.length; k++) if (km(LL(pts[k - 1][1]), LL(pts[k][1])) * 1000 < LIMITS.MIN_SEP_M) return { code:"too-close", i:pts[k][0], msg:`${name(pts[k][0])} is less than 2 m from the previous point.` };
     return null;
@@ -599,7 +600,7 @@
       why.push(pc.over.kind === "unmapped" ? "Fly-over: no local rule mapped" : pc.over.kind === "inside-site" ? `Fly-over: stay inside ${pc.over.area.name}`
                : `Fly-over: ${pc.over.kind} (${pc.over.area.name})`);
       if (missing.has(tileOf(pc.mid, meta))) { ics.push("unk"); why.push("Map data missing"); }
-      if (!pc.inBay) { ics.push("unk"); why.push("Outside the nine counties"); }
+      if (!pc.inBay) { ics.push("unk"); why.push("Outside the covered counties"); }
       if (pc.cell && pc.cell[4] > 0 && hmax <= pc.cell[4]) { ics.push("cond"); why.push(`LAANC up to ${pc.cell[4]} ft`); }
       pc.ic = worst(ics); pc.why = why;
     }
@@ -621,7 +622,7 @@
     const outLegs = new Set();
     raw.forEach(pc => { if (!pc.inBay) outLegs.add(pc.leg); });
     verts.forEach((p, k) => { if (!inBayPt(p, counties, bbox)) { const leg = k === 0 ? 0 : Math.min(k - 1, n); outLegs.add(leg); if (k === 0) outLegs.add(n); } });
-    if (outLegs.size) rows.push(row("coverage", "unk", `Part of ${legsText([...outLegs])} leaves the nine Bay Area counties`,
+    if (outLegs.size) rows.push(row("coverage", "unk", `Part of ${legsText([...outLegs])} leaves ${(meta.region && meta.region.long) || "the nine Bay Area counties"}`,
       "We have no park or airspace data there.", { legs:[...outLegs].sort((a, b) => a - b), src:SRC.counties }));
 
     // ----- ns + tfr (federal polygons) -----

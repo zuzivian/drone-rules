@@ -236,7 +236,7 @@ with sync_playwright() as p:
     page.screenshot(path=f"{SHOTS}/e2e-finder.png")
 
     # Bay Area coverage: one check per region, points taken from the search index
-    idx = page.evaluate("async () => (await (await fetch('search.json')).json())")
+    idx = page.evaluate("async () => (await Promise.all((MAP.meta.search || ['search.json']).map(async f => (await fetch(f)).json()))).flat()")
     def pt_of(name, rule=None):
         for n, la, lo, rid, place in idx:
             if n == name and (rule is None or rid == rule):
@@ -255,8 +255,8 @@ with sync_playwright() as p:
     page.goto(BASE + f"?lat={sj[0]}&long={sj[1]}", wait_until="networkidle")
     owner = page.evaluate("rid => MAP.rules[rid].landowner", sj[2])
     ok(verdict(page).startswith("Unknown") and owner in page.locator("#sheet .muted").first.inner_text(), f"unresearched city park ({owner}): Unknown, owner shown")
-    page.goto(BASE + "?lat=38.58000&long=-121.49000", wait_until="networkidle")
-    ok("Outside the Bay Area" in page.locator("#sheet h2").inner_text(), "outside the nine counties says so")
+    page.goto(BASE + "?lat=35.37300&long=-119.01900", wait_until="networkidle")  # Bakersfield (Kern): outside every region
+    ok(page.locator("#sheet h2").inner_text().startswith("Outside the "), "outside the covered counties says so")
 
     # Offline: service worker should serve the app after one visit
     page.goto(BASE, wait_until="networkidle")

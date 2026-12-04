@@ -1,12 +1,14 @@
 """Merge research rows (data/research/*.jsonl) into data/rules.csv. Safe to re-run.
 
-Each JSONL row follows the rules.csv columns plus agency_match / unit_match (exact CPAD names).
+Each JSONL row follows the rules.csv columns plus agency_match / unit_match (exact CPAD names) and scope
+(where an agency-wide rule applies: empty or "bay" = the nine Bay Area counties, "norcal", "statewide", or "county:A|B").
 Rows whose id already exists in the sheet are left alone (human edits win). Invalid rows are reported, not merged.
 
 Usage: python3 -I scripts/merge_research.py [file.jsonl ...]   (default: all files in data/research/)
 """
 import sys
 import csv
+import gzip
 import json
 import pathlib
 
@@ -20,7 +22,15 @@ def main():
     rows = list(csv.DictReader(open(path, newline="")))
     cols = list(rows[0].keys())
     have = {r["id"] for r in rows}
-    agencies = json.loads((ROOT / "data" / "raw" / "cpad_bay.geojson").read_text())["features"]
+    # Validate names against the CPAD file of every region we have data for (active region first).
+    regions = json.loads((ROOT / "data" / "regions.json").read_text())
+    agencies = []
+    for reg in regions["regions"].values():
+        p = ROOT / "data" / "raw" / reg["raw"]["cpad"]
+        if p.exists():
+            b = p.read_bytes()
+            agencies += json.loads(gzip.decompress(b) if p.name.endswith(".gz") else b)["features"]
+    scopes = {"", "bay", "statewide", *regions["regions"]}
     known_ag = {f["properties"]["AGNCY_NAME"] for f in agencies}
     known_unit = {(f["properties"]["AGNCY_NAME"], f["properties"]["UNIT_NAME"]) for f in agencies}
     added, skipped, problems = 0, 0, []
@@ -48,6 +58,9 @@ def main():
                 errs.append("status without source/verified_on")
             ags = [a.strip() for a in (r.get("agency_match") or "").split("|") if a.strip()]
             units = [u.strip() for u in (r.get("unit_match") or "").split("|") if u.strip()]
+            sc = (r.get("scope") or "").strip()
+            if sc not in scopes and not sc.startswith("county:"):
+                errs.append(f"scope {sc!r} (use bay, norcal, statewide or county:A|B)")
             if ags and not any(a in known_ag for a in ags):
                 errs.append(f"agency not in CPAD: {ags}")
             if ags and units and not any((a, u) in known_unit for a in ags for u in units):
