@@ -1010,8 +1010,26 @@
     return [LITCHI_HEADER, ...lines].join("\n") + "\n";
   }
 
+  // Why a landowner answer is "Unknown" (Not verified), in plain words. agencyRules = MAP.meta.agency_rules:
+  // {agency: [[rule id, where it applies]]}. Never says or implies that flying is allowed.
+  function whyUnknown(r, top, agencyRules = {}) {
+    if (!r) return "We haven't verified the landowner's rule.";
+    const owner = (top && top.owner) || r.landowner || "this landowner";
+    if (r.auto === "yes") {
+      const elsewhere = (agencyRules[owner] || []).filter(([id]) => id !== r.id);
+      if (elsewhere.length) return `We researched ${owner}'s drone rule for ${elsewhere.map(e => e[1]).join(" and ")}, but not for this county yet.`;
+      return `We haven't researched ${owner}'s drone rule yet.`;
+    }
+    if (r.takeoff_landing === "Permitted" || r.takeoff_landing === "Permit needed") {
+      if (r.confidence === "low") return "The rule we found may allow it, but our evidence is weak (low confidence), so we don't show it as allowed.";
+      return `This rule was last verified ${r.verified_on || "a while ago"} and is due for a re-check, so we don't show it as allowed.`;
+    }
+    if (r.source_url) return `We read ${r.section_cite || "the landowner's rules"}${r.verified_on ? ` (${r.verified_on})` : ""}, and it doesn't settle whether drones can take off here.`;
+    return "We haven't verified the landowner's rule.";
+  }
+
   const API = {
-    VERSION, LIMITS, BUF, EXPIRE_DAYS, RANK, OVRANK, LABEL, CLS, LITCHI_HEADER, HEADLINE_ORDER,
+    VERSION, LIMITS, whyUnknown, BUF, EXPIRE_DAYS, RANK, OVRANK, LABEL, CLS, LITCHI_HEADER, HEADLINE_ORDER,
     worst, statusOf, overStatusOf, decide, gamesOverlapping,
     legsOf, requiredTiles, samplePoints, validate, keyOf, analyze, defaultAlt,
     encode, decode,
