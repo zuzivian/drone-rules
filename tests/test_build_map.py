@@ -1,0 +1,267 @@
+"""Tests for scripts/build_map.py on a small synthetic region (no network, no real data needed).
+Run: python3 -I tests/test_build_map.py   (also run by `npm test`)
+
+The fixture is two edge-matched "counties" outside the Bay Area with: a BLM holding (the Bay-scoped BLM rule must NOT
+apply there), a Forest Service holding big enough to be stored once as a shared shape, a CPAD federal unit named
+"... Wilderness", a Wilderness-layer polygon, FAA cells inside and outside the coverage, and one national-security area.
+"""
+import csv
+import gzip
+import importlib.util
+import json
+import pathlib
+import shutil
+import tempfile
+import unittest
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+spec = importlib.util.spec_from_file_location("build_map", REPO / "scripts" / "build_map.py")
+bm = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bm)
+
+# Two counties sharing the edge x = -121.0 (same vertices on both sides, like TIGER), covering 2 x 1 degrees.
+WEST = [[-122.0, 40.0], [-121.0, 40.0], [-121.0, 40.5], [-121.0, 41.0], [-122.0, 41.0], [-122.0, 40.0]]
+EAST = [[-121.0, 40.0], [-120.0, 40.0], [-120.0, 41.0], [-121.0, 41.0], [-121.0, 40.5], [-121.0, 40.0]]
+
+
+def box(w, s, e, n):
+    return [[w, s], [e, s], [e, n], [w, n], [w, s]]
+
+
+def feat(props, ring):
+    return {"type": "Feature", "properties": props, "geometry": {"type": "Polygon", "coordinates": [ring]}}
+
+
+def holding(hid, agency, level, unit, county, ring):
+    return feat({"HOLDING_ID": hid, "UNIT_ID": hid, "UNIT_NAME": unit, "AGNCY_NAME": agency, "AGNCY_LEV": level,
+                 "ACCESS_TYP": "Open Access", "CITY": "", "COUNTY": county, "ACRES": 100}, ring)
+
+
+def fc(features):
+    return {"type": "FeatureCollection", "features": features}
+
+
+def faa_cell(w, s, ceil):
+    return feat({"CEILING": ceil, "MAP_EFF": "10/1/2026", "APT1_FAAID": "TST", "AIRSPACE_1": "D"}, box(w, s, w + 0.0083, s + 0.0083))
+
+
+class Fixture:
+    def __init__(self, budgets=None, extra_rows=()):
+        self.dir = pathlib.Path(tempfile.mkdtemp())
+        d = self.dir
+        (d / "data" / "raw").mkdir(parents=True)
+        (d / "app").mkdir()
+        (d / "api").mkdir()
+        for f in ("sw.js", "index.html", "about.html"):
+            shutil.copy(REPO / "app" / f, d / "app" / f)
+        shutil.copy(REPO / "data" / "cautions.json", d / "data" / "cautions.json")
+        rows = list(csv.DictReader(open(REPO / "data" / "rules.csv", newline="")))
+        cols = list(rows[0].keys())
+        for extra in extra_rows:
+            rows.append({c: "" for c in cols} | extra)
+        with open(d / "data" / "rules.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols)
+            w.writeheader()
+            w.writerows(rows)
+        raw = d / "data" / "raw"
+        gz = lambda name, obj: (raw / name).write_bytes(gzip.compress(json.dumps(obj).encode(), mtime=0))
+        gz("counties.geojson.gz", fc([feat({"BASENAME": "Westco"}, WEST), feat({"BASENAME": "Eastco"}, EAST)]))
+        gz("cpad.geojson.gz", fc([
+            holding(1, "United States Bureau of Land Management", "Federal", "Test BLM Land", "Westco", box(-121.9, 40.1, -121.8, 40.2)),
+            holding(2, "United States Forest Service", "Federal", "Test National Forest", "Eastco", box(-120.95, 40.05, -120.05, 40.95)),
+            holding(3, "United States Forest Service", "Federal", "Test Peak Wilderness", "Eastco", box(-120.5, 40.5, -120.4, 40.6)),
+            holding(4, "Test County Parks", "County", "Test County Park", "Westco", box(-121.5, 40.5, -121.49, 40.51)),
+            holding(5, "United States Bureau of Land Management", "Federal", "Not In Region", "Kern", box(-121.7, 40.7, -121.6, 40.8)),
+        ]))
+        gz("faa.geojson.gz", fc([faa_cell(-121.5, 40.5, 100), faa_cell(-125.0, 40.5, 0)]))
+        (raw / "nsufr.geojson").write_text(json.dumps(fc([feat({"FAA_ID": "X-DOD-TEST-SITE", "Floor": "Surface", "Ceiling": "400 ft"},
+                                                              box(-121.3, 40.3, -121.29, 40.31))])))
+        gz("airports.json.gz", {"elements": []})
+        pt = lambda props, lon, lat: {"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+        (raw / "faa_apt.geojson").write_text(json.dumps(fc([
+            pt({"NAME": "QUIET FIELD", "IDENT": "Q01", "TYPE_CODE": "AD", "OPERSTATUS": "OPERATIONAL"}, -121.40, 40.40),  # advisory
+            pt({"NAME": "TOWER FIELD", "IDENT": "TST", "TYPE_CODE": "AD"}, -121.496, 40.504),   # under the FAA grid cell: controlled
+            pt({"NAME": "HOSPITAL", "IDENT": "H1", "TYPE_CODE": "HP"}, -121.60, 40.60),          # heliport: skipped
+            pt({"NAME": "OLD STRIP", "IDENT": "X1", "TYPE_CODE": "AD", "OPERSTATUS": "CLOSED INDEFINITELY"}, -121.70, 40.70),
+            pt({"NAME": "FAR AWAY", "IDENT": "F1", "TYPE_CODE": "AD"}, -125.0, 40.5),            # outside the coverage
+        ])))
+        gz("wild.geojson.gz", fc([feat({"WILDERNESSNAME": "Layer Lakes", "AGENCY": "FS", "_src": 0}, box(-121.2, 40.8, -121.1, 40.9)),
+                                   feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
+                                   feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
+        self.regions = {"active": "test", "regions": {
+            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"],
+            "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
+                     "raw": {"cpad": "cpad.geojson.gz", "counties": "counties.geojson.gz", "faa": "faa.geojson.gz", "nsufr": "nsufr.geojson",
+                             "airports": "airports.json.gz", "faa_airports": "faa_apt.geojson", "wilderness": "wild.geojson.gz", "population": None},
+                     "search_groups": {"w": ["Westco"], "e": ["Eastco"]}}},
+            "budgets": budgets or bm.REGIONS["budgets"]}
+
+    def build(self):
+        saved = bm.ROOT, bm.RAW, bm.REGIONS
+        bm.ROOT, bm.RAW, bm.REGIONS = self.dir, self.dir / "data" / "raw", self.regions
+        try:
+            bm.main([])
+        finally:
+            bm.ROOT, bm.RAW, bm.REGIONS = saved
+        s = (self.dir / "app" / "map-data.js").read_text()
+        self.map = json.loads(s[len("window.MAP = "):s.index(";\n")])
+        self.sizes = json.loads((self.dir / "data" / "weekly" / "sizes.json").read_text())
+        self.areas = {}
+        for f in list((self.dir / "app" / "tiles").glob("*.json")) + list((self.dir / "app" / "tiles" / "s").glob("*.json")):
+            for a in json.loads(f.read_text())["areas"]:
+                self.areas[a["id"]] = a
+        return self
+
+
+class BuildTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fx = Fixture().build()
+
+    def rule_of(self, area_id):
+        return self.fx.map["rules"][self.fx.areas[area_id]["rule"]]
+
+    def test_coverage_is_union_of_counties(self):
+        cov = self.fx.map["counties"]
+        self.assertEqual(self.fx.sizes["coverage"], "union")
+        self.assertEqual(len(cov), 1)
+        self.assertEqual(len(cov[0]["outer"]), 1, "two edge-matched counties make one outline")
+        self.assertAlmostEqual(abs(bm.signed_area(cov[0]["outer"][0])), 2.0, places=6)
+        self.assertEqual(self.fx.map["meta"]["region"]["label"], "Test Region")
+
+    def test_bay_scoped_agency_rule_does_not_spread(self):
+        # blm-general was researched for the Bay counties only: outside them BLM land is an automatic Not verified.
+        r = self.rule_of("cpad-1")
+        self.assertNotEqual(r["id"], "blm-general")
+        self.assertEqual(r.get("auto"), "yes")
+        self.assertEqual(r.get("takeoff_landing", "Not verified"), "Not verified")
+
+    def test_auto_rules_are_compacted_and_expand(self):
+        r = self.fx.map["rules"][self.fx.areas["cpad-4"]["rule"]]
+        self.assertNotIn("takeoff_landing", r, "index stores only what differs")
+        js = (self.fx.dir / "app" / "map-data.js").read_text()
+        self.assertIn("takeoff_landing:'Not verified'", js)
+        self.assertIn("R[k].auto==='yes'", js)
+
+    def test_holdings_outside_region_counties_are_dropped(self):
+        self.assertNotIn("cpad-5", self.fx.areas)
+
+    def test_wilderness_overlay_is_prohibited(self):
+        wild = [a for a in self.fx.areas.values() if a["kind"] == "wilderness"]
+        names = sorted(a["name"] for a in wild)
+        self.assertEqual(names, ["Layer Lakes Wilderness", "Lower Field Wilderness", "Test Peak Wilderness"])
+        for a in wild:
+            r = self.fx.map["rules"][a["rule"]]
+            self.assertEqual(r["takeoff_landing"], "Prohibited")
+            self.assertTrue(r["source_url"] and r["verified_on"], "a no-launch rule still needs a citation and date")
+
+    def test_big_area_is_a_shared_shape(self):
+        shape = self.fx.dir / "app" / "tiles" / "s" / "cpad-2.json"
+        self.assertTrue(shape.exists())
+        refs = [k for k in self.fx.map["meta"]["tiles"]
+                if "cpad-2" in json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text()).get("shapes", [])]
+        self.assertGreaterEqual(len(refs), bm.SHAPE_MIN_TILES)
+        for k in refs:
+            t = json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text())
+            self.assertNotIn("cpad-2", [a["id"] for a in t["areas"]], "stored once, not copied into each tile")
+
+    def test_faa_cells_outside_coverage_dropped(self):
+        cells = [c for k in self.fx.map["meta"]["tiles"] for c in json.loads((self.fx.dir / "app" / "tiles" / f"{k}.json").read_text())["faa"]]
+        self.assertEqual(len(cells), 1)
+        self.assertEqual(cells[0][4], 100)
+
+    def test_federal_no_fly_in_index(self):
+        ns = [c for c in self.fx.map["cautions"] if c["id"] == "X-DOD-TEST-SITE"]
+        self.assertEqual(len(ns), 1)
+        self.assertEqual(ns[0]["severity"], "no")
+
+    def test_tfr_area_and_copy(self):
+        area = json.loads((self.fx.dir / "api" / "_area.json").read_text())
+        self.assertEqual(area, [-122.31, 39.69, -119.69, 41.31])
+        about = (self.fx.dir / "app" / "about.html").read_text()
+        self.assertIn("<!--region-long-->the two test counties<!--/region-long-->", about)
+        self.assertIn("<title>Can I launch here? Test Region drone rules map", (self.fx.dir / "app" / "index.html").read_text())
+
+    def test_faa_airport_points_feed_only_the_advisory(self):
+        apts = self.fx.map["uncontrolled_airports"]
+        self.assertEqual([a["code"] for a in apts], ["Q01"], "only the open, uncontrolled, in-coverage aerodrome")
+        a = apts[0]
+        self.assertIn("advisory only", a["src"])
+        self.assertEqual(a["name"], "Quiet Field")
+        self.assertFalse(any(x["kind"] == "airport" for x in self.fx.areas.values()), "a point never becomes airport property")
+        self.assertEqual((a["pt"], a["r"]), ([-121.4, 40.4], 1000))  # map-data.js builds the 1 km stand-in circle on load
+        self.assertNotIn("outer", a)
+        js = (self.fx.dir / "app" / "map-data.js").read_text()
+        self.assertIn("uncontrolled_airports", js.split(";\n", 1)[1])
+
+    def test_search_single_file_under_budget(self):
+        self.assertEqual(self.fx.map["meta"]["search"], ["search.json"])
+
+
+class BudgetAndShardTest(unittest.TestCase):
+    def test_search_shards_by_county_group_when_over_budget(self):
+        b = dict(bm.REGIONS["budgets"], search_gz_kb_per_file=0)
+        fx = Fixture(budgets=b)
+        with self.assertRaises(SystemExit):  # shards are still over a 0 KB budget, so the build fails
+            fx.build()
+        files = sorted(p.name for p in (fx.dir / "app" / "search").glob("*.json"))
+        self.assertEqual(files, ["e.json", "w.json"])
+
+    def test_missing_faa_airports_is_a_warning_not_a_failure(self):
+        fx = Fixture()
+        (fx.dir / "data" / "raw" / "faa_apt.geojson").unlink()
+        fx.build()
+        self.assertEqual(fx.map["uncontrolled_airports"], [])
+        self.assertTrue(any("faa_apt.geojson" in w for w in fx.sizes["warnings"]))
+
+    def test_tile_budget_fails_build(self):
+        fx = Fixture(budgets=dict(bm.REGIONS["budgets"], tile_max_kb=0))
+        with self.assertRaises(SystemExit) as cm:
+            fx.build()
+        self.assertIn("largest tile", str(cm.exception))
+
+    def test_overlapping_scopes_clash(self):
+        row = {"id": "blm-test-statewide", "landowner": "BLM", "agency_match": "United States Bureau of Land Management", "scope": "statewide",
+               "unit_name": "x", "takeoff_landing": "Not verified", "overflight": "Not verified", "radius_m": "0"}
+        with self.assertRaises(SystemExit) as cm:
+            Fixture(extra_rows=[row]).build()
+        self.assertIn("overlapping scope", str(cm.exception))
+
+    def test_county_scope_applies_only_there(self):
+        row = {"id": "blm-test-westco", "landowner": "BLM", "agency_match": "United States Bureau of Land Management", "scope": "county:Westco",
+               "unit_name": "x", "takeoff_landing": "Not verified", "overflight": "Not verified", "radius_m": "0"}
+        fx = Fixture(extra_rows=[row]).build()
+        self.assertEqual(fx.areas["cpad-1"]["rule"], "blm-test-westco")
+
+
+class ScopeTest(unittest.TestCase):
+    def test_scopes(self):
+        self.assertIn("Marin", bm.rule_scope({"id": "x", "scope": ""}))
+        self.assertNotIn("Shasta", bm.rule_scope({"id": "x", "scope": ""}))
+        ex = bm.rule_scope({"id": "x", "scope": "norcal-ex-bay"})
+        self.assertIn("Shasta", ex)
+        self.assertNotIn("Marin", ex)
+        self.assertEqual(len(ex), 39)
+        self.assertIsNone(bm.rule_scope({"id": "x", "scope": "statewide"}))
+        with self.assertRaises(SystemExit):
+            bm.rule_scope({"id": "x", "scope": "everywhere"})
+
+
+class GeometryTest(unittest.TestCase):
+    def test_union_rejects_unmatched_outlines(self):
+        a, b = box(0, 0, 1, 1), box(1.00001, 0, 2, 1)
+        self.assertIsNone(bm.union_outline([a, b]))
+
+    def test_ring_index_matches_plain_test(self):
+        ring = WEST
+        ix = bm.RingIndex([ring])
+        for pt in [(-121.5, 40.5), (-121.99, 40.99), (-120.5, 40.5), (-121.5, 41.2)]:
+            self.assertEqual(pt in ix, bm.inside(pt, ring), pt)
+
+    def test_size_tolerance_bounded(self):
+        self.assertEqual(bm.size_tol([box(0, 0, 0.01, 0.01)]), 0.00004)
+        self.assertLessEqual(bm.size_tol([box(0, 0, 3, 3)]), 0.00015)  # ~15 m, under the 40 m near-boundary warning
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

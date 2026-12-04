@@ -23,7 +23,9 @@ function loadTiles(keys) {
   for (const k of keys) {
     if (!tileCache.has(k)) tileCache.set(k, JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8")));
     const t = tileCache.get(k);
-    for (const a of t.areas) if (!seen.has(a.id)) { seen.add(a.id); areas.push(a); }
+    // Big areas live once in tiles/s/<id>.json and are listed by id in every tile they touch (as the app loads them).
+    const shapes = (t.shapes || []).flatMap(id => JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", "s", `${id}.json`), "utf8")).areas);
+    for (const a of [...shapes, ...t.areas]) if (!seen.has(a.id)) { seen.add(a.id); areas.push(a); }
     faa.push(...t.faa);
   }
   return { areas, faa };
@@ -478,8 +480,8 @@ test("U23 codec round-trip and rejection", () => {
     base.replace("route=1~", "route=2~"), "", "route=garbage", base + "&t=notadate", base + "&w=45",
   ];
   bad.forEach((s, i) => assert.equal(RC.decode(s), null, `bad[${i}]: ${s.slice(0, 80)}`));
-  assert.equal(RC.decode(RC.encode(R([39.5, -122.16], [[39.501, -122.16, 100]])), { bbox }), null);
-  assert.ok(RC.decode(RC.encode(R([39.5, -122.16], [[39.501, -122.16, 100]]))), "bbox only applies when given");
+  assert.equal(RC.decode(RC.encode(R([35.0, -119.0], [[35.001, -119.0, 100]])), { bbox }), null); // south of every region
+  assert.ok(RC.decode(RC.encode(R([35.0, -119.0], [[35.001, -119.0, 100]]))), "bbox only applies when given");
   const r3 = R([37.44400, -122.16100], [[37.44600, -122.16300, 150], [37.44700, -122.16000, 200]]);
   const strip = x => { const { key, opts:_o, ...rest } = x; return rest; };
   assert.deepEqual(strip(RC.analyze(RC.decode(RC.encode(r3)).route, dataFor(r3), opts())), strip(RC.analyze(r3, dataFor(r3), opts())));
@@ -605,7 +607,7 @@ test("worst, legsOf, samplePoints, validate, keyOf, statusOf parity", () => {
   assert.equal(RC.validate(R([37.444, -122.161], [[37.48, -122.161, 100]]), ctx).code, "too-far");
   assert.equal(RC.validate(R([37.444, -122.161], [[37.444, -122.161, 100]]), ctx).code, "too-close");
   assert.equal(RC.validate(R([37.444, -122.161], [[37.446, -122.163, 5]]), ctx).code, "alt");
-  assert.equal(RC.validate(R([38.6, -121.4], [[38.601, -121.4, 100]]), ctx).code, "outside");
+  assert.equal(RC.validate(R([39.53, -119.81], [[39.531, -119.81, 100]]), ctx).code, "outside"); // Reno: in the NorCal box, not in California
   assert.equal(RC.validate({ ...route, wps:Array(26).fill(route.wps[0]) }, ctx).code, "too-many");
   const k1 = RC.keyOf(route, opts()), k2 = RC.keyOf(route, opts({ permission:{ launch:true, land:false } }));
   assert.notEqual(k1, k2);
@@ -673,4 +675,111 @@ test("U34 launch on a non-towered airport (HAF runway): launch row is a no unles
   assert.equal(rowOf(res, "launch").level, "no");
   assert.match(rowOf(res, "launch").title, /airport property/);
   assert.equal(rowOf(RC.analyze(route, data, opts({ permission:{ launch:true, land:false } })), "launch").level, "yes");
+});
+
+test("U35 compact auto rules in map-data.js expand to full Not verified rules (never safe)", () => {
+  const autos = Object.values(MAP.rules).filter(r => r.auto === "yes" && r.id !== "airport-property");
+  assert.ok(autos.length > 50);
+  for (const r of autos) {
+    assert.equal(r.takeoff_landing, "Not verified", r.id);
+    assert.equal(r.overflight, "Not verified", r.id);
+    assert.equal(RC.statusOf(r, NOW, NOW), "Not verified", r.id);
+    assert.ok(r.landowner, r.id);
+  }
+  assert.equal(MAP.rules.wilderness.takeoff_landing, "Prohibited");
+  assert.ok(MAP.rules.wilderness.source_url && MAP.rules.wilderness.verified_on);
+});
+
+test("U36 shared big shapes load with their tiles; a launch in designated Wilderness is a no", () => {
+  const wildTile = Object.keys(MAP.meta.tiles).find(k => JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8"))
+    .areas.some(a => a.kind === "wilderness"));
+  assert.ok(wildTile, "a tile with a Wilderness overlay");
+  const w = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${wildTile}.json`), "utf8")).areas.find(a => a.kind === "wilderness");
+  const [lon, lat] = w.pt, route = R([lat, lon], [[lat + 0.0005, lon, 100]]);
+  const res = RC.analyze(route, dataFor(route), opts());
+  assert.equal(rowOf(res, "launch").level, "no");
+  const withShapes = Object.keys(MAP.meta.tiles).filter(k => (JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8")).shapes || []).length);
+  for (const k of withShapes) {
+    const { areas } = loadTiles([k]);
+    for (const id of tileCache.get(k).shapes) assert.ok(areas.some(a => a.id === id), `${k} brings in shape ${id}`);
+  }
+});
+
+// ---------- wave-1 agency rules (real rows from data/rules.csv on synthetic land) ----------
+function sheetRules() {
+  const text = fs.readFileSync(path.join(ROOT, "data", "rules.csv"), "utf8"), rows = [];
+  let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  const [head, ...body] = rows.filter(r => r.length > 1);
+  return Object.fromEntries(body.map(r => { const o = Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])); return [o.id, o]; }));
+}
+const SHEET = sheetRules();
+const landArea = (id, rule, ring, kind = "park") => ({ id, name:id, rule, kind, owner:"", outer:[ring], inner:[], pt:centroid(ring) });
+const RECENT = new Date("2026-12-10T19:00:00Z");
+
+test("U37 Wilderness overlay always wins over the Forest Service 'Permitted' outside-Wilderness rule", () => {
+  const usfs = SHEET["usfs-norcal"], wild = SHEET["wilderness"];
+  assert.ok(usfs && wild, "usfs-norcal and wilderness rows exist");
+  assert.equal(usfs.takeoff_landing, "Permitted");
+  assert.equal(wild.takeoff_landing, "Prohibited");
+  const rules = { "usfs-norcal":usfs, wilderness:wild };
+  const forest = landArea("nf", "usfs-norcal", square(0, 0, 3000)), wa = landArea("wa", "wilderness", square(500, 0, 400), "wilderness");
+  const t = { now:RECENT, t:RECENT };
+  // Launch inside the Wilderness (inside the forest too): a no, whichever order the areas come in.
+  for (const areas of [[forest, wa], [wa, forest]]) {
+    const res = RC.analyze(R(ll(500, 0), [[...ll(520, 0), 100]]), synthData({ rules, areas }), opts(t));
+    assert.equal(rowOf(res, "launch").level, "no", "launch in Wilderness");
+    assert.notEqual(res.level, "yes");
+  }
+  // Outside the Wilderness, the forest rule decides (and is not a "no").
+  const out = RC.analyze(R(ll(-2000, 0), [[...ll(-1980, 0), 100]]), synthData({ rules, areas:[forest, wa] }), opts(t));
+  assert.notEqual(rowOf(out, "launch").level, "no");
+  // A route that lands in the Wilderness is a no for the landing.
+  const land = RC.analyze(R(ll(-2000, 0), [[...ll(-1500, 0), 100]], ll(500, 0)), synthData({ rules, areas:[forest, wa] }), opts(t));
+  assert.equal(rowOf(land, "landing").level, "no");
+});
+
+test("U38 nps-norcal: overflight 'Not restricted' never makes a launch on NPS land allowed", () => {
+  const nps = SHEET["nps-norcal"];
+  assert.ok(nps, "nps-norcal row exists");
+  assert.equal(nps.takeoff_landing, "Prohibited");
+  const rules = { "nps-norcal":nps }, park = landArea("np", "nps-norcal", square(0, 0, 1000));
+  const t = { now:RECENT, t:RECENT };
+  const inside = RC.analyze(R(ll(0, 0), [[...ll(50, 0), 100]]), synthData({ rules, areas:[park] }), opts(t));
+  assert.equal(rowOf(inside, "launch").level, "no");
+  assert.equal(inside.level, "no");
+  assert.equal(RC.statusOf(nps, RECENT, RECENT), "Prohibited");
+  // Launch outside, fly over the park and come back: no launch/landing "no" from NPS, and the answer is never a plain
+  // "yes" for the NPS land itself (only the fly-over display uses the overflight value).
+  const over = RC.analyze(R(ll(-1500, 0), [[...ll(1500, 0), 100]]), synthData({ rules, areas:[park] }), opts(t));
+  assert.notEqual(rowOf(over, "launch").level, "no");
+});
+
+test("U39 FAA airport points expand to a 1 km stand-in on load and still give the uncontrolled-airport advisory", () => {
+  const faaApts = (MAP.uncontrolled_airports || []).filter(a => a.pt);
+  if (!faaApts.length) return; // Bay-only build: every advisory airport has an OSM outline
+  for (const a of faaApts) {
+    assert.equal(a.outer[0].length, 25, a.name);
+    assert.ok(a.bbox[0] < a.pt[0] && a.pt[0] < a.bbox[2] && a.bbox[1] < a.pt[1] && a.pt[1] < a.bbox[3], a.name);
+  }
+  // A launch 1.5 km east of an FAA-point airport (outside the 1 km stand-in, inside the 3 km advisory) with no grid cell.
+  for (const a of faaApts.slice(0, 40)) {
+    const lat = a.pt[1], lon = a.pt[0] + 1500 / (111320 * Math.cos(lat * Math.PI / 180));
+    const route = R([lat, lon], [[lat + 0.0005, lon, 100]]);
+    const data = dataFor(route, { uncontrolledAirports:MAP.uncontrolled_airports });
+    if (data.faa.some(c => G.cellAt([lon, lat], [c]))) continue;
+    const c = rowOf(RC.analyze(route, data, opts()), "ceiling");
+    assert.equal(c.level, "cond", a.name);
+    assert.match(c.title, /Uncontrolled airspace/);
+    return;
+  }
+  assert.fail("no FAA-point airport without a grid cell nearby to test");
 });

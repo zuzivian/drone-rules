@@ -1,0 +1,103 @@
+{
+ "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04).",
+ "rows": {
+  "sp-seacliff-state-beach": {
+   "drop": true,
+   "why": "duplicate of the existing sp-seacliff designated-field spot row; as a unit_match row it would have made the whole beach Permitted instead of the one field"
+  },
+  "sp-sonoma-mendocino-coast-district": {
+   "drop_units": [
+    "Sonoma Coast State Park",
+    "Armstrong Redwoods State Natural Reserve"
+   ],
+   "rename_units": {
+    "Point Cabrillo Light Station State Historic Park": "Point Cabrillo Light Station"
+   },
+   "why": "Sonoma Coast and Armstrong Redwoods already covered by Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer: Prohibited); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
+   "set": {
+    "agency_match": "*"
+   }
+  },
+  "sp-santa-cruz-district": {
+   "drop_units": [
+    "Castle Rock State Park",
+    "Portola Redwoods State Park",
+    "Big Basin Redwoods State Park",
+    "Montara State Beach",
+    "Half Moon Bay State Beach",
+    "San Gregorio State Beach",
+    "Pomponio State Beach",
+    "Pescadero State Beach",
+    "Butano State Park",
+    "Año Nuevo State Park"
+   ],
+   "rename_units": {
+    "Castro Adobe State Park": "Rancho San Andrés Castro Adobe"
+   },
+   "why": "dropped units already covered by Bay rows (sp-castle-rock, sp-portola-redwoods, sp-big-basin, sp-montara, sp-half-moon-bay, sp-san-gregorio, sp-pomponio, sp-pescadero, sp-butano, sp-ano-nuevo), all Prohibited; district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
+   "set": {
+    "agency_match": "*"
+   }
+  },
+  "sp-sierra-district": {
+   "rename_units": {
+    "Ed Z'berg Sugar Pine Point State Park": "Ed Z'Berg Sugar Pine Point State Park",
+    "Plumas Eureka State Park": "Plumas-Eureka State Park"
+   },
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "sp-northern-buttes-district": {
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "whiskeytown-norcal": {
+   "rename_units": {
+    "Whiskeytown National Recreation Area": "Whiskeytown-Shasta-Trinity National Recreation Area"
+   },
+   "why": "CPAD unit name; only the NPS-held (Whiskeytown) part maps, the USFS Shasta and Trinity units stay under usfs-norcal"
+  },
+  "cdfw-ecological-reserves-norcal": {
+   "set": {
+    "scope": "",
+    "unit_match": "Alkali Sink Ecological Reserve | Allensworth Ecological Reserve | Apricum Hill Ecological Reserve | Big Table Mountain Ecological Reserve | Blue Ridge Ecological Reserve | Boggs Lake Ecological Reserve | Bonny Doon Ecological Reserve | Butler Slough Ecological Reserve | Butte Creek Canyon Ecological Reserve | Butte Creek House Ecological Reserve | By Day Creek Ecological Reserve | China Point Ecological Reserve | Clover Creek Ecological Reserve | Corral Hollow Ecological Reserve | Cosumnes River Ecological Reserve | Dales Lake Ecological Reserve | Del Monte Dunes Ecological Reserve | Elkhorn Slough Ecological Reserve | Fall River Mills Ecological Reserve | Fish Slough Ecological Reserve | Indian Joe Spring Ecological Reserve | Indian Joe Springs Ecological Reserve, Expansion 1 | Joshua Creek Canyon Ecological Reserve | Kaweah Ecological Reserve | Kerman Ecological Reserve | Leek Springs Ecological Reserve | Limestone Salamander Ecological Reserve | Little Butte Ecological Reserve | Little Red Mountain Ecological Reserve | Loch Lomond Vernal Pool Ecological Reserve | Macklin Creek Ecological Reserve | Mattole River Ecological Reserve | Moro Cojo Ecological Reserve | North Table Mountain Ecological Reserve | Owl Creek Ecological Reserve | Panoche Hills Ecological Reserve | Phoenix Field Ecological Reserve | Pine Hill Ecological Reserve | Pleasant Valley Ecological Reserve | Quail Hollow Ecological Reserve | River Spring Lakes Ecological Reserve | Saline Valley Ecological Reserve | San Joaquin River Ecological Reserve | Santa Cruz Long-Toed Salamander Ecological Reserve | Springville Ecological Reserve | Stone Corral Ecological Reserve | Stone Ridge Ecological Reserve | Table Bluff Ecological Reserve | Tecopa Ecological Reserve | Thomes Creek Ecological Reserve | Vernalis Ecological Reserve | Watsonville Slough Ecological Reserve | Woodbridge Ecological Reserve | Yorkville Ecological Reserve"
+   },
+   "why": "same agency and scope as cdfw-wildlife-areas-norcal (both Permit needed, same 14 CCR text) would clash; scoped to the 54 CDFW units named '... Ecological Reserve' in the 39 non-Bay counties (from CPAD), as the Bay row cdfw-ecological-reserves does"
+  },
+  "usbr-norcal": {
+   "set": {
+    "overflight": "Not verified"
+   },
+   "why": "the quoted 43 CFR 423.41 text only defers to special-use-area restrictions; the row's own flags say the drone provision was removed in 2023, so a blanket 'Permit needed' for flying over is not supported (Not verified is still never shown as allowed)"
+  },
+  "sp-monterey-district": {
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "sp-north-coast-redwoods-district": {
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "sp-gold-fields-prairie-city-svra": {
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "county-santa-cruz-parks": {
+   "set": {
+    "confidence": "medium"
+   },
+   "why": "cited to the parks department's picnic-rental terms, not an ordinance"
+  }
+ },
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04; quoted 43 CFR 423.41 text removed in 2023)."
+}

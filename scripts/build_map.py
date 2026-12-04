@@ -1,25 +1,36 @@
-"""Build the Bay Area map data: app/map-data.js (index) + app/tiles/*.json (geometry, loaded on demand) + app/search.json.
+"""Build the map data for the active coverage region (data/regions.json):
+app/map-data.js (index) + app/tiles/*.json (geometry by 0.2-degree tile, loaded on demand)
++ app/tiles/s/*.json (big shapes, stored once and referenced by every tile they touch) + the search index.
 
-Inputs (fetched once, see NOTES.md for the queries):
-  data/raw/cpad_holdings.geojson  CPAD 2026a holdings (GreenInfo Network): public parks/open space with owning agency
-  data/raw/stanford_lands.geojson Santa Clara County "Government Jurisdictions On Stanford Lands" (union = all Stanford lands)
-  data/raw/osm_paloalto.json      OpenStreetMap: city limits, airport, and named parks that CPAD lacks
-  data/raw/faa_uasfm.geojson      FAA UAS Facility Map grid (LAANC ceilings)
-  data/rules.csv                  the sheet; each map area points at a rule row by id
+Inputs (data/raw, fetched by scripts/weekly.py fetch; file names per region in data/regions.json):
+  cpad       CPAD holdings (GreenInfo Network): public parks/open space with owning agency and county
+  counties   Census TIGERweb county outlines (the coverage test uses their union)
+  faa        FAA UAS Facility Map grid (LAANC ceilings)
+  nsufr      FAA National Security UAS Flight Restrictions
+  airports   OpenStreetMap aerodromes
+  wilderness federal Wilderness boundaries (optional; CPAD federal units named "... Wilderness" are used too)
+  stanford_lands.geojson, osm_paloalto.json: Stanford lands and the Palo Alto OSM park fallback
+  data/rules.csv  the sheet; each map area points at a rule row by id. Agency-wide rows apply only inside their
+                  `scope` (empty = the nine Bay Area counties, where they were researched).
 
-Usage: python3 -I scripts/build_map.py
+Usage: python3 -I scripts/build_map.py [--region bay|norcal]
+Exits non-zero if a size budget in data/regions.json is exceeded, so the weekly job does not deploy.
 """
 import csv
+import gzip
 import json
 import math
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 BBOX = [-122.24, 37.33, -122.09, 37.50]      # Palo Alto prototype area: OSM named-park fallback only
-BAY_BBOX = [-123.65, 36.88, -121.20, 38.87]  # nine Bay Area counties
+REGIONS = json.loads((ROOT / "data" / "regions.json").read_text())
 TILE = 0.2                                   # degrees; the app computes the same tile keys
+SHAPE_MIN_TILES = 5                          # areas touching this many tiles are stored once, in tiles/s/<id>.json
+WILDERNESS_RULE = "wilderness"
 tile_key = lambda x, y: f"{math.floor((x + 180) / TILE)}_{math.floor((y + 90) / TILE)}"
 
 CITY_RULE = {
@@ -160,9 +171,158 @@ def in_bbox(ring):
     return max(xs) >= BBOX[0] and min(xs) <= BBOX[2] and max(ys) >= BBOX[1] and min(ys) <= BBOX[3]
 
 
+def size_tol(rings):
+    """Simplification tolerance by size: ~4 m for parks, up to ~15 m for areas spanning tens of km (national forests).
+    Always well under the 40 m near-boundary warning, so a point that flips sides gets the 'near a boundary' caution."""
+    pts = [p for r in rings for p in r]
+    if not pts:
+        return 0.00004
+    xs, ys = zip(*pts)
+    diag = math.hypot(max(xs) - min(xs), max(ys) - min(ys))
+    return 0.00004 if diag < 0.1 else 0.0001 if diag < 0.5 else 0.00015
+
+
 def area_rec(id, name, rule, outer, inner, src, kind="park", owner="", access="", city=""):
+    tol = size_tol(outer)
     return {"id": id, "name": name, "rule": rule, "kind": kind, "owner": owner, "access": access, "city": city,
-            "outer": [simplify(r) for r in outer], "inner": [simplify(r) for r in inner], "geom_source": src}
+            "outer": [simplify(r, tol) for r in outer], "inner": [simplify(r, tol) for r in inner], "geom_source": src}
+
+
+# ---------------------------------------------------------------- regions, raw files, scopes
+def region(name=None):
+    name = name or REGIONS["active"]
+    if name not in REGIONS["regions"]:
+        raise SystemExit(f"unknown region {name!r} (data/regions.json has {sorted(REGIONS['regions'])})")
+    return dict(REGIONS["regions"][name], id=name)
+
+
+def load_raw(name):
+    """data/raw/<name>, gunzipped if it ends in .gz. None if the region has no such input."""
+    if not name:
+        return None
+    path = RAW / name
+    if not path.exists():
+        raise SystemExit(f"missing data/raw/{name}: run python3 -I scripts/weekly.py fetch (region {REGIONS['active']})")
+    return json.loads(gzip.decompress(path.read_bytes()) if name.endswith(".gz") else path.read_bytes())
+
+
+def rule_scope(r):
+    """Counties an agency-wide rule applies in (None = everywhere). Empty scope = the Bay counties it was researched for."""
+    s = (r.get("scope") or "").strip()
+    if s in ("", "bay"):
+        return frozenset(REGIONS["regions"]["bay"]["counties"])
+    if s == "norcal-ex-bay":  # the Northern California counties outside the Bay (where Bay-scoped rows already exist)
+        return frozenset(REGIONS["regions"]["norcal"]["counties"]) - frozenset(REGIONS["regions"]["bay"]["counties"])
+    if s == "statewide":
+        return None
+    if s in REGIONS["regions"]:
+        return frozenset(REGIONS["regions"][s]["counties"])
+    if s.startswith("county:"):
+        return frozenset(c.strip() for c in s[7:].split("|") if c.strip())
+    raise SystemExit(f"rules.csv {r['id']}: bad scope {s!r} (use bay, norcal, norcal-ex-bay, statewide or county:A|B)")
+
+
+def agency_rule(entries, county):
+    """entries: [(scope, rule id)] for one agency. The rule whose scope holds this county, or None."""
+    return next((rid for sc, rid in entries if sc is None or county in sc), None)
+
+
+# ---------------------------------------------------------------- coverage outline (union of county polygons)
+def signed_area(ring):
+    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:])) / 2
+
+
+def union_outline(rings):
+    """Outline of the union of edge-matched polygons (TIGER county outlines share exact vertices along borders):
+    edges used by exactly one polygon are the outside; chain them into rings. Returns None if the input isn't
+    edge-matched (e.g. generalized per county), so the caller can fall back to the separate outlines."""
+    from collections import Counter, defaultdict
+    key = lambda a, b: (a, b) if a <= b else (b, a)
+    rings = [[tuple(p) for p in r] for r in rings]
+    count = Counter(key(a, b) for r in rings for a, b in zip(r, r[1:]) if a != b)
+    if sum(1 for v in count.values() if v > 1) < 0.01 * len(count):
+        return None  # outlines don't share vertices (generalized separately): no real union possible
+    nxt = defaultdict(list)
+    for r in rings:
+        for a, b in zip(r, r[1:]):
+            if a != b and count[key(a, b)] == 1:
+                nxt[a].append(b)
+    out = []
+    while nxt:
+        start = next(iter(nxt))
+        ring, cur = [start], start
+        while True:
+            nb = nxt.get(cur)
+            if not nb:
+                break
+            b = nb.pop()
+            if not nb:
+                del nxt[cur]
+            ring.append(b)
+            cur = b
+            if cur == start:
+                break
+        if len(ring) >= 4 and ring[0] == ring[-1]:
+            out.append([list(p) for p in ring])
+    total = sum(abs(signed_area(r)) for r in rings)
+    got = sum(signed_area(r) for r in out)
+    sign = 1 if sum(signed_area(r) for r in rings) >= 0 else -1
+    if not out or abs(sign * got - total) > 0.005 * total:
+        return None
+    return out
+
+
+class RingIndex:
+    """Fast point-in-polygon for big outlines: edges bucketed by latitude band, ray cast to the east."""
+    def __init__(self, rings, band=0.05):
+        self.band, self.b = band, {}
+        for r in rings:
+            for (x1, y1), (x2, y2) in zip(r, r[1:]):
+                for k in range(math.floor(min(y1, y2) / band), math.floor(max(y1, y2) / band) + 1):
+                    self.b.setdefault(k, []).append((x1, y1, x2, y2))
+
+    def __contains__(self, pt):
+        x, y = pt
+        c = False
+        for x1, y1, x2, y2 in self.b.get(math.floor(y / self.band), ()):
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                c = not c
+        return c
+
+
+def wilderness_features(reg, cpad_feats):
+    """[(name, agency, outer, inner, source)] for designated federal Wilderness: the federal boundary layer if the region
+    has one, plus CPAD federal units named '... Wilderness' that the layer doesn't already cover."""
+    out, seen = [], set()
+    norm = lambda s: re.sub(r"[^a-z]+", " ", (s or "").lower().replace("wilderness", "")).strip()
+    data = load_raw(reg["raw"].get("wilderness"))
+    first_src = {}
+    for f in (data or {}).get("features", []):
+        q = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
+        nm = norm(next((str(q[k]) for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if q.get(k)), ""))
+        first_src.setdefault(nm, q.get("_src", 0))
+    for f in (data or {}).get("features", []):
+        q = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
+        nm = norm(next((str(q[k]) for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if q.get(k)), ""))
+        if q.get("_src", 0) != first_src.get(nm, 0):
+            continue  # the same Wilderness from a second layer
+        p, g = {k.lower(): v for k, v in (f.get("properties") or {}).items()}, f.get("geometry")
+        if not g:
+            continue
+        name = next((str(p[k]).strip() for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if p.get(k)), "Wilderness")
+        if "wilderness" not in name.lower():
+            name += " Wilderness"
+        agency = next((p[k] for k in ("agency", "adminagency", "managing_agency", "agency_name", "agencyname") if p.get(k)), "")
+        o, i = geojson_rings(g)
+        out.append((name, agency, o, i, "Federal Wilderness boundary (National Wilderness Preservation System)"))
+        seen.add(norm(name))
+    for f in cpad_feats:
+        p, g = f["properties"], f["geometry"]
+        nm = p.get("UNIT_NAME") or ""
+        if g and p.get("AGNCY_LEV") == "Federal" and nm.endswith(" Wilderness") and norm(nm) not in seen:
+            o, i = geojson_rings(g)
+            out.append((nm, p["AGNCY_NAME"], o, i, f"CPAD holding {p['HOLDING_ID']} (unit named as a designated Wilderness)"))
+    return out
 
 
 def rule_history(path="data/rules.csv"):
@@ -221,60 +381,151 @@ AIRPORT_RULE = {"id": "airport-property", "landowner": "Airport operator", "unit
                 "lat": "", "lon": "", "radius_m": "0", "closed_dates": "", "spot": "", "auto": "yes"}
 
 
-def main():
+def compact_rule(r):
+    """Auto (unresearched) rules repeat the same text; the index stores only what differs and map-data.js expands it."""
+    if r.get("auto") != "yes" or r["id"] == "airport-property":
+        return r
+    keep = {k: r[k] for k in ("id", "landowner", "unit_name", "jurisdiction_type", "flags") if r.get(k)}
+    if keep.get("unit_name") == f"{r.get('landowner')} land":
+        del keep["unit_name"]  # the loader rebuilds it
+    if keep.get("flags") == "We haven't researched this landowner's drone rule yet.":
+        del keep["flags"]
+    keep["auto"] = "yes"
+    return keep
+
+
+AUTO_EXPAND = ("(function(){var d={takeoff_landing:'Not verified',overflight:'Not verified',overflight_note:'',permit_path:'Ask the landowner.',"
+               "contact:'',source_url:'',section_cite:'',quote:'',verified_on:'',confidence:'low',flags:\"We haven't researched this landowner's drone rule yet.\","
+               "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){for(var f in d)"
+               "{if(!(f in R[k]))R[k][f]=d[f];}if(!R[k].unit_name)R[k].unit_name=R[k].landowner+' land';}}"
+               # FAA airport points: the 1 km stand-in circle (24 points) and its bbox are built here, not shipped.
+               "(window.MAP.uncontrolled_airports||[]).forEach(function(a){if(!a.pt||a.outer)return;var la=a.pt[1],lo=a.pt[0],"
+               "dy=a.r/111320,dx=a.r/(111320*Math.cos(la*Math.PI/180)),o=[];for(var i=0;i<24;i++){var t=2*Math.PI*i/24;"
+               "o.push([+(lo+dx*Math.cos(t)).toFixed(6),+(la+dy*Math.sin(t)).toFixed(6)]);}o.push(o[0]);a.outer=[o];"
+               "a.bbox=[+(lo-dx).toFixed(5),+(la-dy).toFixed(5),+(lo+dx).toFixed(5),+(la+dy).toFixed(5)];});})();\n")
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    reg = region(argv[argv.index("--region") + 1] if "--region" in argv else None)
+    raw, budgets = reg["raw"], REGIONS["budgets"]
     rows = list(csv.DictReader(open(ROOT / "data" / "rules.csv", newline="")))
     rules = {r["id"]: r for r in rows}
+    if WILDERNESS_RULE not in rules:
+        raise SystemExit(f"rules.csv needs the '{WILDERNESS_RULE}' row (designated Wilderness overlay)")
     by_unit, by_agency, clashes = {}, {}, []
+    by_unit_any = {}  # agency_match "*": the unit's rule applies to every holding with that UNIT_NAME, whoever holds it
+                      # (CPAD splits a state park unit across fee owners: Forest Service, State Lands, DWR ...)
     for r in rows:
         if r.get("spot") == "yes" and not r.get("unit_match"):
             continue  # a designated spot covers its own circle only, never a whole agency's land
+        units = [u.strip() for u in r.get("unit_match", "").split("|") if u.strip()]
+        scope = rule_scope(r)
         for ag in filter(None, (x.strip() for x in r.get("agency_match", "").split("|"))):
-            units = [u.strip() for u in r.get("unit_match", "").split("|") if u.strip()]
-            for key, table in ([((ag, u), by_unit) for u in units] or [(ag, by_agency)]):
-                if key in table and table[key] != r["id"]:
-                    clashes.append(f"{key}: {table[key]} vs {r['id']}")
-                table[key] = r["id"]
+            if ag == "*":
+                if not units:
+                    raise SystemExit(f"rules.csv {r['id']}: agency_match '*' needs unit_match")
+                for u in units:
+                    if u in by_unit_any and by_unit_any[u] != r["id"]:
+                        clashes.append(f"('*', {u!r}): {by_unit_any[u]} vs {r['id']}")
+                    by_unit_any[u] = r["id"]
+                continue
+            for u in units:  # a named unit is one place: its rule applies wherever that unit is
+                if (ag, u) in by_unit and by_unit[(ag, u)] != r["id"]:
+                    clashes.append(f"{(ag, u)}: {by_unit[(ag, u)]} vs {r['id']}")
+                by_unit[(ag, u)] = r["id"]
+            if not units:
+                for sc, other in by_agency.get(ag, []):
+                    if other != r["id"] and (sc is None or scope is None or sc & scope):
+                        clashes.append(f"{ag}: {other} vs {r['id']} (overlapping scope)")
+                by_agency.setdefault(ag, []).append((scope, r["id"]))
     if clashes:
-        raise SystemExit("Two rules claim the same land (fix agency_match/unit_match in rules.csv):\n  " + "\n  ".join(clashes))
+        raise SystemExit("Two rules claim the same land (fix agency_match/unit_match/scope in rules.csv):\n  " + "\n  ".join(clashes))
     areas, auto = [], {}
 
-    # 1. CPAD: every public holding in the nine counties, with its owning agency.
+    # Coverage: the union of the region's county outlines (falls back to the separate outlines if they aren't edge-matched).
+    county_feats = [f for f in load_raw(raw["counties"])["features"] if f["properties"].get("BASENAME") in reg["counties"]]
+    missing_c = sorted(set(reg["counties"]) - {f["properties"]["BASENAME"] for f in county_feats})
+    if missing_c:
+        raise SystemExit(f"county outlines missing for {missing_c}")
+    c_outer = [r for f in county_feats for r in geojson_rings(f["geometry"])[0]]
+    union = union_outline(c_outer)
+    if union:
+        coverage = [{"name": reg["label"], "outer": [simplify(r, 0.0002) for r in union]}]
+    else:
+        coverage = [{"name": f["properties"]["BASENAME"], "outer": geojson_rings(f["geometry"])[0]} for f in county_feats]
+    cov_rings = [r for c in coverage for r in c["outer"]]
+    # Same test as the app: inside if any ring contains the point (union leftovers such as slivers between generalized
+    # county outlines then count as covered, and islands count too).
+    cov_idx = [RingIndex([r]) for r in cov_rings]
+    cov_index = type("AnyRing", (), {"__contains__": lambda self, pt: any(pt in ix for ix in cov_idx)})()
+    xs = [p[0] for r in cov_rings for p in r]
+    ys = [p[1] for r in cov_rings for p in r]
+    bbox = [round(min(xs) - 0.01, 2), round(min(ys) - 0.01, 2), round(max(xs) + 0.01, 2), round(max(ys) + 0.01, 2)]
+    in_cov = lambda pt: bbox[0] <= pt[0] <= bbox[2] and bbox[1] <= pt[1] <= bbox[3] and pt in cov_index
+
+    cov_sample = [q for r in cov_rings for q in r[::10]]
+
+    def touches_cov(rings, margin=0.02):
+        """Generous test: a vertex or the bbox center is inside the coverage, or the coverage outline passes near the bbox."""
+        pts = [p for r in rings for p in r]
+        if not pts:
+            return False
+        bx = [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+        if any(in_cov(p) for p in pts[:: max(1, len(pts) // 50)]) or in_cov(((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2)):
+            return True
+        return any(bx[0] - margin <= x <= bx[2] + margin and bx[1] - margin <= y <= bx[3] + margin for x, y in cov_sample)
+
+    # 1. CPAD: every public holding in the region's counties, with its owning agency.
+    cpad_feats = [f for f in load_raw(raw["cpad"])["features"] if f.get("geometry") and (f["properties"].get("COUNTY") or "") in reg["counties"]]
     cpad_rings = []
-    for f in json.load(open(RAW / "cpad_bay.geojson"))["features"]:
+    for f in cpad_feats:
         p, g = f["properties"], f["geometry"]
-        if not g:
-            continue
         outer, inner = geojson_rings(g)
-        ag, unit = p["AGNCY_NAME"], p["UNIT_NAME"]
-        rid = by_unit.get((ag, unit)) or by_agency.get(ag)
+        ag, unit, county = p["AGNCY_NAME"], p["UNIT_NAME"], p.get("COUNTY") or ""
+        rid = by_unit.get((ag, unit)) or by_unit_any.get(unit) or agency_rule(by_agency.get(ag, []), county)
         if not rid:
             ar = auto.setdefault(ag, auto_rule(ag, p.get("AGNCY_LEV")))
             rid = ar["id"]
         access = {"No Public Access": "CPAD lists no public access.", "Restricted Access": "CPAD lists restricted access."}.get(p["ACCESS_TYP"], "")
         rec = area_rec(f"cpad-{p['HOLDING_ID']}", unit, rid, outer, inner, f"CPAD holding {p['HOLDING_ID']} (GreenInfo Network)",
-                       owner=ag, access=access, city=p.get("CITY") or p.get("COUNTY") or "")
-        rec["county"] = p.get("COUNTY") or ""
+                       owner=ag, access=access, city=p.get("CITY") or county)
+        rec["county"] = county
         areas.append(rec)
         cpad_rings += [(r, ring_bbox(r)) for r in outer]
 
+    # 1b. Designated federal Wilderness: no takeoff or landing (Wilderness Act). Drawn and decided like any other area;
+    # the most restrictive area wins, so it overrides an agency-wide "Permitted" (e.g. BLM, Forest Service) underneath.
+    for n, (name, agency, outer, inner, src) in enumerate(wilderness_features(reg, cpad_feats)):
+        if not touches_cov(outer):
+            continue
+        areas.append(area_rec(f"wild-{slug(name)}-{n}", name, WILDERNESS_RULE, outer, inner, src, kind="wilderness", owner=agency))
+
     # 2. Stanford University lands (all jurisdictions), as one area.
-    st_outer, st_inner = [], []
-    for f in json.load(open(RAW / "stanford_lands.geojson"))["features"]:
-        o, i = geojson_rings(f["geometry"])
-        st_outer += o
-        st_inner += i
-    areas.append(area_rec("stanford-lands", "Stanford University lands", "stanford", st_outer, st_inner,
-                          "Santa Clara County Planning, Government Jurisdictions On Stanford Lands (2023)", owner="Stanford University"))
+    if "Santa Clara" in reg["counties"]:
+        st_outer, st_inner = [], []
+        for f in json.load(open(RAW / "stanford_lands.geojson"))["features"]:
+            o, i = geojson_rings(f["geometry"])
+            st_outer += o
+            st_inner += i
+        areas.append(area_rec("stanford-lands", "Stanford University lands", "stanford", st_outer, st_inner,
+                              "Santa Clara County Planning, Government Jurisdictions On Stanford Lands (2023)", owner="Stanford University"))
+    else:
+        st_outer = []
 
     # 3. Airports (OSM aerodromes), and in the Palo Alto prototype area, named OSM parks CPAD lacks.
     in_cpad = lambda pt: any(b[0] <= pt[0] <= b[2] and b[1] <= pt[1] <= b[3] and inside(pt, r) for r, b in cpad_rings)
-    for el in json.load(open(RAW / "osm_bay_airports.json"))["elements"]:
+    # Airports within ~5 km of the coverage too: their property is drawn, and an uncontrolled one still gets its advisory
+    # for spots just inside the line.
+    # OSM airport outlines: the region's own file, else its fallback (e.g. the Bay file while the NorCal Overpass fetch fails).
+    apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and (RAW / n).exists()), raw.get("airports"))
+    airports = [el for el in load_raw(apt_file)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    for el in airports:
         outer, inner = osm_rings(el)
         name = el.get("tags", {}).get("name", "Airport")
-        if outer:
-            areas.append(area_rec(f"osm-{el['type'][0]}{el['id']}", name, "pao-airport" if name == "Palo Alto Airport" else "airport-property",
-                                  outer, inner, f"OpenStreetMap {el['type']}/{el['id']}", kind="airport", owner=el.get("tags", {}).get("operator", "")))
-    osm = json.load(open(RAW / "osm_paloalto.json"))["elements"]
+        areas.append(area_rec(f"osm-{el['type'][0]}{el['id']}", name, "pao-airport" if name == "Palo Alto Airport" else "airport-property",
+                              outer, inner, f"OpenStreetMap {el['type']}/{el['id']}", kind="airport", owner=el.get("tags", {}).get("operator", "")))
+    osm = json.load(open(RAW / "osm_paloalto.json"))["elements"] if "Santa Clara" in reg["counties"] else []
     cities = [(el["tags"]["name"], r) for el in osm if el["tags"].get("admin_level") == "8" for r in osm_rings(el)[0]]
     city_at = lambda pt: next((n for n, r in cities if inside(pt, r)), "")
     for el in osm:
@@ -314,11 +565,14 @@ def main():
     if missing:
         raise SystemExit(f"rules.csv is missing rule ids: {missing}")
 
-    # FAA facility map grid (LAANC ceilings)
+    # FAA facility map grid (LAANC ceilings), cells whose center is in the coverage (or within one cell of it).
     grid, eff = [], set()
-    for f in json.load(open(RAW / "faa_uasfm_bay.geojson"))["features"]:
+    for f in load_raw(raw["faa"])["features"]:
         p = f["properties"]
         xs, ys = zip(*f["geometry"]["coordinates"][0])
+        c = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+        if not any(in_cov((c[0] + dx, c[1] + dy)) for dx in (-0.02, 0, 0.02) for dy in (-0.02, 0, 0.02)):
+            continue
         apts = [p.get(f"APT{i}_FAAID") for i in range(1, 6) if p.get(f"APT{i}_FAAID")]
         air = sorted({p.get(f"AIRSPACE_{i}") for i in range(1, 6) if p.get(f"AIRSPACE_{i}")})
         grid.append([round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5), p["CEILING"], "/".join(apts), "/".join(air)])
@@ -327,10 +581,8 @@ def main():
     # Airports in uncontrolled airspace: no FAA grid cell touches the airport. The legal test is airspace class
     # (LAANC/authorization only in controlled airspace), not distance from an airport; these get an advisory, not a "no".
     uncontrolled_apts = []
-    for el in json.load(open(RAW / "osm_bay_airports.json"))["elements"]:
+    for el in airports:
         outer, _ = osm_rings(el)
-        if not outer:
-            continue
         xs = [q[0] for r in outer for q in r]
         ys = [q[1] for r in outer for q in r]
         if any(c[0] <= max(xs) and c[2] >= min(xs) and c[1] <= max(ys) and c[3] >= min(ys) for c in grid):
@@ -340,37 +592,86 @@ def main():
                                   "outer": [simplify(r, 0.0002) for r in outer],
                                   "bbox": [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]})
 
+    # FAA airport reference points for airports with no OSM outline (outside the OSM file's area, or missing from OSM):
+    # only for the advisory, never as airport property. A 1 km circle around the reference point stands in for the field,
+    # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
+    faa_pts, warnings = 0, []
+    faa_apt = raw.get("faa_airports")
+    if faa_apt and not (RAW / faa_apt).exists():
+        # Non-fatal: one flaky upstream must not block the tiles. Without it, non-towered airports outside the OSM airport
+        # file get no advisory, so the region must not be made active until this file exists (see sizes.json warnings).
+        warnings.append(f"missing data/raw/{faa_apt}: no uncontrolled-airport advisory outside {apt_file}")
+        print("WARNING:", warnings[-1], file=sys.stderr)
+        faa_apt = None
+    for f in (load_raw(faa_apt) or {}).get("features", []) if faa_apt else []:
+        p = {k.upper(): v for k, v in (f.get("properties") or {}).items()}
+        g = f.get("geometry") or {}
+        if g.get("type") != "Point":
+            continue
+        lon, lat = g["coordinates"][:2]
+        kind = str(p.get("TYPE_CODE") or p.get("FAC_TYPE") or "AD").upper()
+        if kind not in ("AD", "AIRPORT", "UL", "ULTRALIGHT", "GL", "GLIDERPORT") or "CLOSED" in str(p.get("OPERSTATUS") or "").upper():
+            continue
+        if not touches_cov([[[lon, lat]]], margin=0.05):
+            continue
+        ring = circle(lat, lon, 1000)
+        xs, ys = [q[0] for q in ring], [q[1] for q in ring]
+        bb = [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]
+        near_osm = any(min(q[0] for r in osm_rings(el)[0] for q in r) - 0.01 <= lon <= max(q[0] for r in osm_rings(el)[0] for q in r) + 0.01 and
+                       min(q[1] for r in osm_rings(el)[0] for q in r) - 0.01 <= lat <= max(q[1] for r in osm_rings(el)[0] for q in r) + 0.01
+                       for el in airports)
+        if near_osm or any(c[0] <= bb[2] and c[2] >= bb[0] and c[1] <= bb[3] and c[3] >= bb[1] for c in grid):
+            continue  # already listed from its OSM outline, or in controlled airspace (the FAA grid decides there)
+        uncontrolled_apts.append({"name": str(p.get("NAME") or "Airport").title(), "code": str(p.get("IDENT") or p.get("ICAO_ID") or ""),
+                                  "pt": [round(lon, 5), round(lat, 5)], "r": 1000, "src": "FAA airport reference point (1 km stand-in, advisory only)"})
+        faa_pts += 1
+
     # Federal cautions: static event TFRs (data/cautions.json) plus FAA National Security UAS Flight Restrictions.
+    # Kept in the index (never in tiles), so a federal no-fly area is known before any tile loads.
     cautions = json.load(open(ROOT / "data" / "cautions.json"))
-    for f in json.load(open(RAW / "faa_nsufr_bay.geojson"))["features"]:
+    for f in load_raw(raw["nsufr"])["features"]:
         p = f["properties"]
         outer, inner = geojson_rings(f["geometry"])
+        if not touches_cov(outer, margin=0.05):
+            continue
         site = p["FAA_ID"].split("-DOD-")[-1].replace("-", " ")
         cautions.append({"id": p["FAA_ID"], "name": f"FAA national security restriction: {site}", "severity": "no",
                          "detail": f"Drone flight is prohibited from the {p['Floor'].lower()} to {p['Ceiling']} (FAA National Security UAS Flight Restriction, 14 CFR 99.7). Applies to everyone, all the time.",
                          "source_url": "https://www.faa.gov/uas/getting_started/where_can_i_fly/airspace_restrictions",
                          "outer": [simplify(r, 0.0001) for r in outer], "inner": [simplify(r, 0.0001) for r in inner]})
 
-    # Tiles: each area goes in every tile its bbox touches; FAA cells by center.
-    tiles = {}
+    # Tiles: each area goes in every tile its bbox touches; FAA cells by center. Areas touching SHAPE_MIN_TILES or more
+    # tiles are written once to tiles/s/<id>.json and the tiles list their ids (the app loads them with the tile).
+    tiles, shapes = {}, {}
+    new_tile = lambda: {"areas": [], "faa": []}
     for a in areas:
         a["pt"] = interior_point(max(a["outer"], key=ring_area))
         xs = [p[0] for r in a["outer"] for p in r]
         ys = [p[1] for r in a["outer"] for p in r]
-        for tx in range(math.floor((min(xs) + 180) / TILE), math.floor((max(xs) + 180) / TILE) + 1):
-            for ty in range(math.floor((min(ys) + 90) / TILE), math.floor((max(ys) + 90) / TILE) + 1):
-                tiles.setdefault(f"{tx}_{ty}", {"areas": [], "faa": []})["areas"].append(a)
+        keys = [f"{tx}_{ty}" for tx in range(math.floor((min(xs) + 180) / TILE), math.floor((max(xs) + 180) / TILE) + 1)
+                for ty in range(math.floor((min(ys) + 90) / TILE), math.floor((max(ys) + 90) / TILE) + 1)]
+        if len(keys) >= SHAPE_MIN_TILES:
+            shapes[a["id"]] = a
+            for k in keys:
+                tiles.setdefault(k, new_tile()).setdefault("shapes", []).append(a["id"])
+        else:
+            for k in keys:
+                tiles.setdefault(k, new_tile())["areas"].append(a)
     for c in grid:
-        tiles.setdefault(tile_key((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), {"areas": [], "faa": []})["faa"].append(c)
+        tiles.setdefault(tile_key((c[0] + c[2]) / 2, (c[1] + c[3]) / 2), new_tile())["faa"].append(c)
     tdir = ROOT / "app" / "tiles"
-    tdir.mkdir(exist_ok=True)
-    for old in tdir.glob("*.json"):
+    (tdir / "s").mkdir(parents=True, exist_ok=True)
+    for old in list(tdir.glob("*.json")) + list((tdir / "s").glob("*.json")):
         old.unlink()
-    meta_tiles = {}
+    meta_tiles, shape_sizes = {}, {}
     for k, t in tiles.items():
         blob = json.dumps(t, separators=(",", ":"))
         (tdir / f"{k}.json").write_text(blob)
         meta_tiles[k] = len(blob)
+    for sid, a in shapes.items():
+        blob = json.dumps({"areas": [a], "faa": []}, separators=(",", ":"))
+        (tdir / "s" / f"{sid}.json").write_text(blob)
+        shape_sizes[sid] = len(blob)
 
     # Search index: one entry per named unit (largest holding), with a point well inside it.
     best = {}
@@ -382,24 +683,35 @@ def main():
         if k not in best or size > best[k][0]:
             best[k] = (size, a)
     search = []
+    county_ix = [(f["properties"]["BASENAME"], RingIndex(geojson_rings(f["geometry"])[0])) for f in county_feats]
+    county_at = lambda pt: next((n for n, ix in county_ix if tuple(pt) in ix), "")
+    named = {n for (n, _), (_, a) in best.items() if a["kind"] != "wilderness"}
     for (name, rid), (size, a) in sorted(best.items()):
+        if a["kind"] == "wilderness" and name in named:
+            continue  # the CPAD unit of the same name is already listed
         pt = label_point(max(a["outer"], key=ring_area), n=6) if size > 1e-6 else a["pt"]
         if any(inside(pt, h) for h in a["inner"]) or not any(inside(pt, r) for r in a["outer"]):
             pt = next((q for q in (interior_point(r) for r in a["outer"]) if not any(inside(q, h) for h in a["inner"])), a["pt"])
-        search.append([name, round(pt[1], 5), round(pt[0], 5), rid, a.get("county") or a.get("city") or ""])
-    (ROOT / "app" / "search.json").write_text(json.dumps(search, separators=(",", ":")))
+        place = a.get("county") or a.get("city") or (county_at(pt) if a["kind"] == "wilderness" else "")
+        search.append([name, round(pt[1], 5), round(pt[0], 5), rid, place])
+    search_files = write_search(search, reg, budgets)
 
     spots = [r["id"] for r in rows if r.get("spot") == "yes"]
     used = sorted({a["rule"] for a in areas} | set(spots))
+    tfr_area = [round(bbox[0] - 0.3, 2), round(bbox[1] - 0.3, 2), round(bbox[2] + 0.3, 2), round(bbox[3] + 0.3, 2)]
     out = {
-        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: rules[k] for k in used}, "spots": spots,
+        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: compact_rule(rules[k]) for k in used}, "spots": spots,
         "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
         "history": {k: v for k, v in rule_history().items() if k in used},
-        "counties": [{"name": f["properties"]["BASENAME"], "outer": geojson_rings(f["geometry"])[0]} for f in json.load(open(RAW / "bay_counties.geojson"))["features"]],
-        "meta": {"osm_fetched": "2026-10-31", "cpad": "2026a", "faa_effective": sorted(e for e in eff if e), "bbox": BAY_BBOX,
-                 "tile": TILE, "tiles": meta_tiles},
+        "counties": coverage,
+        "meta": {"osm_fetched": "2026-10-31", "cpad": "2026a", "faa_effective": sorted(e for e in eff if e), "bbox": bbox,
+                 "tile": TILE, "tiles": meta_tiles, "search": search_files, "tfr_area": tfr_area,
+                 "region": {"id": reg["id"], "label": reg["label"], "long": reg["long"], "counties": len(reg["counties"])}},
     }
-    (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n")
+    (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND)
+    # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
+    (ROOT / "api" / "_area.json").write_text(json.dumps(tfr_area) + "\n")
+    region_copy(reg)
     # Bump the service worker cache version whenever any shipped file changes, so phones pick up new rules.
     import hashlib
     sw = ROOT / "app" / "sw.js"
@@ -412,10 +724,99 @@ def main():
     for a in areas:
         st = rules[a["rule"]]["takeoff_landing"]
         by_status[st] = by_status.get(st, 0) + 1
-    print(f"{len(areas)} areas ({len(auto)} unresearched agencies), {len(grid)} FAA cells, {len(cautions)} cautions, {len(uncontrolled_apts)} uncontrolled airports, {len(tiles)} tiles "
-          f"(max {max(meta_tiles.values()) // 1024} KB, total {sum(meta_tiles.values()) // 1024} KB), index {(ROOT / 'app' / 'map-data.js').stat().st_size // 1024} KB, "
-          f"search {(ROOT / 'app' / 'search.json').stat().st_size // 1024} KB")
-    print("areas by status:", by_status)
+    index_kb = (ROOT / "app" / "map-data.js").stat().st_size / 1024
+    sizes = {
+        "region": reg["id"], "counties": len(reg["counties"]), "cpad_holdings": len(cpad_feats), "areas": len(areas),
+        "agencies": len({f["properties"]["AGNCY_NAME"] for f in cpad_feats}), "unresearched_agencies": len(auto),
+        "wilderness_areas": sum(1 for a in areas if a["kind"] == "wilderness"), "osm_airports": len(airports), "osm_airports_file": apt_file,
+        "uncontrolled_airports": len(uncontrolled_apts), "uncontrolled_from_faa_points": faa_pts, "faa_cells": len(grid), "cautions": len(cautions),
+        "coverage": "union" if union else "per-county", "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
+        "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
+        "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
+        "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "warnings": warnings,
+    }
+    sizes |= coverage_stats(cpad_feats, rules, areas, auto)
+    print(json.dumps(sizes))
+    (ROOT / "data" / "weekly").mkdir(parents=True, exist_ok=True)
+    (ROOT / "data" / "weekly" / "sizes.json").write_text(json.dumps(sizes, indent=1) + "\n")
+    over = check_budgets(sizes, meta_tiles, shape_sizes, budgets)
+    if over:
+        raise SystemExit("Size budget exceeded (data/regions.json budgets):\n  " + "\n  ".join(over))
+
+
+def check_budgets(sizes, meta_tiles, shape_sizes, b):
+    over = []
+    if sizes["tile_max_kb"] > b["tile_max_kb"]:
+        big = max(meta_tiles, key=meta_tiles.get)
+        over.append(f"largest tile {big} is {sizes['tile_max_kb']} KB > {b['tile_max_kb']} KB")
+    if sizes["shape_max_kb"] > b["shape_max_kb"]:
+        over.append(f"largest shape {max(shape_sizes, key=shape_sizes.get)} is {sizes['shape_max_kb']} KB > {b['shape_max_kb']} KB")
+    if (sizes["tiles_total_kb"] + sizes["shapes_total_kb"]) / 1024 > b["tiles_total_mb"]:
+        over.append(f"tiles + shapes total {(sizes['tiles_total_kb'] + sizes['shapes_total_kb']) / 1024:.1f} MB > {b['tiles_total_mb']} MB")
+    if sizes["tiles"] > b["tile_count"]:
+        over.append(f"{sizes['tiles']} tiles > {b['tile_count']}")
+    if sizes["index_kb"] > b["index_max_kb"]:
+        over.append(f"map-data.js {sizes['index_kb']} KB > {b['index_max_kb']} KB")
+    for f in sizes["search"]:
+        gz = len(gzip.compress((ROOT / "app" / f).read_bytes(), 9)) / 1024
+        if gz > b["search_gz_kb_per_file"]:
+            over.append(f"{f} is {gz:.0f} KB gzipped > {b['search_gz_kb_per_file']} KB")
+    return over
+
+
+def write_search(search, reg, budgets):
+    """One search.json, or (if it would pass the gzip budget and the region defines groups) one file per county group."""
+    sdir = ROOT / "app" / "search"
+    for old in sdir.glob("*.json") if sdir.exists() else []:
+        old.unlink()
+    blob = json.dumps(search, separators=(",", ":")).encode()
+    groups = reg.get("search_groups")
+    if len(gzip.compress(blob, 9)) / 1024 <= budgets["search_gz_kb_per_file"] or not groups:
+        (ROOT / "app" / "search.json").write_bytes(blob)
+        return ["search.json"]
+    (ROOT / "app" / "search.json").unlink(missing_ok=True)
+    of = {c: g for g, cs in groups.items() for c in cs}
+    by = {}
+    for e in search:
+        by.setdefault(of.get(e[4], "other"), []).append(e)
+    sdir.mkdir(exist_ok=True)
+    files = []
+    for g, entries in sorted(by.items()):
+        (sdir / f"{g}.json").write_text(json.dumps(entries, separators=(",", ":")))
+        files.append(f"search/{g}.json")
+    return files
+
+
+def coverage_stats(cpad_feats, rules, areas, auto):
+    """Counts for PR bodies: share of CPAD acreage whose rule is researched (cited), not an auto placeholder."""
+    rid_of = {a["id"]: a["rule"] for a in areas}
+    acres = lambda f: float(f["properties"].get("ACRES") or 0) or ring_area(max(geojson_rings(f["geometry"])[0], key=ring_area)) * 2.47e-4 * 111320 ** 2 * 0.79
+    tot = res = det = 0.0
+    for f in cpad_feats:
+        ac = acres(f)
+        tot += ac
+        r = rules[rid_of[f"cpad-{f['properties']['HOLDING_ID']}"]]
+        if r.get("auto") != "yes" and r.get("source_url") and r.get("verified_on"):
+            res += ac
+            if r.get("takeoff_landing") != "Not verified":
+                det += ac  # cited and gives a definite answer (Prohibited / Permit needed / Permitted)
+    researched = sorted({rules[rid_of[f"cpad-{f['properties']['HOLDING_ID']}"]]["landowner"] for f in cpad_feats
+                         if rules[rid_of[f"cpad-{f['properties']['HOLDING_ID']}"]].get("auto") != "yes"})
+    return {"cpad_acres": round(tot), "acres_with_researched_rule_pct": round(100 * res / tot, 1) if tot else 0,
+            "acres_with_definite_cited_rule_pct": round(100 * det / tot, 1) if tot else 0,
+            "agencies_with_researched_rule": len(researched)}
+
+
+def region_copy(reg):
+    """Region name in the static pages, between <!--region-->...<!--/region--> markers (the app reads MAP.meta.region)."""
+    for name in ("index.html", "about.html"):
+        p = ROOT / "app" / name
+        s = p.read_text()
+        s2 = re.sub(r"<!--region-->.*?<!--/region-->", f"<!--region-->{reg['label']}<!--/region-->", s)
+        s2 = re.sub(r"<!--region-long-->.*?<!--/region-long-->", f"<!--region-long-->{reg['long']}<!--/region-long-->", s2)
+        s2 = re.sub(r"(<title>Can I launch here\? ).*?( drone rules map)", lambda m: m.group(1) + reg["label"] + m.group(2), s2)
+        if s2 != s:
+            p.write_text(s2)
 
 
 def ring_bbox(r):

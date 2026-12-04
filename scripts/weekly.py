@@ -10,11 +10,13 @@ What it may change on its own: data/raw/*, data/games.json, and in rules.csv onl
 takeoff_landing, quote, confidence or verified_on: those need a human or the review agent, via a pull request.
 """
 import csv
+import gzip
 import datetime as dt
 import hashlib
 import html
 import io
 import json
+import os
 import pathlib
 import re
 import sys
@@ -25,11 +27,12 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 STATE = ROOT / "data" / "weekly"
-UA = "launch.natwong.dev weekly check (contact: natwong@stanford.edu)"
+# Identify the client by its public site (no personal address in the code); WEEKLY_CONTACT, if set, is appended.
+UA = "launch.natwong.dev weekly check (+https://launch.natwong.dev/about.html)" + (
+    f" {os.environ['WEEKLY_CONTACT']}" if os.environ.get("WEEKLY_CONTACT") else "")
 TODAY = dt.date.today().isoformat()
 BBOX = "-122.24,37.33,-122.09,37.50"          # original Palo Alto prototype area (OSM park fallback)
-BAY_BBOX = "-123.65,36.88,-121.20,38.87"       # nine Bay Area counties
-BAY_COUNTIES = ("Alameda", "Contra Costa", "Marin", "Napa", "San Francisco", "San Mateo", "Santa Clara", "Solano", "Sonoma")
+REGIONS = json.loads((ROOT / "data" / "regions.json").read_text())  # coverage regions; "active" is what the site shows
 MACHINE_COLS = ["auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports"]
 # quote_url (human-set, optional): where the quoted text lives when it isn't on source_url (e.g. a council packet PDF).
 
@@ -40,26 +43,146 @@ def get(url, data=None, timeout=90):
         return r.status, r.headers.get("Content-Type", ""), r.read()
 
 
-def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=None):
-    """Page through an ArcGIS layer (2,000 records per request) and return one compact GeoJSON FeatureCollection."""
+def arcgis_page(url, tries=5):
+    """One ArcGIS query page. Hosted layers answer 'quota exceeded' as HTTP 429 or as a 200 with error code 429: back off
+    (30, 60, 120, 240 s) and retry; any other ArcGIS error is raised at once."""
+    import time
+    for k in range(tries):
+        try:
+            page = json.loads(get(url, timeout=300)[2])
+            code = (page.get("error") or {}).get("code") if isinstance(page, dict) else None
+        except urllib.error.HTTPError as err:
+            page, code = None, err.code
+            if code != 429:
+                raise
+        if code == 429 and k < tries - 1:
+            time.sleep(30 * 2 ** k)
+            continue
+        if page is None or "error" in page:
+            raise RuntimeError(f"ArcGIS error: {(page or {}).get('error', code)}")
+        return page
+    raise RuntimeError("ArcGIS: still rate-limited (429) after retries")
+
+
+def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=None, page_size=2000, precision=5, pause=0.0):
+    """Page through an ArcGIS layer and return one compact GeoJSON FeatureCollection. Follows exceededTransferLimit, so a
+    server whose page limit is below page_size still returns everything."""
     feats, start = [], 0
     while True:
-        q = {"where": where, "outFields": fields, "outSR": 4326, "f": "geojson", "resultOffset": start, "resultRecordCount": 2000,
-             "geometryPrecision": 5}
+        q = {"where": where, "outFields": fields, "outSR": 4326, "f": "geojson", "resultOffset": start, "resultRecordCount": page_size,
+             "geometryPrecision": precision}
         if bbox:
             q.update(geometry=bbox, geometryType="esriGeometryEnvelope", inSR=4326, spatialRel="esriSpatialRelIntersects")
         if offset_deg:
             q["maxAllowableOffset"] = offset_deg  # server-side simplification
-        page = json.loads(get(f"{base}/query?{urllib.parse.urlencode(q)}", timeout=180)[2])
+        page = arcgis_page(f"{base}/query?{urllib.parse.urlencode(q)}")
         batch = page.get("features", [])
         for f in batch:
             if keep:
                 f["properties"] = {k: f["properties"].get(k) for k in keep}
             f.pop("id", None)
         feats += batch
-        if len(batch) < 2000:
+        more = page.get("exceededTransferLimit") or (page.get("properties") or {}).get("exceededTransferLimit")
+        if not batch or (len(batch) < page_size and not more):
             break
-        start += 2000
+        __import__("time").sleep(pause)  # spread pages out (hosted layers have per-minute quotas)
+        start += len(batch)
+    return json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode()
+
+
+def first_working(*fns):
+    """Try alternative sources in order; return the first non-empty result."""
+    errs = []
+    for fn in fns:
+        try:
+            blob = fn()
+            if feature_count("", blob):
+                return blob
+            errs.append("empty")
+        except Exception as e:  # noqa: BLE001
+            errs.append(str(e)[:120])
+    raise RuntimeError("all sources failed: " + " | ".join(errs))
+
+
+def census_population():
+    """2020 Census county populations for California, as {county basename: population}. No key needed.
+    Census API first; if it doesn't answer with JSON, the TIGERweb Census 2020 'Counties' layer (POP100)."""
+    def api():
+        rows = json.loads(get("https://api.census.gov/data/2020/dec/pl?get=NAME,P1_001N&for=county:*&in=state:06")[2])
+        head = rows[0]
+        return {r[head.index("NAME")].replace(" County, California", ""): int(r[head.index("P1_001N")]) for r in rows[1:]}
+
+    def tigerweb():
+        base = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer"
+        layers = json.loads(get(f"{base}?f=json")[2]).get("layers", [])
+        lid = next(l["id"] for l in layers if l.get("name") == "Counties")
+        q = urllib.parse.urlencode({"where": "STATE='06'", "outFields": "BASENAME,POP100", "returnGeometry": "false", "f": "json"})
+        feats = json.loads(get(f"{base}/{lid}/query?{q}")[2])["features"]
+        return {f["attributes"]["BASENAME"]: int(f["attributes"]["POP100"]) for f in feats}
+
+    errs = []
+    for fn in (api, tigerweb):
+        try:
+            pop = fn()
+            if len(pop) >= 58:
+                return json.dumps(pop, indent=0, sort_keys=True).encode()
+            errs.append(f"{fn.__name__}: {len(pop)} counties")
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{fn.__name__}: {str(e)[:100]}")
+    raise RuntimeError("population: " + " | ".join(errs))
+
+
+OVERPASS_MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+                    "https://overpass.private.coffee/api/interpreter"]
+
+
+def overpass_tiled(bbox, query_body, step=2.0, tries=6):
+    """Run an Overpass query over a big box in step x step degree chunks (a whole-region query times out with 502/504),
+    retrying each chunk, and merge the elements by type/id. query_body uses {s},{w},{n},{e}."""
+    import time
+    west, south, east, north = bbox  # not w/s/e/n: "except ... as e" below would unbind e
+    seen, elements = set(), []
+    y = south
+    while y < north:
+        x = west
+        while x < east:
+            sub = dict(s=round(y, 4), w=round(x, 4), n=round(min(y + step, north), 4), e=round(min(x + step, east), 4))
+            body = urllib.parse.urlencode({"data": query_body.format(**sub)}).encode()
+            errs = []
+            for k in range(tries):
+                # The main instance returned 502 to the Actions runners (2026-12-04, twice); public mirrors as fallbacks.
+                url = OVERPASS_MIRRORS[k % len(OVERPASS_MIRRORS)]
+                try:
+                    d = json.loads(get(url, body, 200)[2])
+                    break
+                except Exception as err:  # noqa: BLE001
+                    errs.append(f"{url.split('/')[2]}: {str(err)[:80]}")
+                    if k == tries - 1:
+                        raise RuntimeError("overpass: " + " | ".join(errs))
+                    time.sleep(15 * (k + 1))
+            time.sleep(2)  # be polite between chunks
+            for el in d.get("elements", []):
+                if (el["type"], el["id"]) not in seen:
+                    seen.add((el["type"], el["id"]))
+                    elements.append(el)
+            x += step
+        y += step
+    return json.dumps({"elements": elements}, separators=(",", ":")).encode()
+
+
+def all_sources(urls, bbox):
+    """Union of several Wilderness layers (one agency's layer can miss the others' Wilderness); fails only if none answers."""
+    feats, errs = [], []
+    for i, u in enumerate(urls):
+        try:
+            got = json.loads(arcgis_all(u, bbox=bbox, offset_deg=0.00004, page_size=500))["features"]
+            for f in got:
+                f["properties"]["_src"] = i  # the build keeps a Wilderness from the first layer that has it
+            feats += got
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{u.split('/services/')[-1]}: {str(e)[:100]}")
+    if not feats:
+        raise RuntimeError("no Wilderness source answered: " + " | ".join(errs))
     return json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode()
 
 
@@ -91,32 +214,85 @@ SOURCES = {
     "stanford_lands.geojson": lambda: get("https://services2.arcgis.com/tcv2cMrq63AgvbHF/arcgis/rest/services/Stanford_Data_Layers/FeatureServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=geojson")[2],
     "faa_uasfm.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0", BBOX),
     "faa_nsufr.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0", "-122.35,37.30,-121.95,37.55"),
-    "cpad_bay.geojson": lambda: arcgis_all("https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/0",
-        where="COUNTY IN (%s)" % ",".join(f"'{c}'" for c in BAY_COUNTIES), offset_deg=0.00004,
-        fields="HOLDING_ID,UNIT_ID,UNIT_NAME,AGNCY_NAME,AGNCY_LEV,ACCESS_TYP,CITY,COUNTY",
-        keep=["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", "ACCESS_TYP", "CITY", "COUNTY"]),
-    "faa_uasfm_bay.geojson": lambda: arcgis_all("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0",
-        bbox=BAY_BBOX, keep=["CEILING", "MAP_EFF"] + [f"APT{i}_FAAID" for i in range(1, 6)] + [f"AIRSPACE_{i}" for i in range(1, 6)]),
-    "faa_nsufr_bay.geojson": lambda: arcgis_all("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0", bbox=BAY_BBOX),
-    "osm_bay_airports.json": lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data":
-        '[out:json][timeout:120];(way["aeroway"="aerodrome"](36.88,-123.65,38.87,-121.20);relation["aeroway"="aerodrome"](36.88,-123.65,38.87,-121.20););out geom;'}).encode(), 200)[2],
-    "bay_counties.geojson": lambda: get("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?" + urllib.parse.urlencode({
-        "where": "STATE='06' AND BASENAME IN (%s)" % ",".join(f"'{c}'" for c in BAY_COUNTIES), "outFields": "BASENAME", "outSR": 4326,
-        "f": "geojson", "maxAllowableOffset": 0.0002, "geometryPrecision": 5}))[2],
     "faa_fria.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_Recognized_Identification_Areas/FeatureServer/0", "-122.8,37.0,-121.5,38.0"),
 }
+CPAD = "https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/0"
+CPAD_FIELDS = ["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", "ACCESS_TYP", "CITY", "COUNTY", "ACRES"]
+FAA_GRID = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0"
+NSUFR = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0"
+TIGER_COUNTIES = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1"
+# FAA airports (ADDS, same ArcGIS org as the UASFM grid, which answers from Actions). Points with type and use; the build
+# uses them for the uncontrolled-airport advisory where no OSM airport outline is available. First one that answers wins.
+FAA_AIRPORT_SOURCES = [
+    "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/US_Airport/FeatureServer/0",
+    "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/Airports/FeatureServer/0",
+]
+# Federal Wilderness boundaries. USFS EDW has Forest Service-managed Wilderness only (50 in NorCal, 2026-12-04); the
+# wilderness.net layer covers all agencies. Both are fetched and combined; the build dedupes by name.
+WILDERNESS_SOURCES = [
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_01/MapServer/0",
+    "https://services1.arcgis.com/ERdCHt0sNM6dENSD/arcgis/rest/services/Wilderness_Areas_in_the_United_States/FeatureServer/0",
+]
+
+
+def region_sources(name=None):
+    """Raw inputs for one coverage region (data/regions.json): file name -> fetch function. Adding counties there adds data here."""
+    reg = REGIONS["regions"][name or REGIONS["active"]]
+    raw, counties = reg["raw"], reg["counties"]
+    w, s, e, n = reg["bbox"]
+    bbox = f"{w},{s},{e},{n}"
+    in_list = ",".join(f"'{c}'" for c in counties)
+    big = name == "norcal" or len(counties) > 9   # full-detail county outlines (edge-matched, so their union is exact)
+    out = {
+        raw["cpad"]: lambda: arcgis_all(CPAD, where=f"COUNTY IN ({in_list})", offset_deg=0.00004, fields=",".join(CPAD_FIELDS),
+                                        keep=CPAD_FIELDS, page_size=1000 if big else 2000),
+        raw["faa"]: lambda: arcgis_all(FAA_GRID, bbox=bbox,
+                                       keep=["CEILING", "MAP_EFF"] + [f"APT{i}_FAAID" for i in range(1, 6)] + [f"AIRSPACE_{i}" for i in range(1, 6)]),
+        raw["nsufr"]: lambda: arcgis_all(NSUFR, bbox=bbox),
+        raw["airports"]: (lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data":
+            f'[out:json][timeout:240];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;'}).encode(), 300)[2])
+            if not big else (lambda: overpass_tiled(reg["bbox"],
+            '[out:json][timeout:180];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;')),
+        raw["counties"]: lambda: arcgis_all(TIGER_COUNTIES, where=f"STATE='06' AND BASENAME IN ({in_list})", fields="BASENAME", keep=["BASENAME"],
+                                            offset_deg=None if big else 0.0002, page_size=100),
+    }
+    if raw.get("faa_airports"):
+        out[raw["faa_airports"]] = lambda: first_working(*[lambda u=u: arcgis_all(u, bbox=bbox, page_size=500, pause=3) for u in FAA_AIRPORT_SOURCES])
+    if raw.get("wilderness"):
+        out[raw["wilderness"]] = lambda: all_sources(WILDERNESS_SOURCES, bbox)
+    if raw.get("population"):
+        out[raw["population"]] = census_population
+    return out
 
 
 def feature_count(name, blob):
     d = json.loads(blob)
+    if isinstance(d, dict) and not ("features" in d or "elements" in d):
+        return len(d)  # e.g. county_pop.json
     return len(d.get("features", d.get("elements", [])))
 
 
-def fetch():
+def read_raw(path):
+    """Uncompressed bytes of a data/raw file (.gz files are stored gzipped: CPAD and the FAA grid get big statewide)."""
+    b = path.read_bytes()
+    return gzip.decompress(b) if path.name.endswith(".gz") else b
+
+
+def fetch(args=()):
+    """weekly.py fetch [--region NAME] [--only file1,file2] [--no-legacy]: refresh the region's raw inputs (default: the active
+    region) plus, unless --no-legacy, the Palo Alto/Stanford inputs and the Stanford game schedule."""
+    args = list(args)
+    name = args[args.index("--region") + 1] if "--region" in args else REGIONS["active"]
+    only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
+    sources = ({} if "--no-legacy" in args else dict(SOURCES)) | region_sources(name)
+    rraw = REGIONS["regions"][name]["raw"]
+    optional_names = {rraw["airports"]} if rraw.get("airports_fallback") and (RAW / rraw["airports_fallback"]).exists() else set()
     results = {}
-    for name, fn in SOURCES.items():
+    for name, fn in sources.items():
+        if only and name not in only:
+            continue
         path = RAW / name
-        old = feature_count(name, path.read_bytes()) if path.exists() else 0
+        old = feature_count(name, read_raw(path)) if path.exists() else 0
         try:
             blob = fn()
             new = feature_count(name, blob)
@@ -128,12 +304,16 @@ def fetch():
                 d = json.loads(blob)
                 d.pop("osm3s", None)  # drop the per-request timestamp so unchanged data stays byte-identical
                 blob = json.dumps(d, separators=(",", ":")).encode()
-            changed = not path.exists() or hashlib.sha256(blob).hexdigest() != hashlib.sha256(path.read_bytes()).hexdigest()
-            path.write_bytes(blob)
-            results[name] = {"status": "updated" if changed else "unchanged", "old": old, "new": new}
+            changed = not path.exists() or hashlib.sha256(blob).hexdigest() != hashlib.sha256(read_raw(path)).hexdigest()
+            if changed:  # unchanged files are not rewritten, so git sees no change
+                path.write_bytes(gzip.compress(blob, 9, mtime=0) if name.endswith(".gz") else blob)
+            results[name] = {"status": "updated" if changed else "unchanged", "old": old, "new": new, "bytes": len(blob)}
         except Exception as e:  # noqa: BLE001 - one bad source must not stop the rest
-            results[name] = {"status": "error", "error": str(e)[:200], "old": old}
-    results["games.json"] = fetch_games()
+            # A source with a committed fallback (NorCal OSM airports -> the Bay file) is reported but doesn't hold the deploy.
+            optional = name in optional_names
+            results[name] = {"status": "error-optional" if optional else "error", "error": str(e)[:200], "old": old}
+    if "--no-legacy" not in args and not only:
+        results["games.json"] = fetch_games()
     STATE.mkdir(parents=True, exist_ok=True)
     (STATE / "fetch.json").write_text(json.dumps(results, indent=1))
     print(json.dumps(results, indent=1))
@@ -325,4 +505,4 @@ def report():
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    {"fetch": fetch, "check": check, "report": report}.get(cmd, lambda: usage(sys.argv[2]) if cmd == "usage" else sys.exit(__doc__))()
+    {"fetch": lambda: fetch(sys.argv[2:]), "check": check, "report": report}.get(cmd, lambda: usage(sys.argv[2]) if cmd == "usage" else sys.exit(__doc__))()
