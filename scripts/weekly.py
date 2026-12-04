@@ -43,7 +43,28 @@ def get(url, data=None, timeout=90):
         return r.status, r.headers.get("Content-Type", ""), r.read()
 
 
-def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=None, page_size=2000, precision=5):
+def arcgis_page(url, tries=5):
+    """One ArcGIS query page. Hosted layers answer 'quota exceeded' as HTTP 429 or as a 200 with error code 429: back off
+    (30, 60, 120, 240 s) and retry; any other ArcGIS error is raised at once."""
+    import time
+    for k in range(tries):
+        try:
+            page = json.loads(get(url, timeout=300)[2])
+            code = (page.get("error") or {}).get("code") if isinstance(page, dict) else None
+        except urllib.error.HTTPError as err:
+            page, code = None, err.code
+            if code != 429:
+                raise
+        if code == 429 and k < tries - 1:
+            time.sleep(30 * 2 ** k)
+            continue
+        if page is None or "error" in page:
+            raise RuntimeError(f"ArcGIS error: {(page or {}).get('error', code)}")
+        return page
+    raise RuntimeError("ArcGIS: still rate-limited (429) after retries")
+
+
+def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=None, page_size=2000, precision=5, pause=0.0):
     """Page through an ArcGIS layer and return one compact GeoJSON FeatureCollection. Follows exceededTransferLimit, so a
     server whose page limit is below page_size still returns everything."""
     feats, start = [], 0
@@ -54,9 +75,7 @@ def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=N
             q.update(geometry=bbox, geometryType="esriGeometryEnvelope", inSR=4326, spatialRel="esriSpatialRelIntersects")
         if offset_deg:
             q["maxAllowableOffset"] = offset_deg  # server-side simplification
-        page = json.loads(get(f"{base}/query?{urllib.parse.urlencode(q)}", timeout=300)[2])
-        if "error" in page:
-            raise RuntimeError(f"ArcGIS error: {page['error']}")
+        page = arcgis_page(f"{base}/query?{urllib.parse.urlencode(q)}")
         batch = page.get("features", [])
         for f in batch:
             if keep:
@@ -66,6 +85,7 @@ def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=N
         more = page.get("exceededTransferLimit") or (page.get("properties") or {}).get("exceededTransferLimit")
         if not batch or (len(batch) < page_size and not more):
             break
+        __import__("time").sleep(pause)  # spread pages out (hosted layers have per-minute quotas)
         start += len(batch)
     return json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode()
 
@@ -120,13 +140,13 @@ def overpass_tiled(bbox, query_body, step=2.0, tries=6):
     """Run an Overpass query over a big box in step x step degree chunks (a whole-region query times out with 502/504),
     retrying each chunk, and merge the elements by type/id. query_body uses {s},{w},{n},{e}."""
     import time
-    w, s, e, n = bbox
+    west, south, east, north = bbox  # not w/s/e/n: "except ... as e" below would unbind e
     seen, elements = set(), []
-    y = s
-    while y < n:
-        x = w
-        while x < e:
-            sub = dict(s=round(y, 4), w=round(x, 4), n=round(min(y + step, n), 4), e=round(min(x + step, e), 4))
+    y = south
+    while y < north:
+        x = west
+        while x < east:
+            sub = dict(s=round(y, 4), w=round(x, 4), n=round(min(y + step, north), 4), e=round(min(x + step, east), 4))
             body = urllib.parse.urlencode({"data": query_body.format(**sub)}).encode()
             errs = []
             for k in range(tries):
@@ -135,8 +155,8 @@ def overpass_tiled(bbox, query_body, step=2.0, tries=6):
                 try:
                     d = json.loads(get(url, body, 200)[2])
                     break
-                except Exception as e:  # noqa: BLE001
-                    errs.append(f"{url.split('/')[2]}: {str(e)[:80]}")
+                except Exception as err:  # noqa: BLE001
+                    errs.append(f"{url.split('/')[2]}: {str(err)[:80]}")
                     if k == tries - 1:
                         raise RuntimeError("overpass: " + " | ".join(errs))
                     time.sleep(15 * (k + 1))
@@ -237,8 +257,7 @@ def region_sources(name=None):
                                             offset_deg=None if big else 0.0002, page_size=100),
     }
     if raw.get("faa_airports"):
-        out[raw["faa_airports"]] = lambda: first_working(*[lambda u=u: arcgis_all(u, bbox=bbox, where="STATE='CA'") for u in FAA_AIRPORT_SOURCES]
-                                                          + [lambda u=u: arcgis_all(u, bbox=bbox) for u in FAA_AIRPORT_SOURCES])
+        out[raw["faa_airports"]] = lambda: first_working(*[lambda u=u: arcgis_all(u, bbox=bbox, page_size=500, pause=3) for u in FAA_AIRPORT_SOURCES])
     if raw.get("wilderness"):
         out[raw["wilderness"]] = lambda: all_sources(WILDERNESS_SOURCES, bbox)
     if raw.get("population"):

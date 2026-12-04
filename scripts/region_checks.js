@@ -14,6 +14,8 @@ const CHECKS = [
   { id:"bigsur", name:"Big Sur, Pfeiffer Big Sur State Park (Monterey)", lat:36.2510, lon:-121.7860, region:"norcal", expectRegion:"No." },
   { id:"yosemite", name:"Yosemite edge, just inside at Big Oak Flat (Tuolumne)", lat:37.7980, lon:-119.8730, region:"norcal", expectRegion:"No." },
   { id:"stanislaus", name:"Stanislaus National Forest just outside Yosemite (outside Wilderness)", lat:37.8000, lon:-119.8740, region:"norcal" },
+  { id:"trinity-alps", name:"Trinity Alps Wilderness (far north, Trinity)", lat:40.96026, lon:-123.02554, region:"norcal", expectRegion:"No." },
+  { id:"redwood", name:"Redwood National Park (far north, Del Norte)", lat:41.75358, lon:-124.10532, region:"norcal", expectRegion:"No." },
   { id:"tilden", name:"Tilden Regional Park (Bay control)", lat:37.8950, lon:-122.2450, expect:"No." },
   { id:"cedar-roughs", name:"Cedar Roughs Wilderness (Bay, Wilderness overlay)", lat:38.5720, lon:-122.2625, expect:"No." },
   { id:"kern", name:"Bakersfield (outside every region)", lat:35.3730, lon:-119.0190, expectH2:"Outside the " },
