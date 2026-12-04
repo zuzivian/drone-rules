@@ -402,6 +402,53 @@ def agency_rules_meta(by_agency, rules, reg):
     return out
 
 
+TILE_FIELDS = ("id", "name", "rule", "kind", "owner", "access", "city", "county", "geom_source", "outer", "inner", "pt")
+
+
+def encode_tile(t):
+    """Tile v2 (decoded by RouteCore.decodeTile): a string table plus one positional array per area, so the owner, rule and
+    city strings and the key names aren't repeated thousands of times. A CPAD area's geom_source is rebuilt from its id."""
+    strings, index = [], {}
+
+    def ix(v):
+        if not v:
+            return -1
+        if v not in index:
+            index[v] = len(strings)
+            strings.append(v)
+        return index[v]
+    rows = []
+    for a in t["areas"]:
+        src = a.get("geom_source", "")
+        default = f"CPAD holding {a['id'][5:]} (GreenInfo Network)" if a["id"].startswith("cpad-") else None
+        rows.append([a["id"], ix(a.get("name")), ix(a.get("rule")), ix(a.get("kind")), ix(a.get("owner")), ix(a.get("access")),
+                     ix(a.get("city")), ix(a.get("county")), None if src == default else ix(src), a["outer"], a["inner"] or 0, a.get("pt")])
+    out = {"v": 2, "s": strings, "a": rows, "faa": t.get("faa", [])}
+    if t.get("shapes"):
+        out["shapes"] = t["shapes"]
+    return out
+
+
+def decode_tile(t):
+    """Python twin of RouteCore.decodeTile (tests, tools)."""
+    if t.get("v") != 2:
+        return t
+    S = t["s"]
+    st = lambda i: "" if i is None or i < 0 else S[i]
+    areas = []
+    for r in t["a"]:
+        a = {"id": r[0], "name": st(r[1]), "rule": st(r[2]), "kind": st(r[3]), "owner": st(r[4]), "access": st(r[5]), "city": st(r[6]),
+             "outer": r[9], "inner": r[10] or [], "pt": r[11],
+             "geom_source": (f"CPAD holding {r[0][5:]} (GreenInfo Network)" if r[0].startswith("cpad-") else "") if r[8] is None else st(r[8])}
+        if st(r[7]):
+            a["county"] = st(r[7])
+        areas.append(a)
+    out = {"areas": areas, "faa": t.get("faa", [])}
+    if t.get("shapes"):
+        out["shapes"] = t["shapes"]
+    return out
+
+
 def compact_rule(r):
     """Auto (unresearched) rules repeat the same text; the index stores only what differs and map-data.js expands it."""
     if r.get("auto") != "yes" or r["id"] == "airport-property":
@@ -686,11 +733,11 @@ def main(argv=None):
         old.unlink()
     meta_tiles, shape_sizes = {}, {}
     for k, t in tiles.items():
-        blob = json.dumps(t, separators=(",", ":"))
+        blob = json.dumps(encode_tile(t), separators=(",", ":"), ensure_ascii=False)
         (tdir / f"{k}.json").write_text(blob)
         meta_tiles[k] = len(blob)
     for sid, a in shapes.items():
-        blob = json.dumps({"areas": [a], "faa": []}, separators=(",", ":"))
+        blob = json.dumps(encode_tile({"areas": [a], "faa": []}), separators=(",", ":"), ensure_ascii=False)
         (tdir / "s" / f"{sid}.json").write_text(blob)
         shape_sizes[sid] = len(blob)
 
