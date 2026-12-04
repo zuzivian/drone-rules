@@ -217,7 +217,8 @@ SOURCES = {
     "faa_fria.geojson": lambda: arcgis("https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_Recognized_Identification_Areas/FeatureServer/0", "-122.8,37.0,-121.5,38.0"),
 }
 CPAD = "https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/0"
-CPAD_FIELDS = ["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", "ACCESS_TYP", "CITY", "COUNTY", "ACRES"]
+# MNG_AGNCY: the managing agency, when it differs from the owner (e.g. DWR land operated by State Parks).
+CPAD_FIELDS = ["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", "MNG_AGNCY", "ACCESS_TYP", "CITY", "COUNTY", "ACRES"]
 FAA_GRID = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0"
 NSUFR = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0"
 TIGER_COUNTIES = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1"

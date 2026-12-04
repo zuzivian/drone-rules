@@ -1,9 +1,9 @@
 {
  "cpad_norcal.geojson.gz": {
-  "status": "unchanged",
+  "status": "updated",
   "old": 80145,
   "new": 80145,
-  "bytes": 51083564
+  "bytes": 54829508
  },
  "faa_uasfm_norcal.geojson.gz": {
   "status": "unchanged",
@@ -18,8 +18,8 @@
   "bytes": 800612
  },
  "osm_norcal_airports.json.gz": {
-  "status": "error",
-  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
+  "status": "error-optional",
+  "error": "overpass: overpass-api.de: <urlopen error [Errno 101] Network is unreachable> | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 colu",
   "old": 0
  },
  "counties_norcal.geojson.gz": {
@@ -29,8 +29,8 @@
   "bytes": 5025363
  },
  "faa_airports_norcal.geojson": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 521,
   "new": 521,
   "bytes": 301339
  },
