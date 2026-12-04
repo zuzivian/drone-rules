@@ -285,6 +285,8 @@ def fetch(args=()):
     name = args[args.index("--region") + 1] if "--region" in args else REGIONS["active"]
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
     sources = ({} if "--no-legacy" in args else dict(SOURCES)) | region_sources(name)
+    rraw = REGIONS["regions"][name]["raw"]
+    optional_names = {rraw["airports"]} if rraw.get("airports_fallback") and (RAW / rraw["airports_fallback"]).exists() else set()
     results = {}
     for name, fn in sources.items():
         if only and name not in only:
@@ -307,7 +309,9 @@ def fetch(args=()):
                 path.write_bytes(gzip.compress(blob, 9, mtime=0) if name.endswith(".gz") else blob)
             results[name] = {"status": "updated" if changed else "unchanged", "old": old, "new": new, "bytes": len(blob)}
         except Exception as e:  # noqa: BLE001 - one bad source must not stop the rest
-            results[name] = {"status": "error", "error": str(e)[:200], "old": old}
+            # A source with a committed fallback (NorCal OSM airports -> the Bay file) is reported but doesn't hold the deploy.
+            optional = name in optional_names
+            results[name] = {"status": "error-optional" if optional else "error", "error": str(e)[:200], "old": old}
     if "--no-legacy" not in args and not only:
         results["games.json"] = fetch_games()
     STATE.mkdir(parents=True, exist_ok=True)
