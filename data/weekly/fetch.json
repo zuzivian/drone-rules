@@ -19,7 +19,7 @@
  },
  "osm_norcal_airports.json.gz": {
   "status": "error",
-  "error": "HTTP Error 502: Bad Gateway",
+  "error": "cannot access local variable 'e' where it is not associated with a value",
   "old": 0
  },
  "counties_norcal.geojson.gz": {
@@ -28,15 +28,20 @@
   "new": 48,
   "bytes": 5025363
  },
+ "faa_airports_norcal.geojson": {
+  "status": "error",
+  "error": "all sources failed: ArcGIS error: {'code': 429, 'message': 'Unable to perform query. Too many requests.', 'details': ['API calls quota excee | HTTP Error 400: Bad Request | ArcGIS error: {'code': 429,",
+  "old": 0
+ },
  "wilderness_norcal.geojson.gz": {
-  "status": "updated",
-  "old": 50,
+  "status": "unchanged",
+  "old": 162,
   "new": 162,
   "bytes": 40904748
  },
  "county_pop.json": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 58,
   "new": 58,
   "bytes": 1117
  }
