@@ -281,7 +281,11 @@ test("U12 Burgess Park fly-over not restricted; permission is per point", () => 
 
 // ---------- U13 ----------
 test("U13 fly-over gated by confidence and expiry", () => {
-  assert.equal(RC.overStatusOf(MAP.rules["blm-general"], NOW, NOW), "Not verified");
+  // A low-confidence "Not restricted" is still shown as Not verified (blm-general was this case until its downgrade).
+  assert.equal(RC.overStatusOf({ ...MAP.rules["blm-general"], overflight:"Not restricted", confidence:"low" }, NOW, NOW), "Not verified");
+  // blm-general: no quote, status once inferred from the absence of a prohibition -> Not verified in the data itself.
+  assert.equal(MAP.rules["blm-general"].takeoff_landing, "Not verified");
+  assert.equal(MAP.rules["blm-general"].overflight, "Not verified");
   assert.equal(RC.overStatusOf(MAP.rules["concord-hillcrest-model-airplane-area"], NOW, NOW), "Not verified");
   const mp = MAP.rules["mp-city-parks"];
   assert.equal(RC.overStatusOf(mp, NOW, NOW), "Not restricted");
