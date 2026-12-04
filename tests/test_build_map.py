@@ -431,6 +431,41 @@ class NlcsBoundaryTest(unittest.TestCase):
         self.assertIn("blm_nlcs_norcal.geojson", wk.region_sources("norcal"))
 
 
+class FreshnessTest(unittest.TestCase):
+    """weekly.py freshness(): when each definite answer lapses to Not verified, matching app/route-core.js."""
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("weekly_f", REPO / "scripts" / "weekly.py")
+        cls.wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.wk)
+
+    def test_expiry_matches_the_app(self):
+        js = (REPO / "app" / "route-core.js").read_text()
+        self.assertIn(f"const EXPIRE_DAYS = {self.wk.EXPIRE_DAYS};", js)
+
+    def test_last_checked_uses_automated_check_only_on_match(self):
+        lc = self.wk.last_checked
+        self.assertEqual(lc({"verified_on": "2026-10-01", "auto_checked_on": "2026-11-20", "auto_status": "match"}), "2026-11-20")
+        self.assertEqual(lc({"verified_on": "2026-10-01", "auto_checked_on": "2026-11-20", "auto_status": "changed"}), "2026-10-01")
+        self.assertEqual(lc({}), "")
+
+    def test_only_definite_answers_listed_with_lapse_date(self):
+        rows = [{"id": "a", "takeoff_landing": "Prohibited", "confidence": "high", "verified_on": "2026-10-29"},
+                {"id": "b", "takeoff_landing": "Not verified", "confidence": "high", "verified_on": "2026-01-01"},
+                {"id": "c", "takeoff_landing": "Permitted", "confidence": "low", "verified_on": "2026-01-01"},
+                {"id": "d", "takeoff_landing": "Permit needed", "confidence": "medium", "verified_on": "2026-05-01"},
+                {"id": "e", "takeoff_landing": "Not verified", "overflight": "Not restricted", "confidence": "high", "verified_on": "2026-12-04"}]
+        f = self.wk.freshness(rows, today=bm_date("2026-12-04"))
+        self.assertEqual([x["id"] for x in f], ["d", "a", "e"])  # lapsed first, then soonest
+        self.assertEqual((f[0]["lapses_on"], f[0]["days_left"]), ("2026-10-28", -37))
+        self.assertEqual(f[1]["lapses_on"], "2027-04-27")
+
+
+def bm_date(s):
+    import datetime
+    return datetime.date.fromisoformat(s)
+
+
 class GeometryTest(unittest.TestCase):
     def test_union_rejects_unmatched_outlines(self):
         a, b = box(0, 0, 1, 1), box(1.00001, 0, 2, 1)
