@@ -1,19 +1,19 @@
 {
  "cpad_norcal.geojson.gz": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 80145,
   "new": 80145,
   "bytes": 51083564
  },
  "faa_uasfm_norcal.geojson.gz": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 16672,
   "new": 16672,
   "bytes": 6546533
  },
  "faa_nsufr_norcal.geojson": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 80,
   "new": 80,
   "bytes": 800612
  },
@@ -23,20 +23,21 @@
   "old": 0
  },
  "counties_norcal.geojson.gz": {
-  "status": "updated",
-  "old": 0,
+  "status": "unchanged",
+  "old": 48,
   "new": 48,
   "bytes": 5025363
  },
  "wilderness_norcal.geojson.gz": {
   "status": "updated",
-  "old": 0,
-  "new": 50,
-  "bytes": 1670138
+  "old": 50,
+  "new": 162,
+  "bytes": 40904748
  },
  "county_pop.json": {
-  "status": "error",
-  "error": "Expecting value: line 1 column 1 (char 0)",
-  "old": 0
+  "status": "updated",
+  "old": 0,
+  "new": 58,
+  "bytes": 1117
  }
 }
