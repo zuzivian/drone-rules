@@ -13,6 +13,10 @@
  "faa_cells": 13879,
  "cautions": 68,
  "coverage": "union",
+ "managed_by_inference": {
+  "Prohibited": 0,
+  "Permit needed": 0
+ },
  "tiles": 932,
  "tiles_total_kb": 38311,
  "tile_max_kb": 615,
