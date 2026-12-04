@@ -783,3 +783,15 @@ test("U39 FAA airport points expand to a 1 km stand-in on load and still give th
   }
   assert.fail("no FAA-point airport without a grid cell nearby to test");
 });
+
+test("U40 wave 2: one Reclamation row for NorCal, still Not verified for takeoff; Gold Fields 'permit' only where verified", () => {
+  const v2 = SHEET["usbr-general-v2"];
+  assert.ok(v2 && !SHEET["usbr-general"] && !SHEET["usbr-norcal"], "usbr-general-v2 replaces both older rows");
+  assert.equal(v2.scope, "norcal");
+  assert.equal(v2.takeoff_landing, "Not verified");
+  assert.equal(RC.statusOf(v2, RECENT, RECENT), "Not verified");
+  const gf = SHEET["sp-gold-fields-district"].unit_match.split("|").map(s => s.trim());
+  assert.deepEqual(gf, ["Empire Mine State Historic Park"]);
+  assert.match(SHEET["sp-sierra-district"].unit_match, /Malakoff Diggins/);
+  for (const id of ["county-monterey-parks-v2", "county-shasta-parks", "county-humboldt-parks"]) assert.ok(!SHEET[id], `${id} (no source) not merged`);
+});
