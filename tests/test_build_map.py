@@ -274,7 +274,9 @@ class ManagingAgencyTest(unittest.TestCase):
         mk = lambda rid, ag, st: {"id": rid, "landowner": ag, "agency_match": ag, "scope": "county:Westco", "unit_name": "x",
                                   "takeoff_landing": st, "overflight": "Not verified", "source_url": "https://example.gov/rules",
                                   "verified_on": "2026-12-04", "confidence": "high", "quote": "q", "radius_m": "0"}
-        fx = Fixture(extra_rows=[mk("mgr-no-test", "Strict Parks Dept", "Prohibited"), mk("mgr-yes-test", "Lenient Parks Dept", "Permitted")])
+        rows = [mk("mgr-no-test", "Strict Parks Dept", "Prohibited"), mk("mgr-yes-test", "Lenient Parks Dept", "Permitted")]
+        rows[0]["overflight"] = "Permitted"  # a manager's "yes" for flying over must not pass on either
+        fx = Fixture(extra_rows=rows)
         raw = fx.dir / "data" / "raw" / "cpad.geojson.gz"
         d = json.loads(gzip.decompress(raw.read_bytes()))
         h = lambda hid, owner, mgr, ring: (lambda f: (f["properties"].__setitem__("MNG_AGNCY", mgr), f)[1])(
@@ -293,6 +295,7 @@ class ManagingAgencyTest(unittest.TestCase):
         self.assertIn("Rule of the managing agency (Strict Parks Dept), applied because it operates this land", r["jurisdiction_type"])
         self.assertIn("not a researched rule of Test Water District", r["flags"])
         self.assertTrue(r["source_url"] and r["verified_on"])
+        self.assertEqual(r["overflight"], "Not verified")
 
     def test_permitted_manager_rule_is_never_inferred(self):
         r = self.fx.map["rules"][self.fx.areas["cpad-7"]["rule"]]
