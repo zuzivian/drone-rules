@@ -27,6 +27,8 @@ def scope_of(r, regions):
     s = (r.get("scope") or "").strip()
     if s in ("", "bay"):
         return set(regions["bay"]["counties"])
+    if s == "norcal-ex-bay":
+        return set(regions["norcal"]["counties"]) - set(regions["bay"]["counties"])
     if s == "statewide":
         return None
     if s in regions:
