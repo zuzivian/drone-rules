@@ -386,6 +386,10 @@ def compact_rule(r):
     if r.get("auto") != "yes" or r["id"] == "airport-property":
         return r
     keep = {k: r[k] for k in ("id", "landowner", "unit_name", "jurisdiction_type", "flags") if r.get(k)}
+    if keep.get("unit_name") == f"{r.get('landowner')} land":
+        del keep["unit_name"]  # the loader rebuilds it
+    if keep.get("flags") == "We haven't researched this landowner's drone rule yet.":
+        del keep["flags"]
     keep["auto"] = "yes"
     return keep
 
@@ -393,7 +397,12 @@ def compact_rule(r):
 AUTO_EXPAND = ("(function(){var d={takeoff_landing:'Not verified',overflight:'Not verified',overflight_note:'',permit_path:'Ask the landowner.',"
                "contact:'',source_url:'',section_cite:'',quote:'',verified_on:'',confidence:'low',flags:\"We haven't researched this landowner's drone rule yet.\","
                "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){for(var f in d)"
-               "{if(!(f in R[k]))R[k][f]=d[f];}}}})();\n")
+               "{if(!(f in R[k]))R[k][f]=d[f];}if(!R[k].unit_name)R[k].unit_name=R[k].landowner+' land';}}"
+               # FAA airport points: the 1 km stand-in circle (24 points) and its bbox are built here, not shipped.
+               "(window.MAP.uncontrolled_airports||[]).forEach(function(a){if(!a.pt||a.outer)return;var la=a.pt[1],lo=a.pt[0],"
+               "dy=a.r/111320,dx=a.r/(111320*Math.cos(la*Math.PI/180)),o=[];for(var i=0;i<24;i++){var t=2*Math.PI*i/24;"
+               "o.push([+(lo+dx*Math.cos(t)).toFixed(6),+(la+dy*Math.sin(t)).toFixed(6)]);}o.push(o[0]);a.outer=[o];"
+               "a.bbox=[+(lo-dx).toFixed(5),+(la-dy).toFixed(5),+(lo+dx).toFixed(5),+(la+dy).toFixed(5)];});})();\n")
 
 
 def main(argv=None):
@@ -604,7 +613,7 @@ def main(argv=None):
         if near_osm or any(c[0] <= bb[2] and c[2] >= bb[0] and c[1] <= bb[3] and c[3] >= bb[1] for c in grid):
             continue  # already listed from its OSM outline, or in controlled airspace (the FAA grid decides there)
         uncontrolled_apts.append({"name": str(p.get("NAME") or "Airport").title(), "code": str(p.get("IDENT") or p.get("ICAO_ID") or ""),
-                                  "outer": [ring], "bbox": bb, "src": "FAA airport reference point (1 km stand-in, advisory only)"})
+                                  "pt": [round(lon, 5), round(lat, 5)], "r": 1000, "src": "FAA airport reference point (1 km stand-in, advisory only)"})
         faa_pts += 1
 
     # Federal cautions: static event TFRs (data/cautions.json) plus FAA National Security UAS Flight Restrictions.
