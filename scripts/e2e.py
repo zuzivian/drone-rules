@@ -72,6 +72,13 @@ with sync_playwright() as p:
     phone = p.devices["iPhone 13"]
     ctx = browser.new_context(**phone, geolocation={"latitude": 37.44420, "longitude": -122.14130, "accuracy": 12},
                               permissions=["geolocation"], service_workers="allow")
+    # Basemap tiles are not under test: serve a 1x1 PNG so "networkidle" doesn't wait on tile.openstreetmap.org (the
+    # 2026-12-01 weekly run timed out there) and the suite doesn't load OSM's servers. NorCal tiles are bigger, so
+    # navigation gets 60 s.
+    PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
+                        "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
+    ctx.route("https://tile.openstreetmap.org/**", lambda route: route.fulfill(status=200, content_type="image/png", body=PNG))
+    ctx.set_default_navigation_timeout(60000)
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
@@ -327,6 +334,8 @@ with sync_playwright() as p:
                                                       "precipitation_probability": [0] * len(times)}}))
         c.route("**/v1/elevation**", elev)
         c.route("**/v1/forecast**", forecast)
+        c.route("https://tile.openstreetmap.org/**", lambda route: route.fulfill(status=200, content_type="image/png", body=PNG))
+        c.set_default_navigation_timeout(60000)
 
     no_share = "delete navigator.share; delete navigator.canShare; delete Navigator.prototype.share; delete Navigator.prototype.canShare;"
     geo = {"latitude": 37.44420, "longitude": -122.14130, "accuracy": 12}
