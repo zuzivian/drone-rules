@@ -236,6 +236,13 @@ WILDERNESS_SOURCES = [
 ]
 
 
+# BLM California National Landscape Conservation System areas (national monuments, NCAs, national scenic areas). Only the
+# named areas some rule in rules.csv is about are fetched (build_map.py NLCS_UNITS maps each to that rule's unit name).
+# Layer found by the wave-3 research run (research/norcal_wave3-summary.md, target 2).
+NLCS = "https://gis.blm.gov/caarcgis/rest/services/NCL/BLM_CA_National_Monuments_Other/FeatureServer/0"
+NLCS_NAMES = ["Alabama Hills National Scenic Area"]
+
+
 def region_sources(name=None):
     """Raw inputs for one coverage region (data/regions.json): file name -> fetch function. Adding counties there adds data here."""
     reg = REGIONS["regions"][name or REGIONS["active"]]
@@ -263,6 +270,10 @@ def region_sources(name=None):
         out[raw["wilderness"]] = lambda: all_sources(WILDERNESS_SOURCES, bbox)
     if raw.get("population"):
         out[raw["population"]] = census_population
+    if raw.get("nlcs"):
+        names = ",".join("'" + n.replace("'", "''") + "'" for n in NLCS_NAMES)
+        out[raw["nlcs"]] = lambda: arcgis_all(NLCS, where=f"NLCS_NAME IN ({names})", fields="NLCS_NAME,NLCS_TYPE,NLCS_ID",
+                                              keep=["NLCS_NAME", "NLCS_TYPE", "NLCS_ID"], offset_deg=0.00004, page_size=100)
     return out
 
 
@@ -288,6 +299,8 @@ def fetch(args=()):
     sources = ({} if "--no-legacy" in args else dict(SOURCES)) | region_sources(name)
     rraw = REGIONS["regions"][name]["raw"]
     optional_names = {rraw["airports"]} if rraw.get("airports_fallback") and (RAW / rraw["airports_fallback"]).exists() else set()
+    if rraw.get("nlcs"):
+        optional_names.add(rraw["nlcs"])  # the build runs without it (the area keeps its agency-wide rule), so it never holds a deploy
     results = {}
     for name, fn in sources.items():
         if only and name not in only:
