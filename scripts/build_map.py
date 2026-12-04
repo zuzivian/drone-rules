@@ -465,6 +465,8 @@ def managed_rule(rules, derived, mr, manager, owner):
         for k in ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot"):
             d[k] = "" if k != "pilot_reports" else ""
         d["radius_m"] = "0"
+        if d.get("overflight") not in MANAGER_OK:
+            d["overflight"] = "Not verified"  # inference never passes on a "yes", for flying over either
         derived[did] = d
     return did
 
