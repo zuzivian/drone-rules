@@ -77,6 +77,14 @@ class Fixture:
         (raw / "nsufr.geojson").write_text(json.dumps(fc([feat({"FAA_ID": "X-DOD-TEST-SITE", "Floor": "Surface", "Ceiling": "400 ft"},
                                                               box(-121.3, 40.3, -121.29, 40.31))])))
         gz("airports.json.gz", {"elements": []})
+        pt = lambda props, lon, lat: {"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}}
+        (raw / "faa_apt.geojson").write_text(json.dumps(fc([
+            pt({"NAME": "QUIET FIELD", "IDENT": "Q01", "TYPE_CODE": "AD", "OPERSTATUS": "OPERATIONAL"}, -121.40, 40.40),  # advisory
+            pt({"NAME": "TOWER FIELD", "IDENT": "TST", "TYPE_CODE": "AD"}, -121.496, 40.504),   # under the FAA grid cell: controlled
+            pt({"NAME": "HOSPITAL", "IDENT": "H1", "TYPE_CODE": "HP"}, -121.60, 40.60),          # heliport: skipped
+            pt({"NAME": "OLD STRIP", "IDENT": "X1", "TYPE_CODE": "AD", "OPERSTATUS": "CLOSED INDEFINITELY"}, -121.70, 40.70),
+            pt({"NAME": "FAR AWAY", "IDENT": "F1", "TYPE_CODE": "AD"}, -125.0, 40.5),            # outside the coverage
+        ])))
         gz("wild.geojson.gz", fc([feat({"WILDERNESSNAME": "Layer Lakes", "AGENCY": "FS", "_src": 0}, box(-121.2, 40.8, -121.1, 40.9)),
                                    feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
                                    feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
@@ -84,7 +92,7 @@ class Fixture:
             "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"],
             "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
                      "raw": {"cpad": "cpad.geojson.gz", "counties": "counties.geojson.gz", "faa": "faa.geojson.gz", "nsufr": "nsufr.geojson",
-                             "airports": "airports.json.gz", "wilderness": "wild.geojson.gz", "population": None},
+                             "airports": "airports.json.gz", "faa_airports": "faa_apt.geojson", "wilderness": "wild.geojson.gz", "population": None},
                      "search_groups": {"w": ["Westco"], "e": ["Eastco"]}}},
             "budgets": budgets or bm.REGIONS["budgets"]}
 
@@ -173,6 +181,16 @@ class BuildTest(unittest.TestCase):
         about = (self.fx.dir / "app" / "about.html").read_text()
         self.assertIn("<!--region-long-->the two test counties<!--/region-long-->", about)
         self.assertIn("<title>Can I launch here? Test Region drone rules map", (self.fx.dir / "app" / "index.html").read_text())
+
+    def test_faa_airport_points_feed_only_the_advisory(self):
+        apts = self.fx.map["uncontrolled_airports"]
+        self.assertEqual([a["code"] for a in apts], ["Q01"], "only the open, uncontrolled, in-coverage aerodrome")
+        a = apts[0]
+        self.assertIn("advisory only", a["src"])
+        self.assertEqual(a["name"], "Quiet Field")
+        self.assertFalse(any(x["kind"] == "airport" for x in self.fx.areas.values()), "a point never becomes airport property")
+        xs = [p[0] for p in a["outer"][0]]
+        self.assertAlmostEqual((max(xs) - min(xs)) / 2 * 111320 * 0.76, 1000, delta=30)  # ~1 km stand-in radius at 40.4 N
 
     def test_search_single_file_under_budget(self):
         self.assertEqual(self.fx.map["meta"]["search"], ["search.json"])
