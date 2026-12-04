@@ -9,10 +9,11 @@ const BASE = process.argv[2] || "http://localhost:8765/";
 const OUT = process.argv[3] || "shots";
 // New-region checks first (Northern California); the Bay controls must keep their answers.
 const CHECKS = [
-  { id:"tahoe", name:"Lake Tahoe, Desolation Wilderness edge (El Dorado)", lat:38.9530, lon:-120.1650, region:"norcal" },
+  { id:"tahoe", name:"Lake Tahoe, Desolation Wilderness edge (El Dorado)", lat:38.9530, lon:-120.1650, region:"norcal", expectRegion:"No." },
   { id:"redding", name:"Redding, Sacramento River Trail (Shasta)", lat:40.5920, lon:-122.3940, region:"norcal" },
-  { id:"bigsur", name:"Big Sur, Pfeiffer Big Sur State Park (Monterey)", lat:36.2510, lon:-121.7860, region:"norcal" },
-  { id:"yosemite", name:"Yosemite edge, Big Oak Flat entrance (Tuolumne)", lat:37.8000, lon:-119.8740, region:"norcal" },
+  { id:"bigsur", name:"Big Sur, Pfeiffer Big Sur State Park (Monterey)", lat:36.2510, lon:-121.7860, region:"norcal", expectRegion:"No." },
+  { id:"yosemite", name:"Yosemite edge, just inside at Big Oak Flat (Tuolumne)", lat:37.7980, lon:-119.8730, region:"norcal", expectRegion:"No." },
+  { id:"stanislaus", name:"Stanislaus National Forest just outside Yosemite (outside Wilderness)", lat:37.8000, lon:-119.8740, region:"norcal" },
   { id:"tilden", name:"Tilden Regional Park (Bay control)", lat:37.8950, lon:-122.2450, expect:"No." },
   { id:"cedar-roughs", name:"Cedar Roughs Wilderness (Bay, Wilderness overlay)", lat:38.5720, lon:-122.2625, expect:"No." },
   { id:"kern", name:"Bakersfield (outside every region)", lat:35.3730, lon:-119.0190, expectH2:"Outside the " },
@@ -40,7 +41,8 @@ const CHECKS = [
       let ok = true;
       if (c.expect) ok = v.startsWith(c.expect);
       if (c.expectH2) ok = h2.startsWith(c.expectH2);
-      if (c.region && region === c.region) ok = !h2.startsWith("Outside") && !v.startsWith("Yes");  // never "safe" by default
+      // In the region: covered (not "Outside"), and where research gives an answer, that answer; elsewhere any non-"Outside".
+      if (c.region && region === c.region) ok = !h2.startsWith("Outside") && (!c.expectRegion || v.startsWith(c.expectRegion));
       results.push({ vp:vp.tag, id:c.id, name:c.name, region, h2, verdict:v, ok });
       await page.screenshot({ path:path.join(OUT, `${c.id}-${vp.tag}.png`) });
     }

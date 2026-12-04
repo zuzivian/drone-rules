@@ -81,7 +81,7 @@ class Fixture:
                                    feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
                                    feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
         self.regions = {"active": "test", "regions": {
-            "bay": bm.REGIONS["regions"]["bay"],
+            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"],
             "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
                      "raw": {"cpad": "cpad.geojson.gz", "counties": "counties.geojson.gz", "faa": "faa.geojson.gz", "nsufr": "nsufr.geojson",
                              "airports": "airports.json.gz", "wilderness": "wild.geojson.gz", "population": None},
