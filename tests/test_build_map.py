@@ -136,6 +136,10 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(r.get("auto"), "yes")
         self.assertEqual(r.get("takeoff_landing", "Not verified"), "Not verified")
 
+    def test_agency_rules_meta_says_where_researched(self):
+        ar = self.fx.map["meta"]["agency_rules"]
+        self.assertEqual(dict(ar["United States Bureau of Land Management"])["blm-general"], "the nine Bay Area counties")
+
     def test_auto_rules_are_compacted_and_expand(self):
         r = self.fx.map["rules"][self.fx.areas["cpad-4"]["rule"]]
         self.assertNotIn("takeoff_landing", r, "index stores only what differs")

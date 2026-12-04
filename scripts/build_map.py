@@ -381,6 +381,27 @@ AIRPORT_RULE = {"id": "airport-property", "landowner": "Airport operator", "unit
                 "lat": "", "lon": "", "radius_m": "0", "closed_dates": "", "spot": "", "auto": "yes"}
 
 
+def scope_label(scope, reg):
+    if scope is None:
+        return "everywhere"
+    bay = frozenset(REGIONS["regions"]["bay"]["counties"])
+    if scope == bay:
+        return "the nine Bay Area counties"
+    if len(scope) <= 3:
+        return " and ".join(sorted(scope)) + (" County" if len(scope) == 1 else " counties")
+    return f"{len(scope & set(reg['counties']))} other counties"
+
+
+def agency_rules_meta(by_agency, rules, reg):
+    """{agency: [[rule id, where it applies]]} for agencies with an agency-wide researched rule (not auto)."""
+    out = {}
+    for ag, entries in by_agency.items():
+        rows = [[rid, scope_label(sc, reg)] for sc, rid in entries if rules.get(rid) and rules[rid].get("source_url")]
+        if rows:
+            out[ag] = rows
+    return out
+
+
 TILE_FIELDS = ("id", "name", "rule", "kind", "owner", "access", "city", "county", "geom_source", "outer", "inner", "pt")
 
 
@@ -753,7 +774,9 @@ def main(argv=None):
         "counties": coverage,
         "meta": {"osm_fetched": "2026-10-31", "cpad": "2026a", "faa_effective": sorted(e for e in eff if e), "bbox": bbox,
                  "tile": TILE, "tiles": meta_tiles, "search": search_files, "tfr_area": tfr_area,
-                 "region": {"id": reg["id"], "label": reg["label"], "long": reg["long"], "counties": len(reg["counties"])}},
+                 "region": {"id": reg["id"], "label": reg["label"], "long": reg["long"], "counties": len(reg["counties"])},
+                 # Agency-wide researched rules and where they apply, so an "Unknown" answer can say "researched for X, not here".
+                 "agency_rules": agency_rules_meta(by_agency, rules, reg)},
     }
     (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND)
     # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
