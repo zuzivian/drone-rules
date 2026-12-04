@@ -112,7 +112,11 @@ def census_population():
     raise RuntimeError("population: " + " | ".join(errs))
 
 
-def overpass_tiled(bbox, query_body, step=2.0, tries=3):
+OVERPASS_MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+                    "https://overpass.private.coffee/api/interpreter"]
+
+
+def overpass_tiled(bbox, query_body, step=2.0, tries=6):
     """Run an Overpass query over a big box in step x step degree chunks (a whole-region query times out with 502/504),
     retrying each chunk, and merge the elements by type/id. query_body uses {s},{w},{n},{e}."""
     import time
@@ -123,15 +127,20 @@ def overpass_tiled(bbox, query_body, step=2.0, tries=3):
         x = w
         while x < e:
             sub = dict(s=round(y, 4), w=round(x, 4), n=round(min(y + step, n), 4), e=round(min(x + step, e), 4))
+            body = urllib.parse.urlencode({"data": query_body.format(**sub)}).encode()
+            errs = []
             for k in range(tries):
+                # The main instance returned 502 to the Actions runners (2026-12-04, twice); public mirrors as fallbacks.
+                url = OVERPASS_MIRRORS[k % len(OVERPASS_MIRRORS)]
                 try:
-                    d = json.loads(get("https://overpass-api.de/api/interpreter",
-                                       urllib.parse.urlencode({"data": query_body.format(**sub)}).encode(), 200)[2])
+                    d = json.loads(get(url, body, 200)[2])
                     break
-                except Exception:  # noqa: BLE001
+                except Exception as e:  # noqa: BLE001
+                    errs.append(f"{url.split('/')[2]}: {str(e)[:80]}")
                     if k == tries - 1:
-                        raise
-                    time.sleep(20 * (k + 1))
+                        raise RuntimeError("overpass: " + " | ".join(errs))
+                    time.sleep(15 * (k + 1))
+            time.sleep(2)  # be polite between chunks
             for el in d.get("elements", []):
                 if (el["type"], el["id"]) not in seen:
                     seen.add((el["type"], el["id"]))
