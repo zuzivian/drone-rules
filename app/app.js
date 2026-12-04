@@ -244,7 +244,7 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. The managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`
     : "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
-  if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", "We haven't verified the landowner's rule. Ask the landowner (below) or check posted signs."];
+  if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", `${esc(whyUnknown(r, ctx.top))} Ask the landowner (below) or check posted signs.`];
   const req = st === "Permit needed" && !perm ? firstSentence(r.permit_path) : "";
   const night = ctx.night ? " It's dark now: you need anti-collision lights visible for 3 miles." : "";
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
@@ -366,6 +366,9 @@ function decide(hits) {
     || [...hits].sort((a, b) => RANK[statusOf(MAP.rules[a.rule])] - RANK[statusOf(MAP.rules[b.rule])] || a.size - b.size)[0];
 }
 
+// Why a spot is "Unknown" (RouteCore.whyUnknown): which honest reason applies; never implies allowed.
+const whyUnknown = (r, top) => RouteCore.whyUnknown(r, top, MAP.meta.agency_rules || {});
+
 // ---------- check a point ----------
 let pin = null, accCircle = null, last = null, permKey = "";
 const routeOn = () => !!(window.Route && Route.active);
@@ -408,7 +411,7 @@ function checkNow(lat, lon, how, acc) {
     .filter(e => e.d <= thr && (e.a !== top ? e.st !== st : true)).sort((x, y) => x.d - y.d)[0];
 
   const air = airCheck(cell, pt);
-  let [vc, vt, vs] = verdict(st, r, cell, cautions, { permission, night });
+  let [vc, vt, vs] = verdict(st, r, cell, cautions, { permission, night, top });
   // On airport property (towered ones are already a 0 ft "no" above): no without the airport's written permission.
   if (top && top.kind === "airport" && !permission && vc !== "v-no")
     [vc, vt, vs] = ["v-no", "No. This is airport property.", "Don't take off or land here without the airport manager's written permission. Planes and helicopters use it at low altitude."];
