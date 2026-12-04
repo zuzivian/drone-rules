@@ -559,6 +559,7 @@ def main(argv=None):
         rec = area_rec(f"cpad-{p['HOLDING_ID']}", unit, rid, outer, inner, f"CPAD holding {p['HOLDING_ID']} (GreenInfo Network)",
                        owner=ag, access=access, city=p.get("CITY") or county)
         rec["county"] = county
+        rec["level"] = p.get("AGNCY_LEV") or ""
         areas.append(rec)
         cpad_rings += [(r, ring_bbox(r)) for r in outer]
 
@@ -742,7 +743,7 @@ def main(argv=None):
         shape_sizes[sid] = len(blob)
 
     # Search index: one entry per named unit (largest holding), with a point well inside it.
-    best = {}
+    best, extent = {}, {}  # extent: bounding box of all of that owner's holdings of the unit
     for a in areas:
         if not a["name"] or a["name"] == "Unnamed park" or a["kind"] == "launch_site":
             continue
@@ -750,6 +751,9 @@ def main(argv=None):
         size = ring_area(max(a["outer"], key=ring_area))
         if k not in best or size > best[k][0]:
             best[k] = (size, a)
+        b = ring_bbox([q for r in a["outer"] for q in r])
+        u = extent.get(k)
+        extent[k] = b if not u else (min(u[0], b[0]), min(u[1], b[1]), max(u[2], b[2]), max(u[3], b[3]))
     search = []
     county_ix = [(f["properties"]["BASENAME"], RingIndex(geojson_rings(f["geometry"])[0])) for f in county_feats]
     county_at = lambda pt: next((n for n, ix in county_ix if tuple(pt) in ix), "")
@@ -760,8 +764,9 @@ def main(argv=None):
         pt = label_point(max(a["outer"], key=ring_area), n=6) if size > 1e-6 else a["pt"]
         if any(inside(pt, h) for h in a["inner"]) or not any(inside(pt, r) for r in a["outer"]):
             pt = next((q for q in (interior_point(r) for r in a["outer"]) if not any(inside(q, h) for h in a["inner"])), a["pt"])
-        place = a.get("county") or a.get("city") or (county_at(pt) if a["kind"] == "wilderness" else "")
-        search.append([name, round(pt[1], 5), round(pt[0], 5), rid, place])
+        place = a.get("county") or county_at(pt)  # always a county name (search results say "<X> County")
+        search.append([name, round(pt[1], 5), round(pt[0], 5), rid, place, place_type(a), size, extent[(name, rid)]])
+    search = merge_split_units(search)
     search_files = write_search(search, reg, budgets)
 
     spots = [r["id"] for r in rows if r.get("spot") == "yes"]
@@ -832,6 +837,56 @@ def check_budgets(sizes, meta_tiles, shape_sizes, b):
         if gz > b["search_gz_kb_per_file"]:
             over.append(f"{f} is {gz:.0f} KB gzipped > {b['search_gz_kb_per_file']} KB")
     return over
+
+
+LEVEL_TYPE = {"Federal": "Federal land", "State": "State land", "County": "County land", "City": "City land",
+              "Special District": "District land", "Non Profit": "Nonprofit land", "Joint": "Joint agency land",
+              "Tribal": "Tribal land", "Home Owners Association": "HOA land", "Private": "Private land"}
+
+
+def place_type(a):
+    """Short land-type label for search results, from what CPAD says about the owner (never a guess at the rule)."""
+    if a["kind"] == "wilderness":
+        return "Wilderness"
+    if a["kind"] != "park":
+        return a["kind"].replace("_", " ").capitalize()
+    return LEVEL_TYPE.get(a.get("level", ""), "Public land" if a.get("level") is not None else "Park")
+
+
+SPLIT_GAP = 0.005  # degrees (~0.5 km): pieces this close are parts of one unit, not two parks that share a name
+
+
+def merge_split_units(search):
+    """CPAD splits one park across fee owners, so one unit can have several search entries (one per owner's rule).
+    Same name, same county and touching (bounding boxes within SPLIT_GAP, chained) -> one entry at the largest piece,
+    carrying the other pieces' rule ids so the app says when the rule varies by part. Same-named parks that don't
+    touch stay separate. Entries out: [name, lat, lon, rid, place, type] (+ [other rule ids] when merged)."""
+    near = lambda a, b: (a[0] - SPLIT_GAP <= b[2] and b[0] - SPLIT_GAP <= a[2] and
+                         a[1] - SPLIT_GAP <= b[3] and b[1] - SPLIT_GAP <= a[3])
+    groups = {}
+    for e in search:
+        groups.setdefault((e[0], e[4]), []).append(e)
+    out = []
+    for es in groups.values():
+        left = sorted(es, key=lambda e: -e[6])
+        while left:
+            part, left = [left[0]], left[1:]
+            grew = True
+            while grew:
+                grew = False
+                for e in list(left):
+                    if any(near(e[7], q[7]) for q in part):
+                        part.append(e)
+                        left.remove(e)
+                        grew = True
+            big = part[0]
+            types = {e[5] for e in part}
+            ent = big[:5] + [big[5] if len(types) == 1 else "Several owners"]
+            others = sorted({e[3] for e in part} - {big[3]})
+            if others:
+                ent.append(others)
+            out.append(ent)
+    return sorted(out, key=lambda e: (e[0], e[4], e[1]))
 
 
 def write_search(search, reg, budgets):

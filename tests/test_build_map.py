@@ -282,5 +282,32 @@ class GeometryTest(unittest.TestCase):
         self.assertLessEqual(bm.size_tol([box(0, 0, 3, 3)]), 0.00015)  # ~15 m, under the 40 m near-boundary warning
 
 
+class SearchMergeTest(unittest.TestCase):
+    """One park split across fee owners is one search result; same-named parks that don't touch stay separate."""
+    def e(self, rid, lon, lat, typ="City land", county="Westco", size=1.0, d=0.01):
+        return ["Creek Park", lat, lon, rid, county, typ, size, (lon - d, lat - d, lon + d, lat + d)]
+
+    def test_touching_pieces_merge_at_largest_with_other_rules(self):
+        out = bm.merge_split_units([self.e("a", -121.0, 38.0, size=1), self.e("b", -120.985, 38.0, "State land", size=5),
+                                    self.e("c", -120.97, 38.0, size=2)])  # a-b-c chained, each touching the next
+        self.assertEqual(out, [["Creek Park", 38.0, -120.985, "b", "Westco", "Several owners", ["a", "c"]]])
+
+    def test_far_apart_or_other_county_stay_separate(self):
+        out = bm.merge_split_units([self.e("a", -121.0, 38.0), self.e("b", -120.5, 38.0), self.e("c", -121.0, 38.0, county="Eastco")])
+        self.assertEqual(len(out), 3)
+        self.assertTrue(all(len(x) == 6 for x in out), "unmerged entries carry no other-rule list")
+
+    def test_place_type_from_owner_level(self):
+        self.assertEqual(bm.place_type({"kind": "park", "level": "State"}), "State land")
+        self.assertEqual(bm.place_type({"kind": "wilderness"}), "Wilderness")
+        self.assertEqual(bm.place_type({"kind": "park"}), "Park")
+
+    def test_fixture_search_entries_have_county_and_type(self):
+        fx = Fixture()
+        fx.build()
+        s = json.loads((fx.dir / "app" / "search.json").read_text())
+        self.assertTrue(s and all(len(x) in (6, 7) and x[4] and x[5] for x in s), s[:3])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
