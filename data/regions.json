@@ -1,6 +1,6 @@
 {
   "_doc": "Coverage regions. scripts/weekly.py fetch and scripts/build_map.py read the active region, so adding counties is a data change here, not a code change. Agency-wide rules in data/rules.csv with an empty scope apply only in the 'bay' counties, where they were researched.",
-  "active": "bay",
+  "active": "norcal",
   "regions": {
     "bay": {
       "label": "Bay Area",
