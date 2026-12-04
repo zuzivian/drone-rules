@@ -91,6 +91,13 @@
     "agency_match": "*"
    },
    "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "county-santa-cruz-parks": {
+   "set": {
+    "confidence": "medium"
+   },
+   "why": "cited to the parks department's picnic-rental terms, not an ordinance"
   }
- }
+ },
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04; quoted 43 CFR 423.41 text removed in 2023)."
 }
