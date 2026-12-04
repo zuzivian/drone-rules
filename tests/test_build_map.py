@@ -77,7 +77,9 @@ class Fixture:
         (raw / "nsufr.geojson").write_text(json.dumps(fc([feat({"FAA_ID": "X-DOD-TEST-SITE", "Floor": "Surface", "Ceiling": "400 ft"},
                                                               box(-121.3, 40.3, -121.29, 40.31))])))
         gz("airports.json.gz", {"elements": []})
-        gz("wild.geojson.gz", fc([feat({"WILDERNESSNAME": "Layer Lakes", "AGENCY": "FS"}, box(-121.2, 40.8, -121.1, 40.9))]))
+        gz("wild.geojson.gz", fc([feat({"WILDERNESSNAME": "Layer Lakes", "AGENCY": "FS", "_src": 0}, box(-121.2, 40.8, -121.1, 40.9)),
+                                   feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
+                                   feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
         self.regions = {"active": "test", "regions": {
             "bay": bm.REGIONS["regions"]["bay"],
             "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
@@ -139,7 +141,7 @@ class BuildTest(unittest.TestCase):
     def test_wilderness_overlay_is_prohibited(self):
         wild = [a for a in self.fx.areas.values() if a["kind"] == "wilderness"]
         names = sorted(a["name"] for a in wild)
-        self.assertEqual(names, ["Layer Lakes Wilderness", "Test Peak Wilderness"])
+        self.assertEqual(names, ["Layer Lakes Wilderness", "Lower Field Wilderness", "Test Peak Wilderness"])
         for a in wild:
             r = self.fx.map["rules"][a["rule"]]
             self.assertEqual(r["takeoff_landing"], "Prohibited")

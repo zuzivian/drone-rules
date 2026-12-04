@@ -85,11 +85,76 @@ def first_working(*fns):
 
 
 def census_population():
-    """2020 Census county populations for California (P1_001N), as {county basename: population}. No key needed."""
-    rows = json.loads(get("https://api.census.gov/data/2020/dec/pl?get=NAME,P1_001N&for=county:*&in=state:06")[2])
-    head = rows[0]
-    return json.dumps({r[head.index("NAME")].replace(" County, California", ""): int(r[head.index("P1_001N")]) for r in rows[1:]},
-                      indent=0, sort_keys=True).encode()
+    """2020 Census county populations for California, as {county basename: population}. No key needed.
+    Census API first; if it doesn't answer with JSON, the TIGERweb Census 2020 'Counties' layer (POP100)."""
+    def api():
+        rows = json.loads(get("https://api.census.gov/data/2020/dec/pl?get=NAME,P1_001N&for=county:*&in=state:06")[2])
+        head = rows[0]
+        return {r[head.index("NAME")].replace(" County, California", ""): int(r[head.index("P1_001N")]) for r in rows[1:]}
+
+    def tigerweb():
+        base = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer"
+        layers = json.loads(get(f"{base}?f=json")[2]).get("layers", [])
+        lid = next(l["id"] for l in layers if l.get("name") == "Counties")
+        q = urllib.parse.urlencode({"where": "STATE='06'", "outFields": "BASENAME,POP100", "returnGeometry": "false", "f": "json"})
+        feats = json.loads(get(f"{base}/{lid}/query?{q}")[2])["features"]
+        return {f["attributes"]["BASENAME"]: int(f["attributes"]["POP100"]) for f in feats}
+
+    errs = []
+    for fn in (api, tigerweb):
+        try:
+            pop = fn()
+            if len(pop) >= 58:
+                return json.dumps(pop, indent=0, sort_keys=True).encode()
+            errs.append(f"{fn.__name__}: {len(pop)} counties")
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{fn.__name__}: {str(e)[:100]}")
+    raise RuntimeError("population: " + " | ".join(errs))
+
+
+def overpass_tiled(bbox, query_body, step=2.0, tries=3):
+    """Run an Overpass query over a big box in step x step degree chunks (a whole-region query times out with 502/504),
+    retrying each chunk, and merge the elements by type/id. query_body uses {s},{w},{n},{e}."""
+    import time
+    w, s, e, n = bbox
+    seen, elements = set(), []
+    y = s
+    while y < n:
+        x = w
+        while x < e:
+            sub = dict(s=round(y, 4), w=round(x, 4), n=round(min(y + step, n), 4), e=round(min(x + step, e), 4))
+            for k in range(tries):
+                try:
+                    d = json.loads(get("https://overpass-api.de/api/interpreter",
+                                       urllib.parse.urlencode({"data": query_body.format(**sub)}).encode(), 200)[2])
+                    break
+                except Exception:  # noqa: BLE001
+                    if k == tries - 1:
+                        raise
+                    time.sleep(20 * (k + 1))
+            for el in d.get("elements", []):
+                if (el["type"], el["id"]) not in seen:
+                    seen.add((el["type"], el["id"]))
+                    elements.append(el)
+            x += step
+        y += step
+    return json.dumps({"elements": elements}, separators=(",", ":")).encode()
+
+
+def all_sources(urls, bbox):
+    """Union of several Wilderness layers (one agency's layer can miss the others' Wilderness); fails only if none answers."""
+    feats, errs = [], []
+    for i, u in enumerate(urls):
+        try:
+            got = json.loads(arcgis_all(u, bbox=bbox, offset_deg=0.00004, page_size=500))["features"]
+            for f in got:
+                f["properties"]["_src"] = i  # the build keeps a Wilderness from the first layer that has it
+            feats += got
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{u.split('/services/')[-1]}: {str(e)[:100]}")
+    if not feats:
+        raise RuntimeError("no Wilderness source answered: " + " | ".join(errs))
+    return json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode()
 
 
 def arcgis(base, bbox, fields="*"):
@@ -127,7 +192,8 @@ CPAD_FIELDS = ["HOLDING_ID", "UNIT_ID", "UNIT_NAME", "AGNCY_NAME", "AGNCY_LEV", 
 FAA_GRID = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/FAA_UAS_FacilityMap_Data/FeatureServer/0"
 NSUFR = "https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services/DoD_Mar_13/FeatureServer/0"
 TIGER_COUNTIES = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1"
-# Federal Wilderness boundaries (National Wilderness Preservation System, all agencies). First one that answers wins.
+# Federal Wilderness boundaries. USFS EDW has Forest Service-managed Wilderness only (50 in NorCal, 2026-12-04); the
+# wilderness.net layer covers all agencies. Both are fetched and combined; the build dedupes by name.
 WILDERNESS_SOURCES = [
     "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_Wilderness_01/MapServer/0",
     "https://services1.arcgis.com/ERdCHt0sNM6dENSD/arcgis/rest/services/Wilderness_Areas_in_the_United_States/FeatureServer/0",
@@ -148,13 +214,15 @@ def region_sources(name=None):
         raw["faa"]: lambda: arcgis_all(FAA_GRID, bbox=bbox,
                                        keep=["CEILING", "MAP_EFF"] + [f"APT{i}_FAAID" for i in range(1, 6)] + [f"AIRSPACE_{i}" for i in range(1, 6)]),
         raw["nsufr"]: lambda: arcgis_all(NSUFR, bbox=bbox),
-        raw["airports"]: lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data":
-            f'[out:json][timeout:240];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;'}).encode(), 300)[2],
+        raw["airports"]: (lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data":
+            f'[out:json][timeout:240];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;'}).encode(), 300)[2])
+            if not big else (lambda: overpass_tiled(reg["bbox"],
+            '[out:json][timeout:180];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;')),
         raw["counties"]: lambda: arcgis_all(TIGER_COUNTIES, where=f"STATE='06' AND BASENAME IN ({in_list})", fields="BASENAME", keep=["BASENAME"],
                                             offset_deg=None if big else 0.0002, page_size=100),
     }
     if raw.get("wilderness"):
-        out[raw["wilderness"]] = lambda: first_working(*[lambda u=u: arcgis_all(u, bbox=bbox, offset_deg=0.00004, page_size=500) for u in WILDERNESS_SOURCES])
+        out[raw["wilderness"]] = lambda: all_sources(WILDERNESS_SOURCES, bbox)
     if raw.get("population"):
         out[raw["population"]] = census_population
     return out
