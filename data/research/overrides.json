@@ -142,7 +142,59 @@
   },
   "blm-bishop-alabama-hills": {
    "why": "kept for the record; 'Alabama Hills Recreation Area' has no CPAD unit, so it has no map area yet and that BLM land stays under blm-norcal (Not verified). Needs a boundary source (BLM NLCS layer) to map"
+  },
+  "sp-sierra-district-v2": {
+   "rename_units": {
+    "Ed Z'berg Sugar Pine Point State Park": "Ed Z'Berg Sugar Pine Point State Park",
+    "Plumas Eureka State Park": "Plumas-Eureka State Park"
+   },
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "replaces sp-sierra-district (retired in the sheet); same CPAD renames and '*' as the old row's overrides; district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "sp-sonoma-mendocino-coast-district-v2": {
+   "drop_units": [
+    "Sonoma Coast State Park",
+    "Armstrong Redwoods State Natural Reserve"
+   ],
+   "rename_units": {
+    "Point Cabrillo Light Station State Historic Park": "Point Cabrillo Light Station"
+   },
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "replaces sp-sonoma-mendocino-coast-district (retired); Sonoma Coast and Armstrong Redwoods stay on the Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer, Prohibited); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "sp-north-coast-redwoods-district-v2": {
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "replaces sp-north-coast-redwoods-district (retired); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+  },
+  "sp-gold-fields-district-v2": {
+   "set": {
+    "agency_match": "California Department of Parks and Recreation"
+   },
+   "why": "replaces sp-gold-fields-district (retired). The row is Not verified, so it is kept to State Parks' own holdings: with '*' it would also replace the Reclamation rule on the Reclamation-held parts of Folsom Lake SRA (usbr-general-v2, overflight Permit needed under 43 CFR 423.41(b)(1)) with a weaker Not verified"
+  },
+  "uc-nature-reserves-norcal": {
+   "set": {
+    "scope": "",
+    "unit_match": "Merced Vernal Pools and Grassland Reserve | Landels-Hill Big Creek Reserve | Angelo Coast Range Reserve | Hastings Natural History Reserve"
+   },
+   "why": "scoped to the UC Natural Reserve System units the row names that exist in CPAD (exact CPAD names), not all UC land. Sierra Foothill Research & Extension Center is dropped: it is a UC ANR center, not an NRS reserve. Other UC NRS units in CPAD (McLaughlin, Fort Ord, Younger Lagoon, Valentine Eastern Sierra, Hans Jenny Pygmy Forest, UCSC Campus) are not named by the row and stay Not verified"
+  },
+  "dwr-norcal": {
+   "set": {
+    "flags": "NOT VERIFIED: no DWR public-access or drone rule found; a site search of water.ca.gov for drone / unmanned aircraft / model aircraft returned nothing, and DWR has published no recreation rule for its Delta lands (the Delta Stewardship Council tracks the Twitchell/Sherman access recommendation as 'Not complete'). Twitchell Island currently has no public access (research use); Sherman Island County Park is county-operated (see county-sacramento-parks row). CPAD AGNCY_NAME 'California Department of Water Resources' and UNIT_NAMEs 'Sherman Island' and 'Twitchell Island' (CPAD spells the latter 'Twitchel Island') confirmed in Sacramento County query. Source note: the cited page is the Delta Stewardship Council's tracker of a DWR recreation recommendation, not a DWR page; it shows no DWR rule exists, which is why this row is Not verified."
+   },
+   "why": "reviewer flag: the source is deltacouncil.ca.gov, not DWR"
+  },
+  "sp-gold-fields-south-yuba": {
+   "drop": true,
+   "why": "superseded by sp-sierra-district-v2 (wave 3): South Yuba River SP is a Sierra District unit, and Order 683-25-005 bans launch/land in every Sierra District unit (Prohibited, stricter than the unit page's 'not permitted unless a special permit is granted')"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so)."
 }
