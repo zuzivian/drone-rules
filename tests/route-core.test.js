@@ -794,10 +794,29 @@ test("U40 wave 2: one Reclamation row for NorCal, still Not verified for takeoff
   assert.equal(v2.scope, "norcal");
   assert.equal(v2.takeoff_landing, "Not verified");
   assert.equal(RC.statusOf(v2, RECENT, RECENT), "Not verified");
-  const gf = SHEET["sp-gold-fields-district"].unit_match.split("|").map(s => s.trim());
-  assert.deepEqual(gf, ["Empire Mine State Historic Park"]);
-  assert.match(SHEET["sp-sierra-district"].unit_match, /Malakoff Diggins/);
+  // (Wave 3 retired sp-gold-fields-district and sp-sierra-district for their -v2 rows: see U43.)
   for (const id of ["county-monterey-parks-v2", "county-shasta-parks", "county-humboldt-parks"]) assert.ok(!SHEET[id], `${id} (no source) not merged`);
+});
+
+test("U43 wave 3: -v2 district rows replace the old ones; UC is unit-scoped; Not verified rows never widen to '*'", () => {
+  for (const id of ["sp-sierra-district", "sp-gold-fields-district", "sp-sonoma-mendocino-coast-district", "sp-north-coast-redwoods-district", "sp-gold-fields-south-yuba"])
+    assert.ok(!SHEET[id], `${id} retired`);
+  const units = id => SHEET[id].unit_match.split("|").map(s => s.trim());
+  const sierra = SHEET["sp-sierra-district-v2"];
+  assert.equal(sierra.takeoff_landing, "Prohibited");
+  for (const u of ["Empire Mine State Historic Park", "South Yuba River State Park", "Malakoff Diggins State Historic Park", "Ed Z'Berg Sugar Pine Point State Park", "Plumas-Eureka State Park"])
+    assert.ok(units("sp-sierra-district-v2").includes(u), u);
+  const gf = SHEET["sp-gold-fields-district-v2"];
+  assert.equal(gf.takeoff_landing, "Not verified");
+  assert.equal(gf.agency_match, "California Department of Parks and Recreation", "a Not verified unit row must not replace other holders' rules");
+  assert.ok(!units("sp-gold-fields-district-v2").includes("Empire Mine State Historic Park"));
+  const uc = SHEET["uc-nature-reserves-norcal"];
+  assert.equal(uc.takeoff_landing, "Permit needed");
+  assert.deepEqual(units("uc-nature-reserves-norcal").sort(), ["Angelo Coast Range Reserve", "Hastings Natural History Reserve", "Landels-Hill Big Creek Reserve", "Merced Vernal Pools and Grassland Reserve"]);
+  assert.equal(SHEET["slc-mono-lake-tufa"].unit_match.trim(), "Mono Lake Tufa State Reserve");
+  assert.match(SHEET["dwr-norcal"].flags, /Delta Stewardship Council/);
+  const sm = units("sp-sonoma-mendocino-coast-district-v2");
+  assert.ok(!sm.includes("Sonoma Coast State Park") && sm.includes("Point Cabrillo Light Station"));
 });
 
 test("U42 whyUnknown gives the specific reason and never implies allowed", () => {
