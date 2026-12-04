@@ -241,7 +241,9 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   if (air0) return ["v-no", `No. ${cell.cls ? `Class ${esc(cell.cls)}` : "Controlled"} airspace at 0 ft (${esc(cell.apts.replace(/\//g, ", "))}).`,
     pilot === "rec" ? "Too close to the airport: LAANC can't approve here. Recreational flyers would need an FAA-recognized fixed site or other FAA authorization."
                     : "Too close to the airport: LAANC can't approve here. Part 107 needs a DroneZone airspace authorization (often weeks)."];
-  if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. The managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`
+  // Managing-agency copies say whose rule it is; if the owner's own researched rule is Not verified, they say that first.
+  const ownNv = r && r.owner_rule ? "Owner's own rule: not verified; " : "";
+  if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. ${ownNv}the managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`.replace(/^No\. t/, "No. T")
     : "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
   if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", `${esc(whyUnknown(r, ctx.top))} Ask the landowner (below) or check posted signs.`];
@@ -250,7 +252,8 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
   const ev = cautions.length ? ` Not during ${esc(cautions.map(c => c.when).join("; "))}.` : "";
   if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
-  if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, esc(req) + ev + night];
+  const mgrReq = r && r.derived_from ? `${ownNv}the managing agency (${esc(r.managed_by)}) requires permission. `.replace(/^t/, "T") : "";
+  if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, mgrReq + esc(req) + ev + night];
   return [night ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, "The landowner allows it. Check TFRs on the day." + ev + night];
 }
 const ICON = { yes:"✓", no:"✕", cond:"!", unk:"?" };
