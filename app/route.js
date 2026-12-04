@@ -66,7 +66,7 @@
     S.route = o.route; S.sel = o.sel; S.landPick = false;
     commit();
   }
-  const check_ = r => RC.validate(r, { counties:MAP.counties, bbox:MAP.meta.bbox });
+  const check_ = r => RC.validate(r, { counties:MAP.counties, bbox:MAP.meta.bbox, region:MAP.meta.region });
   // Apply a candidate route: validate, then commit (with undo) or toast and keep the old one.
   function apply(cand, sel) {
     const v = cand.launch ? check_(cand) : null;

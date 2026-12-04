@@ -23,7 +23,9 @@ function loadTiles(keys) {
   for (const k of keys) {
     if (!tileCache.has(k)) tileCache.set(k, JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8")));
     const t = tileCache.get(k);
-    for (const a of t.areas) if (!seen.has(a.id)) { seen.add(a.id); areas.push(a); }
+    // Big areas live once in tiles/s/<id>.json and are listed by id in every tile they touch (as the app loads them).
+    const shapes = (t.shapes || []).flatMap(id => JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", "s", `${id}.json`), "utf8")).areas);
+    for (const a of [...shapes, ...t.areas]) if (!seen.has(a.id)) { seen.add(a.id); areas.push(a); }
     faa.push(...t.faa);
   }
   return { areas, faa };
@@ -673,4 +675,32 @@ test("U34 launch on a non-towered airport (HAF runway): launch row is a no unles
   assert.equal(rowOf(res, "launch").level, "no");
   assert.match(rowOf(res, "launch").title, /airport property/);
   assert.equal(rowOf(RC.analyze(route, data, opts({ permission:{ launch:true, land:false } })), "launch").level, "yes");
+});
+
+test("U35 compact auto rules in map-data.js expand to full Not verified rules (never safe)", () => {
+  const autos = Object.values(MAP.rules).filter(r => r.auto === "yes" && r.id !== "airport-property");
+  assert.ok(autos.length > 50);
+  for (const r of autos) {
+    assert.equal(r.takeoff_landing, "Not verified", r.id);
+    assert.equal(r.overflight, "Not verified", r.id);
+    assert.equal(RC.statusOf(r, NOW, NOW), "Not verified", r.id);
+    assert.ok(r.landowner, r.id);
+  }
+  assert.equal(MAP.rules.wilderness.takeoff_landing, "Prohibited");
+  assert.ok(MAP.rules.wilderness.source_url && MAP.rules.wilderness.verified_on);
+});
+
+test("U36 shared big shapes load with their tiles; a launch in designated Wilderness is a no", () => {
+  const wildTile = Object.keys(MAP.meta.tiles).find(k => JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8"))
+    .areas.some(a => a.kind === "wilderness"));
+  assert.ok(wildTile, "a tile with a Wilderness overlay");
+  const w = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${wildTile}.json`), "utf8")).areas.find(a => a.kind === "wilderness");
+  const [lon, lat] = w.pt, route = R([lat, lon], [[lat + 0.0005, lon, 100]]);
+  const res = RC.analyze(route, dataFor(route), opts());
+  assert.equal(rowOf(res, "launch").level, "no");
+  const withShapes = Object.keys(MAP.meta.tiles).filter(k => (JSON.parse(fs.readFileSync(path.join(ROOT, "app", "tiles", `${k}.json`), "utf8")).shapes || []).length);
+  for (const k of withShapes) {
+    const { areas } = loadTiles([k]);
+    for (const id of tileCache.get(k).shapes) assert.ok(areas.some(a => a.id === id), `${k} brings in shape ${id}`);
+  }
 });

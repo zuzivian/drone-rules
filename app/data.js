@@ -28,7 +28,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "4ed127fcf7100132",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pa-openspace-foothills",
@@ -59,7 +60,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "6dd99ae4d9c3cdbe",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pa-openspace-arastradero",
@@ -90,7 +92,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "6dd99ae4d9c3cdbe",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pa-openspace-baylands",
@@ -121,7 +124,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "6dd99ae4d9c3cdbe",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pa-city-parks",
@@ -152,7 +156,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mp-city-parks",
@@ -183,7 +188,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "16fdddfead2c4755",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mp-bedwell",
@@ -214,7 +220,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "aaaf0dfa4d57bb98",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mv-shoreline",
@@ -245,7 +252,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sv-baylands",
@@ -276,7 +284,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "lah-byrne",
@@ -307,7 +316,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "8460c8a5585a0ef7",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "midpen-rsa",
@@ -338,7 +348,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "ac17e78ace5fccae",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "rsa-model-field",
@@ -369,7 +380,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "17b74b8c5e1d54a4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "midpen-windy-hill",
@@ -400,7 +412,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "b3634ebeb1557cd6",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "osa-coyote-valley",
@@ -431,7 +444,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "ad2cb76cce1d2323",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "scc-parks",
@@ -462,7 +476,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "smc-huddart",
@@ -493,7 +508,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c483ac1316a4b8e2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "smc-edgewood",
@@ -524,7 +540,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c483ac1316a4b8e2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ebrpd-tilden",
@@ -555,7 +572,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "98b75133feba5241",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ebrpd-mission-peak",
@@ -586,7 +604,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "98b75133feba5241",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ebrpd-coyote-hills",
@@ -617,7 +636,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "98b75133feba5241",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sf-ggp",
@@ -648,7 +668,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "24fefac8b67b5e9e",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ggnra-general",
@@ -679,7 +700,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c9f1dfdfa14c434c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ggnra-fort-funston",
@@ -710,7 +732,8 @@ window.PLACES = [
   "auto_status": "unchanged",
   "source_hash": "c9f1dfdfa14c434c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ggnra-tick-point",
@@ -741,7 +764,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c9f1dfdfa14c434c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pore",
@@ -772,7 +796,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "57c9a05b84413955",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-mt-tam",
@@ -803,7 +828,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "b04ffc539dfa9b50",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "marin-osd",
@@ -834,7 +860,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "e40a054ba7e7f509",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-seacliff",
@@ -865,7 +892,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "aa9500c4ee1bace3",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "midpen-district",
@@ -896,7 +924,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "ac17e78ace5fccae",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pa-openspace-other",
@@ -927,7 +956,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "b0045b8053ab286b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "smc-parks",
@@ -958,7 +988,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c483ac1316a4b8e2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mv-city-parks",
@@ -989,7 +1020,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "los-altos-parks",
@@ -1020,7 +1052,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "lah-parks",
@@ -1051,7 +1084,8 @@ window.PLACES = [
   "auto_status": "unchanged",
   "source_hash": "31bfa480d77c6e02",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "atherton-parks",
@@ -1082,7 +1116,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "epa-parks",
@@ -1113,7 +1148,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pv-parks",
@@ -1144,7 +1180,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "woodside-parks",
@@ -1175,7 +1212,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "redwood-city-parks",
@@ -1206,7 +1244,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "usfws-don-edwards",
@@ -1237,7 +1276,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "2bfb233ae036806a",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pao-airport",
@@ -1268,7 +1308,8 @@ window.PLACES = [
   "auto_status": "error",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "private-land",
@@ -1299,7 +1340,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "unknown-owner",
@@ -1330,7 +1372,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "other-public",
@@ -1361,7 +1404,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "epa-cooley-landing",
@@ -1392,7 +1436,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "bee6cd7e09d43950",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sccmas-coyote-creek",
@@ -1423,7 +1468,8 @@ window.PLACES = [
   "auto_status": "missing-quote",
   "source_hash": "ea08f1356f2490bb",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "atherton-holbrook",
@@ -1454,7 +1500,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "fdd7761f44f3dc97",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sacrc-union-city",
@@ -1485,7 +1532,8 @@ window.PLACES = [
   "auto_status": "missing-quote",
   "source_hash": "e2534889f9e16331",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ebrc-livermore",
@@ -1516,7 +1564,8 @@ window.PLACES = [
   "auto_status": "missing-quote",
   "source_hash": "20f95ad9d5cd049c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sfds-treasure-island",
@@ -1547,7 +1596,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "93a99908730e4f35",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-half-moon-bay",
@@ -1578,7 +1628,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "613105885116cc40",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-pescadero",
@@ -1609,7 +1660,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "50ee808b36f0d436",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-san-gregorio",
@@ -1640,7 +1692,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "ad30b85469187d90",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-montara",
@@ -1671,7 +1724,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "3ca906380dcfd18d",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-butano",
@@ -1702,7 +1756,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "b4a2fd821cf2e105",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-castle-rock",
@@ -1733,7 +1788,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "2a0b59d72bc2488d",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-portola-redwoods",
@@ -1764,7 +1820,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "eac058c78c87ebb9",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-big-basin",
@@ -1795,7 +1852,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "34971adc4c5aef82",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-ano-nuevo",
@@ -1826,7 +1884,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "d55c901ae9fc7131",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-henry-coe",
@@ -1857,7 +1916,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "b4f532bf50f001cc",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-mount-diablo",
@@ -1888,7 +1948,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "8dac94d89666637b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-marsh-creek",
@@ -1919,7 +1980,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "e24c8d6adc546da2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-franks-tract",
@@ -1950,7 +2012,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "e24c8d6adc546da2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-benicia-sra",
@@ -1981,7 +2044,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "e24c8d6adc546da2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-carnegie-svra",
@@ -2012,7 +2076,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "e24c8d6adc546da2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-tesla-park",
@@ -2043,7 +2108,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "4a0eeeab4b7c564f",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-sonoma-coast",
@@ -2074,7 +2140,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "db3f597bb6a1c8e1",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-austin-creek",
@@ -2105,7 +2172,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "f1d6ea4eb32cc72f",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-salt-point",
@@ -2136,7 +2204,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "e61aff8b174a8100",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-fort-ross",
@@ -2167,7 +2236,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "664078d277521670",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-armstrong-redwoods",
@@ -2198,7 +2268,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "4681983fd2e8ff15",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-kruse-rhododendron",
@@ -2229,7 +2300,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "095976ff0a3cb37e",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-trione-annadel",
@@ -2260,7 +2332,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "95d45f74f4020b11",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-samuel-p-taylor",
@@ -2291,7 +2364,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "a4ff17e7ea33a54c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-tomales-bay",
@@ -2322,7 +2396,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "6f5ca6ee66832541",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-china-camp",
@@ -2353,7 +2428,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c70af7497eb7273b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-angel-island",
@@ -2384,7 +2460,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "84bc44efe528d6f5",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-candlestick-point",
@@ -2415,7 +2492,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "287790d088767a22",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-sugarloaf-ridge",
@@ -2446,7 +2524,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "7bead1aba2777ff9",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-jack-london",
@@ -2477,7 +2556,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "7bead1aba2777ff9",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-bothe-napa-valley",
@@ -2508,7 +2588,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "7bead1aba2777ff9",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-robert-louis-stevenson",
@@ -2539,7 +2620,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "7bead1aba2777ff9",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-olompali",
@@ -2570,7 +2652,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "e88ab78df0856cc4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-pomponio",
@@ -2601,7 +2684,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "854e7c45fada03fa",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-burleigh-murray",
@@ -2632,7 +2716,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "cf850e6f3e784b7a",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-lake-del-valle",
@@ -2663,7 +2748,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "98b75133feba5241",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-mclaughlin-eastshore",
@@ -2694,7 +2780,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "98b75133feba5241",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-san-bruno-mountain",
@@ -2725,7 +2812,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "3cb71ea524f51d5c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sp-pacheco",
@@ -2756,7 +2844,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "1d8e409866f4e448",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "blm-cedar-roughs-wilderness",
@@ -2787,7 +2876,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "9172b4f107295564",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ebmud-watershed",
@@ -2818,7 +2908,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "2baa25ccdbbd1871",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "ccwd-los-vaqueros",
@@ -2849,7 +2940,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "cc59640df098af54",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "acfcwcd",
@@ -2880,7 +2972,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "hard-parks",
@@ -2911,7 +3004,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "d7e47c9f7e8204df",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "larpd-parks",
@@ -2942,7 +3036,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "661b910c555f38c4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "livermore-raymond-road-model-aircraft-facility",
@@ -2973,7 +3068,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "f1eb1ce758e2a527",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "alameda-county",
@@ -3004,7 +3100,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "contra-costa-county",
@@ -3035,7 +3132,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "save-mount-diablo",
@@ -3066,7 +3164,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "978e9c1f48aa51e0",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "jmlt-general",
@@ -3097,7 +3196,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "f5971728db55977a",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "jmlt-harvey-ranch",
@@ -3128,7 +3228,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "67b7ac67f315c432",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "nps-john-muir-nhs",
@@ -3159,7 +3260,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "5dbff920043bd4f8",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "oakland-city-property",
@@ -3190,7 +3292,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "774d6b3f742b6851",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "berkeley-parks",
@@ -3221,7 +3324,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "1d7057ec9ee91885",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "alameda-city-parks",
@@ -3252,7 +3356,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "fe298ab62975d6db",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "alameda-bill-osborne-field",
@@ -3283,7 +3388,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "874f29ad04fe6c4b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-leandro-parks",
@@ -3314,7 +3420,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "hayward-city",
@@ -3345,7 +3452,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "003322ba642cdae9",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "union-city-parks",
@@ -3376,7 +3484,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "fremont-parks",
@@ -3407,7 +3516,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "el-cerrito-parks",
@@ -3438,7 +3548,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "8065c68067ea562a",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "richmond-parks",
@@ -3469,7 +3580,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "concord-parks",
@@ -3500,7 +3612,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "21b5472f07409f66",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "concord-hillcrest-model-airplane-area",
@@ -3531,7 +3644,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "21b5472f07409f66",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "danville-parks",
@@ -3562,7 +3676,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "2c0276b19253c74d",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "dublin-parks",
@@ -3593,7 +3708,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "3f8eb9f1332dcb4c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "antioch-parks",
@@ -3624,7 +3740,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "livermore-city-parks",
@@ -3655,7 +3772,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pleasanton-parks",
@@ -3686,7 +3804,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "dd29b088291802b3",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-ramon-parks",
@@ -3717,7 +3836,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "8e5e1b33b1a498a5",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "walnut-creek-open-space",
@@ -3748,7 +3868,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "martinez-parks",
@@ -3779,7 +3900,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "lafayette-parks-trails",
@@ -3810,7 +3932,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "orinda-parks",
@@ -3841,7 +3964,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "870cf0e296cd1d41",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "moraga-parks",
@@ -3872,7 +3996,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "5e683b8a134f8e55",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mmwd-watershed",
@@ -3903,7 +4028,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "322b8b7058919c03",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mcosd-preserves",
@@ -3934,7 +4060,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "a0df485e183f8433",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "marin-county-parks",
@@ -3965,7 +4092,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "marin-county-other",
@@ -3996,7 +4124,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "nps-muir-woods",
@@ -4027,7 +4156,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c9f1dfdfa14c434c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sonoma-regional-parks",
@@ -4058,7 +4188,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "6b80ebb77b6b48ba",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sonoma-ag-open-space",
@@ -4089,7 +4220,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "2fb28082ff44e427",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sonoma-water",
@@ -4120,7 +4252,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "fab661f945dcab58",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sonoma-county-other",
@@ -4151,7 +4284,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "6b80ebb77b6b48ba",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "napa-regional-park-district",
@@ -4182,7 +4316,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "ad00a37bb2e2710a",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "solano-county-parks",
@@ -4213,7 +4348,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "solano-land-trust",
@@ -4244,7 +4380,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "279c923e400db6ec",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-napa-parks",
@@ -4275,7 +4412,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "62846e8f8f0f62ef",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-santa-rosa-parks",
@@ -4306,7 +4444,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-petaluma-parks",
@@ -4337,7 +4476,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-san-rafael-parks",
@@ -4368,7 +4508,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "fced01f60794183e",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-vallejo-parks",
@@ -4399,7 +4540,8 @@ window.PLACES = [
   "auto_status": "blocked",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-vacaville-parks",
@@ -4430,7 +4572,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "f962ba62e608cf17",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-fairfield-parks",
@@ -4461,7 +4604,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "b029bf3358b905be",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "city-benicia-parks",
@@ -4492,7 +4636,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "76f15dcbfdb39d17",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "napa-land-trust",
@@ -4523,7 +4668,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "717c99b7ecbc34c2",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sonoma-land-trust",
@@ -4554,7 +4700,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "95cefc432425cc27",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "audubon-canyon-ranch",
@@ -4585,7 +4732,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "289f28711f4db0c4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pepperwood",
@@ -4616,7 +4764,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "034d619e5bdec2f4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sfpuc-watershed-lands",
@@ -4647,7 +4796,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "4a15d51d04ea2b03",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-francisco-city-land",
@@ -4678,7 +4828,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "e3b0c44298fc1c14",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "presidio-drones",
@@ -4709,7 +4860,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "593a7afe6659b071",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "santa-clara-county-parks",
@@ -4740,7 +4892,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "09daa1a4b6e899b4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "scc-parks-rancho-san-antonio-model-airfield",
@@ -4771,7 +4924,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "09daa1a4b6e899b4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "scc-parks-coyote-creek-model-airfield",
@@ -4802,7 +4956,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "09daa1a4b6e899b4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "valley-water-lands",
@@ -4833,7 +4988,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "b736ec4b91d9ce39",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "scv-habitat-agency-reserves",
@@ -4864,7 +5020,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "d04c5ea95a3d61a8",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "post-preserves",
@@ -4895,7 +5052,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "university-of-california-lands",
@@ -4926,7 +5084,8 @@ window.PLACES = [
   "auto_status": "",
   "source_hash": "",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-jose-parks",
@@ -4957,7 +5116,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "d7854517a1428e58",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "santa-clara-city-parks",
@@ -4988,7 +5148,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "ed6a877834825e89",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mountain-view-shoreline",
@@ -5019,7 +5180,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "a077151ed303f7e3",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "mountain-view-parks",
@@ -5050,7 +5212,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "a077151ed303f7e3",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-mateo-parks",
@@ -5081,7 +5244,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "c7a53b48290c2ef4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "daly-city-parks",
@@ -5112,7 +5276,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "18965949207cd72b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "pacifica-parks",
@@ -5143,7 +5308,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "9c27813f5c6516fb",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "south-san-francisco-parks",
@@ -5174,7 +5340,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "a94d052c26373ba4",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "burlingame-parks",
@@ -5205,7 +5372,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "47b83d20f3d12423",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "foster-city-parks",
@@ -5236,7 +5404,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "06a4b76e8b06080b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "half-moon-bay-parks",
@@ -5267,7 +5436,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "5e9fd02bd548b80c",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-carlos-parks",
@@ -5298,7 +5468,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "28da518019635f7b",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "belmont-parks",
@@ -5329,7 +5500,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "f4cb3f395aad165f",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "san-bruno-parks",
@@ -5360,7 +5532,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "f3e29971be064cec",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "millbrae-parks",
@@ -5391,7 +5564,8 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "0da9023c20b60743",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "richardson-field-pcc",
@@ -5422,7 +5596,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "e04febd5144d7323",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sunnyvale-parks",
@@ -5453,7 +5628,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "8cedc59343a04aef",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "sunnyvale-baylands-rc-field",
@@ -5484,7 +5660,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "a63bde04eb0b72bf",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "cupertino-parks",
@@ -5515,7 +5692,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "d690e934d081892d",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "milpitas-parks",
@@ -5546,7 +5724,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "ab768764744dcff5",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "morgan-hill-parks",
@@ -5577,7 +5756,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "336ad6da923b4121",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "gilroy-parks",
@@ -5608,7 +5788,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "a89433dcacd31696",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "los-gatos-parks",
@@ -5639,7 +5820,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "1601a930c203ba44",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "saratoga-parks",
@@ -5670,7 +5852,8 @@ window.PLACES = [
   "auto_status": "match",
   "source_hash": "f6ecc87e37955060",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  },
  {
   "id": "campbell-parks",
@@ -5701,6 +5884,7 @@ window.PLACES = [
   "auto_status": "baseline",
   "source_hash": "c6fb3ae7e31c7966",
   "pilot_confirmed_on": "",
-  "pilot_reports": ""
+  "pilot_reports": "",
+  "scope": ""
  }
 ];

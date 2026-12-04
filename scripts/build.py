@@ -16,8 +16,14 @@ def main():
     rows, errors = [], []
     with open(ROOT / "data" / "rules.csv", newline="") as f:
         for n, r in enumerate(csv.DictReader(f), start=2):
-            if r.get("agency_match") and not (r.get("lat") and r.get("lon")):
-                continue  # agency-wide rule with no single location: used by the map, not the list view
+            if (r.get("agency_match") or r.get("scope")) and not (r.get("lat") and r.get("lon")):
+                # Agency-wide or overlay rule (e.g. designated Wilderness) with no single location: used by the map, not the list view.
+                # The citation rule still holds for these.
+                if r["takeoff_landing"] not in STATUSES:
+                    errors.append(f"line {n}: bad status {r['takeoff_landing']!r}")
+                elif r["takeoff_landing"] != "Not verified" and not (r["source_url"] and r["verified_on"]):
+                    errors.append(f"line {n}: {r['id']} has a status but no source/verified_on")
+                continue
             missing = [k for k in REQUIRED if not r.get(k)]
             if missing:
                 errors.append(f"line {n}: missing {missing}")
