@@ -389,6 +389,48 @@ class ManagerOverNotVerifiedTest(unittest.TestCase):
         self.assertFalse(ok("14 CCR 550(aa)", conf="low"))
 
 
+class NlcsBoundaryTest(unittest.TestCase):
+    """A BLM area with no CPAD unit (Alabama Hills): BLM holdings mostly inside its NLCS boundary take the row's rule."""
+    @classmethod
+    def setUpClass(cls):
+        fx = Fixture()  # uses the real blm-bishop-alabama-hills row (unit "Alabama Hills Recreation Area")
+        fx.regions["regions"]["test"]["raw"]["nlcs"] = "nlcs.geojson"
+        (fx.dir / "data" / "raw" / "nlcs.geojson").write_text(json.dumps(fc([
+            feat({"NLCS_NAME": "Alabama Hills National Scenic Area"}, box(-121.95, 40.05, -121.75, 40.25)),
+            feat({"NLCS_NAME": "Some Other Monument"}, box(-121.7, 40.6, -121.5, 40.9))])))
+        raw = fx.dir / "data" / "raw" / "cpad.geojson.gz"
+        d = json.loads(gzip.decompress(raw.read_bytes()))
+        blm = "United States Bureau of Land Management"
+        d["features"] += [holding(21, blm, "Federal", "Straddling BLM", "Westco", box(-121.80, 40.1, -121.6, 40.2)),
+                          holding(22, "Test County Parks", "County", "County Bit", "Westco", box(-121.9, 40.21, -121.89, 40.22))]
+        raw.write_bytes(gzip.compress(json.dumps(d).encode(), mtime=0))
+        cls.fx = fx.build()
+
+    def test_blm_holding_inside_takes_the_area_rule(self):
+        # holding 1 (fixture "Test BLM Land", box -121.9..-121.8 x 40.1..40.2) lies inside the Alabama Hills box
+        self.assertEqual(self.fx.areas["cpad-1"]["rule"], "blm-bishop-alabama-hills")
+        self.assertEqual(self.fx.sizes["nlcs_holdings"], 1)
+
+    def test_straddling_holding_and_other_owners_keep_their_rule(self):
+        self.assertNotEqual(self.fx.areas["cpad-21"]["rule"], "blm-bishop-alabama-hills")   # mostly outside the boundary
+        self.assertNotEqual(self.fx.areas["cpad-22"]["rule"], "blm-bishop-alabama-hills")   # not BLM land
+
+    def test_missing_nlcs_file_is_a_warning(self):
+        self.assertFalse(any("nlcs" in w for w in self.fx.sizes["warnings"]))
+        fx = Fixture()
+        fx.regions["regions"]["test"]["raw"]["nlcs"] = "nlcs.geojson"
+        fx.build()
+        self.assertTrue(any("nlcs.geojson missing" in w for w in fx.sizes["warnings"]))
+        self.assertEqual(fx.sizes["nlcs_holdings"], 0)
+
+    def test_fetch_names_match_build_mapping(self):
+        spec = importlib.util.spec_from_file_location("weekly", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        self.assertEqual(set(wk.NLCS_NAMES), set(bm.NLCS_UNITS))
+        self.assertIn("blm_nlcs_norcal.geojson", wk.region_sources("norcal"))
+
+
 class GeometryTest(unittest.TestCase):
     def test_union_rejects_unmatched_outlines(self):
         a, b = box(0, 0, 1, 1), box(1.00001, 0, 2, 1)
