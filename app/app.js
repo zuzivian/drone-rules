@@ -507,10 +507,16 @@ function openFinder(keepView) {
 
 // ---------- search ----------
 // Region-wide name index (search.json, or one file per county group when it gets big: MAP.meta.search) loads on first use.
+// Search entry: [name, lat, lon, rid, place, type, other rids?]. A split unit (several owners' rules) never shows
+// one owner's status for the whole: if the parts differ it says so, and the tap checks the exact spot.
+function searchSub(e) {
+  const st = [...new Set([e[3]].concat(e[6] || []).map(id => statusOf(MAP.rules[id])))];
+  return [e[5], e[4] && `${e[4]} County`, st.length === 1 ? st[0] : "Rules vary by part"].filter(Boolean).join(" · ");
+}
 let INDEX = SPOTS.map(s => ({ name:s.r.unit_name, sub:`Place you can fly · ${s.st}`, lat:s.lat, lon:s.lon, zoom:15 }));
 let indexLoad = null;
 const loadIndex = () => indexLoad || (indexLoad = Promise.all((MAP.meta.search || ["search.json"]).map(getJson)).then(parts => {
-  INDEX = INDEX.concat(parts.flat().map(([name, lat, lon, rid, place]) => ({ name, sub:`${place} · ${statusOf(MAP.rules[rid])}`, lat, lon, zoom:16 })));
+  INDEX = INDEX.concat(parts.flat().map(e => ({ name:e[0], sub:searchSub(e), lat:e[1], lon:e[2], zoom:16 })));
 }).catch(() => { indexLoad = null; }));
 $("#q").addEventListener("focus", loadIndex);
 // Names that start with the query first, then whole-word matches, then anything; ties go to what's nearest the map center.
