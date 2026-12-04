@@ -548,10 +548,10 @@ function renderLand(list, origin) {
   if (!list.length) { el.innerHTML = `None within ${LAND_MAX_KM} km where we've read a rule that allows launching.`; return; }
   el.classList.remove("muted");
   el.innerHTML = `<ul class="spots">${list.map(c => `<li>
-      <span class="nm"><span class="badge b-${dash(c.st)}">${c.st === "Permitted" ? "Allowed" : "Permit"}</span> ${esc(c.name)}</span>
-      <span class="req">${esc(c.r.landowner)}${c.place ? " · " + esc(c.place) : ""}. ${esc(c.st === "Permitted" ? `Allowed under ${c.r.section_cite || "the landowner's rule"}.` : firstSentence(c.r.permit_path))}
-        Check the exact spot: closures, fire restrictions and TFRs still apply.</span>
-      <span class="go">${mi(c.d)}<a href="#" data-land="${c.lat},${c.lon}">Check spot</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}">Directions</a></span>
+      <span class="nm"><span class="badge b-${dash(c.st)}">${c.st === "Permitted" ? "Allowed" : "Permit needed"}</span> ${esc(c.name)}</span>
+      <span class="req">${esc(c.r.landowner)}${c.place ? " · " + esc(c.place) : ""}. ${esc(c.st === "Permitted" ? `Allowed under ${c.r.section_cite || "the landowner's rule"}.` : firstSentence(c.r.permit_path).replace(/([^.!?])\s*$/, "$1."))}
+        Check the exact spot: closures and fire restrictions still apply.</span>
+      <span class="go">${mi(c.d)}<a href="#" data-land="${c.lat},${c.lon}">Check spot</a><span class="air">Check airspace (B4UFLY/LAANC) and current TFRs before flying</span><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}">Directions</a></span>
     </li>`).join("")}</ul>`;
 }
 
