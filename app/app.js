@@ -499,18 +499,69 @@ function openFinder(keepView) {
       <span class="req">${esc(fits(s))}${s.r.closed_dates && seasonallyClosed(s.r) ? " Closed this season." : ""}</span>
       <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
     </li>`).join("")}</ul>` : `<p class="muted">None in this group yet.</p>`}
+    <h3>Public land nearby</h3><div id="finder-land" class="muted">Looking for public land whose rule allows launching…</div>
     <p class="fine">We only list a place once we've read a rule that allows drones there. Own or manage land pilots could use? <a href="#" id="btn-offer">Offer a launch spot</a>.</p>`;
   $("#sheet").scrollTop = 0;
+  const gen = ++finderGen;
+  publicLandNear(origin).then(list => { if (gen === finderGen) renderLand(list, origin); });
   if (!keepView && list.length) map.fitBounds(L.latLngBounds([[origin.lat, origin.lon], ...list.slice(0, 3).map(s => [s.lat, s.lon])]).pad(0.15), { animate:false });
   log("finder", { how:finderFilter });
+}
+
+// Public land near you whose researched rule allows launching (Permitted) or allows it with a permit. Candidates come
+// from the search index (one point well inside each named unit); each point is then checked like a tap on the map
+// (Wilderness and other overlays, federal no-fly, 0 ft FAA cells, airport land) and dropped unless it still allows it.
+let finderGen = 0;
+const LAND_MAX_KM = 80, LAND_SHOW = 3, LAND_TRY = 12;
+function spotStatus(lat, lon) {
+  const pt = [lon, lat], hits = MAP.areas.filter(a => pt[0] >= a.bbox[0] && pt[0] <= a.bbox[2] && pt[1] >= a.bbox[1] && pt[1] <= a.bbox[3] && inArea(pt, a));
+  const top = decide(hits), st = top ? statusOf(MAP.rules[top.rule]) : "Not verified", cell = cellAt(pt);
+  if (!top || top.kind === "airport" || (cell && cell.ceil === 0) || cautionsAt(lat, lon).some(c => c.severity === "no")) return null;
+  return st === "Permitted" || st === "Permit needed" ? { top, st, r:MAP.rules[top.rule], cell } : null;
+}
+async function publicLandNear(origin) {
+  await loadIndex();
+  const spotIds = new Set(MAP.spots), seen = new Set();
+  const ok = rid => { const r = MAP.rules[rid]; return r && r.auto !== "yes" && !spotIds.has(rid) && !r.derived_from
+      && ["Permitted", "Permit needed"].includes(statusOf(r)); };
+  // Named units from the index, plus every area already loaded on the map (big units such as a national forest have
+  // one index point, which can be far away; their loaded pieces near you are closer).
+  const raw = [...ROWS.filter(([, , , rid]) => ok(rid)).map(([name, lat, lon, rid, place]) => ({ name, lat, lon, rid, place })),
+               ...MAP.areas.filter(a => a.pt && a.kind !== "launch_site" && ok(a.rule))
+                 .map(a => ({ name:a.name, lat:a.pt[1], lon:a.pt[0], rid:a.rule, place:a.county || a.city || "" }))];
+  // Allowed first unless it's more than twice as far as a permit-only place.
+  const cost = c => c.d * (statusOf(MAP.rules[c.rid]) === "Permitted" ? 1 : 2);
+  const cands = raw.map(c => ({ ...c, d:km(origin, c) })).filter(c => c.d <= LAND_MAX_KM).sort((a, b) => cost(a) - cost(b))
+    .filter(c => !seen.has(c.name) && seen.add(c.name)).slice(0, LAND_TRY);
+  const out = [];
+  for (const c of cands) {
+    if (out.length >= LAND_SHOW) break;
+    await ensureAround(c.lat, c.lon, 200);
+    const s = spotStatus(c.lat, c.lon);
+    if (s) out.push({ ...c, ...s });
+  }
+  return out;
+}
+function renderLand(list, origin) {
+  const el = $("#finder-land");
+  if (!el) return;
+  if (!list.length) { el.innerHTML = `None within ${LAND_MAX_KM} km where we've read a rule that allows launching.`; return; }
+  el.classList.remove("muted");
+  el.innerHTML = `<ul class="spots">${list.map(c => `<li>
+      <span class="nm"><span class="badge b-${dash(c.st)}">${c.st === "Permitted" ? "Allowed" : "Permit needed"}</span> ${esc(c.name)}</span>
+      <span class="req">${esc(c.r.landowner)}${c.place ? " · " + esc(c.place) : ""}. ${esc(c.st === "Permitted" ? `Allowed under ${c.r.section_cite || "the landowner's rule"}.` : firstSentence(c.r.permit_path).replace(/([^.!?])\s*$/, "$1."))}
+        Check the exact spot: closures and fire restrictions still apply.</span>
+      <span class="go">${mi(c.d)}<a href="#" data-land="${c.lat},${c.lon}">Check spot</a><span class="air">Check airspace (B4UFLY/LAANC) and current TFRs before flying</span><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}">Directions</a></span>
+    </li>`).join("")}</ul>`;
 }
 
 // ---------- search ----------
 // Region-wide name index (search.json, or one file per county group when it gets big: MAP.meta.search) loads on first use.
 let INDEX = SPOTS.map(s => ({ name:s.r.unit_name, sub:`Place you can fly · ${s.st}`, lat:s.lat, lon:s.lon, zoom:15 }));
-let indexLoad = null;
+let indexLoad = null, ROWS = [];
 const loadIndex = () => indexLoad || (indexLoad = Promise.all((MAP.meta.search || ["search.json"]).map(getJson)).then(parts => {
-  INDEX = INDEX.concat(parts.flat().map(([name, lat, lon, rid, place]) => ({ name, sub:`${place} · ${statusOf(MAP.rules[rid])}`, lat, lon, zoom:16 })));
+  ROWS = parts.flat();
+  INDEX = INDEX.concat(ROWS.map(([name, lat, lon, rid, place]) => ({ name, sub:`${place} · ${statusOf(MAP.rules[rid])}`, lat, lon, zoom:16 })));
 }).catch(() => { indexLoad = null; }));
 $("#q").addEventListener("focus", loadIndex);
 // Names that start with the query first, then whole-word matches, then anything; ties go to what's nearest the map center.
@@ -594,6 +645,8 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   const s = e.target.closest("[data-spot]");
   if (s) { e.preventDefault(); const sp = SPOTS.find(x => x.r.id === s.dataset.spot); if (sp) { log("spot", { spot:sp.r.id }); if (routeOn()) { map.setView([sp.lat, sp.lon], 15); return; } map.setView([sp.lat, sp.lon], 15); check(sp.lat, sp.lon, "spot"); } }
+  const ld = e.target.closest("[data-land]");
+  if (ld) { e.preventDefault(); const [la, lo] = ld.dataset.land.split(",").map(Number); log("land", {}); map.setView([la, lo], 15); if (!routeOn()) check(la, lo, "land"); }
   const d = e.target.closest("[data-dir]"); if (d) log("directions", { spot:d.dataset.dir });
   if (e.target.id === "btn-share") share();
   if (e.target.id === "btn-report") openReport();
