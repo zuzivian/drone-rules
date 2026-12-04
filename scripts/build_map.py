@@ -296,14 +296,23 @@ def wilderness_features(reg, cpad_feats):
     out, seen = [], set()
     norm = lambda s: re.sub(r"[^a-z]+", " ", (s or "").lower().replace("wilderness", "")).strip()
     data = load_raw(reg["raw"].get("wilderness"))
+    first_src = {}
     for f in (data or {}).get("features", []):
-        p, g = f.get("properties") or {}, f.get("geometry")
+        q = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
+        nm = norm(next((str(q[k]) for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if q.get(k)), ""))
+        first_src.setdefault(nm, q.get("_src", 0))
+    for f in (data or {}).get("features", []):
+        q = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
+        nm = norm(next((str(q[k]) for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if q.get(k)), ""))
+        if q.get("_src", 0) != first_src.get(nm, 0):
+            continue  # the same Wilderness from a second layer
+        p, g = {k.lower(): v for k, v in (f.get("properties") or {}).items()}, f.get("geometry")
         if not g:
             continue
-        name = next((p[k] for k in ("NAME", "WILDERNESSNAME", "WildernessName", "Wilderness_Name", "WILDNAME", "Name") if p.get(k)), "Wilderness")
+        name = next((str(p[k]).strip() for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if p.get(k)), "Wilderness")
         if "wilderness" not in name.lower():
             name += " Wilderness"
-        agency = next((p[k] for k in ("AGENCY", "Agency", "ADMINAGENCY", "MANAGING_AGENCY", "Agency_Name") if p.get(k)), "")
+        agency = next((p[k] for k in ("agency", "adminagency", "managing_agency", "agency_name", "agencyname") if p.get(k)), "")
         o, i = geojson_rings(g)
         out.append((name, agency, o, i, "Federal Wilderness boundary (National Wilderness Preservation System)"))
         seen.add(norm(name))
