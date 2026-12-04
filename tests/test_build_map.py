@@ -262,6 +262,49 @@ class TileFormatTest(unittest.TestCase):
         self.assertEqual(dec["faa"][0][4], 100)
 
 
+class ManagingAgencyTest(unittest.TestCase):
+    """CPAD MNG_AGNCY: an unresearched owner's land takes the managing agency's rule only if that rule is Prohibited or
+    Permit needed (never Permitted), and it is labeled as the managing agency's rule."""
+    @classmethod
+    def setUpClass(cls):
+        mk = lambda rid, ag, st: {"id": rid, "landowner": ag, "agency_match": ag, "scope": "county:Westco", "unit_name": "x",
+                                  "takeoff_landing": st, "overflight": "Not verified", "source_url": "https://example.gov/rules",
+                                  "verified_on": "2026-12-04", "confidence": "high", "quote": "q", "radius_m": "0"}
+        fx = Fixture(extra_rows=[mk("mgr-no-test", "Strict Parks Dept", "Prohibited"), mk("mgr-yes-test", "Lenient Parks Dept", "Permitted")])
+        raw = fx.dir / "data" / "raw" / "cpad.geojson.gz"
+        d = json.loads(gzip.decompress(raw.read_bytes()))
+        h = lambda hid, owner, mgr, ring: (lambda f: (f["properties"].__setitem__("MNG_AGNCY", mgr), f)[1])(
+            holding(hid, owner, "Special District", f"Unit {hid}", "Westco", ring))
+        d["features"] += [h(6, "Test Water District", "Strict Parks Dept", box(-121.3, 40.2, -121.29, 40.21)),
+                          h(7, "Other Water District", "Lenient Parks Dept", box(-121.2, 40.2, -121.19, 40.21)),
+                          h(8, "Third District", "Third District", box(-121.1, 40.2, -121.09, 40.21))]
+        raw.write_bytes(gzip.compress(json.dumps(d).encode(), mtime=0))
+        cls.fx = fx.build()
+
+    def test_prohibited_manager_rule_is_applied_and_labeled(self):
+        r = self.fx.map["rules"][self.fx.areas["cpad-6"]["rule"]]
+        self.assertEqual(r["takeoff_landing"], "Prohibited")
+        self.assertEqual(r["derived_from"], "mgr-no-test")
+        self.assertEqual(r["landowner"], "Test Water District")
+        self.assertIn("Rule of the managing agency (Strict Parks Dept), applied because it operates this land", r["jurisdiction_type"])
+        self.assertIn("not a researched rule of Test Water District", r["flags"])
+        self.assertTrue(r["source_url"] and r["verified_on"])
+
+    def test_permitted_manager_rule_is_never_inferred(self):
+        r = self.fx.map["rules"][self.fx.areas["cpad-7"]["rule"]]
+        self.assertEqual(r.get("auto"), "yes")
+        self.assertEqual(r.get("takeoff_landing", "Not verified"), "Not verified")
+
+    def test_same_owner_and_manager_is_unchanged(self):
+        self.assertEqual(self.fx.map["rules"][self.fx.areas["cpad-8"]["rule"]].get("auto"), "yes")
+
+    def test_no_inferred_rule_is_permitted(self):
+        for r in self.fx.map["rules"].values():
+            if r.get("derived_from"):
+                self.assertIn(r["takeoff_landing"], ("Prohibited", "Permit needed"))
+        self.assertEqual(self.fx.sizes["managed_by_inference"], {"Prohibited": 1, "Permit needed": 0})
+
+
 class GeometryTest(unittest.TestCase):
     def test_union_rejects_unmatched_outlines(self):
         a, b = box(0, 0, 1, 1), box(1.00001, 0, 2, 1)
