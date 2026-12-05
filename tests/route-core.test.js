@@ -812,31 +812,59 @@ test("U43 wave 3 (as updated by wave 4): district rows replace the old ones; UC 
   assert.ok(!units("sp-gold-fields-district-v2").includes("Empire Mine State Historic Park"));
   assert.equal(SHEET["slc-mono-lake-tufa"].unit_match.trim(), "Mono Lake Tufa State Reserve");
   assert.match(SHEET["dwr-norcal"].flags, /Delta Stewardship Council/);
-  const sm = units("sp-sonoma-mendocino-coast-district-v3");
+  const sm = units("sp-sonoma-mendocino-coast-district-v4");
   assert.ok(!sm.includes("Sonoma Coast State Park") && !sm.includes("Armstrong Redwoods State Natural Reserve") && sm.includes("Point Cabrillo Light Station"));
 });
 
 test("U45 wave 4: v3/v2 rows replace v2/v1; UC is still unit-scoped; Forest Service quote re-verified", () => {
-  for (const id of ["sp-sonoma-mendocino-coast-district-v2", "sp-north-coast-redwoods-district-v2", "sp-sierra-district-v2", "sp-diablo-range-district", "sp-monterey-district-v2", "uc-nature-reserves-norcal"])
+  for (const id of ["sp-sonoma-mendocino-coast-district-v2", "sp-north-coast-redwoods-district-v2", "sp-sierra-district-v2", "sp-diablo-range-district", "sp-monterey-district-v2", "uc-nature-reserves-norcal",
+                    "sp-sonoma-mendocino-coast-district-v3", "sp-north-coast-redwoods-district-v3", "sp-diablo-range-district-v2", "sp-monterey-district-v3"])
     assert.ok(!SHEET[id], `${id} retired`);
   const units = id => SHEET[id].unit_match.split("|").map(s => s.trim()).filter(Boolean);
   const uc = SHEET["uc-nature-reserves-norcal-v2"];
   assert.equal(uc.takeoff_landing, "Permit needed");
   assert.equal(units("uc-nature-reserves-norcal-v2").length, 9, "the 9 named NRS units, not all UC land");
   assert.ok(!units("uc-nature-reserves-norcal-v2").includes("Sierra Foothill Research & Extension Center"));
-  assert.ok(units("sp-diablo-range-district-v2").includes("Delta Meadows Park Property"));
-  assert.ok(units("sp-monterey-district-v3").includes("Fort Ord Dunes State Park"));
+  assert.ok(units("sp-diablo-range-district-v3").includes("Delta Meadows Park Property"));
+  assert.ok(units("sp-monterey-district-v4").includes("Fort Ord Dunes State Park"));
   // NCRD: the district text bans drones "without permission and an approved permit" -> Permit needed (a permit path exists).
-  assert.equal(SHEET["sp-north-coast-redwoods-district-v3"].takeoff_landing, "Permit needed");
+  assert.equal(SHEET["sp-north-coast-redwoods-district-v4"].takeoff_landing, "Permit needed");
   assert.equal(SHEET["sp-deer-creek-hills"].agency_match, "*");
   assert.equal(SHEET["sp-deer-creek-hills"].takeoff_landing, "Not verified");
-  for (const id of ["sac-city-parks", "city-chico-parks", "city-santa-cruz-parks"]) assert.equal(SHEET[id].takeoff_landing, "Not verified", id);
+  for (const id of ["sac-city-parks", "city-chico-parks", "city-santa-cruz-parks-v2"]) assert.equal(SHEET[id].takeoff_landing, "Not verified", id);
   const fs = SHEET["usfs-norcal"];
   assert.equal(fs.verified_on, "2026-12-04");
   assert.match(fs.flags, /still cites superseded §336; recreational flying now under 49 U\.S\.C\. 44809/);
   assert.match(fs.quote, /Section 336 of Public Law 112-95/);
   assert.match(SHEET["wilderness"].overflight_note, /Do not fly over congressionally designated wilderness/);
   assert.equal(SHEET["wilderness"].overflight, "Not verified", "the USFS line is guidance, not a rule: overflight answer unchanged");
+});
+
+test("U46 wave 5: one live version per district row; special-event text is not a rule; neutral tribal wording", () => {
+  const ids = Object.keys(SHEET);
+  const base = id => id.replace(/-v\d+$/, "");
+  const live = {};
+  for (const id of ids.filter(i => /^sp-.*-district(-v\d+)?$/.test(i))) (live[base(id)] = live[base(id)] || []).push(id);
+  // Versions of one district row may both be live only if they cover different units (e.g. sp-monterey-district: Big Sur units).
+  for (const [b, v] of Object.entries(live)) {
+    const seen = new Map();
+    for (const id of v) for (const u of SHEET[id].unit_match.split("|").map(x => x.trim()).filter(Boolean)) {
+      assert.ok(!seen.has(u), `${b}: ${u} in both ${seen.get(u)} and ${id}`);
+      seen.set(u, id);
+    }
+  }
+  for (const id of ["sp-santa-cruz-district", "sp-capital-district", "city-santa-cruz-parks"]) assert.ok(!SHEET[id], `${id} retired`);
+  const sc = SHEET["sp-santa-cruz-district-v2"];
+  assert.equal(sc.takeoff_landing, "Not verified");
+  assert.match(sc.flags, /Special Event Guidelines, so it governs special events/);
+  assert.ok(!sc.unit_match.includes("Castle Rock State Park"), "Bay units keep their own rows");
+  assert.equal(SHEET["sp-capital-district-v2"].agency_match, "California Department of Parks and Recreation");
+  const h = SHEET["hoopa-valley-tribe"];
+  assert.equal(h.takeoff_landing, "Not verified");
+  assert.match(h.flags, /^Tribal code not found to address UAS.*Contact the Tribe/);
+  assert.equal(h.quote, "");
+  assert.match(SHEET["city-modesto-parks"].quote, /model airplanes/);
+  assert.equal(SHEET["sp-bay-area-district"].unit_match.trim(), "Sonoma State Historic Park");
 });
 
 test("U44 managing-agency copies expand to the full base rule, are never a yes, and say when the owner's rule is not verified", () => {
