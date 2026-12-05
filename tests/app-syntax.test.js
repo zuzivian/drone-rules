@@ -19,3 +19,14 @@ test("S2 no merge-conflict markers in app/, scripts/, tests/, data/*.csv or data
   const bad = files.filter(f => /^(<{7} |={7}$|>{7} )/m.test(fs.readFileSync(f, "utf8")));
   assert.deepEqual(bad.map(f => path.relative(ROOT, f)), []);
 });
+
+test("S3 the map page doesn't load data.js (list page only); nothing it runs reads PLACES or window.DATA", () => {
+  const read = f => fs.readFileSync(path.join(ROOT, "app", f), "utf8");
+  const index = read("index.html");
+  assert.ok(!/src="data\.js"/.test(index), "index.html must not load data.js");
+  const scripts = [...index.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]).filter(s => !/^(https?:|\/)|vendor\//.test(s));
+  for (const f of ["index.html", ...scripts])
+    assert.ok(!/\bPLACES\b|window\.DATA\b/.test(read(f)), `${f} reads PLACES/window.DATA`);
+  assert.ok(/src="data\.js"/.test(read("list.html")), "list.html still loads data.js");
+  assert.ok(/"data\.js"/.test(read("sw.js")), "data.js stays in the SW shell for offline list use");
+});
