@@ -196,14 +196,51 @@ def region(name=None):
     return dict(REGIONS["regions"][name], id=name)
 
 
-def load_raw(name):
-    """data/raw/<name>, gunzipped if it ends in .gz. None if the region has no such input."""
+def raw_exists(name):
+    """A raw input is there: one file, or (composite region) at least one of its files."""
+    names = name if isinstance(name, list) else [name] if name else []
+    return any((RAW / n).exists() for n in names)
+
+
+def load_raw(name, need_all=True):
+    """data/raw/<name>, gunzipped if it ends in .gz. None if the region has no such input. A list (composite region, e.g.
+    ca = norcal + socal) loads every file and merges them: features / OSM elements de-duplicated (the same FAA cell or
+    Wilderness can sit in both parts), dicts (county populations) combined. need_all=False skips missing files."""
     if not name:
         return None
+    if isinstance(name, list):
+        parts = [load_raw(n) for n in name if need_all or (RAW / n).exists()]
+        if not parts:
+            raise SystemExit(f"missing data/raw/{name}: run python3 -I scripts/weekly.py fetch (region {REGIONS['active']})")
+        return merge_raw(parts)
     path = RAW / name
     if not path.exists():
         raise SystemExit(f"missing data/raw/{name}: run python3 -I scripts/weekly.py fetch (region {REGIONS['active']})")
     return json.loads(gzip.decompress(path.read_bytes()) if name.endswith(".gz") else path.read_bytes())
+
+
+def merge_raw(parts):
+    if all("elements" in p for p in parts):
+        seen, els = set(), []
+        for p in parts:
+            for el in p["elements"]:
+                if (el["type"], el["id"]) not in seen:
+                    seen.add((el["type"], el["id"]))
+                    els.append(el)
+        return {"elements": els}
+    if all("features" in p for p in parts):
+        seen, feats = set(), []
+        for p in parts:
+            for f in p["features"]:
+                k = json.dumps(f, sort_keys=True, separators=(",", ":"))
+                if k not in seen:
+                    seen.add(k)
+                    feats.append(f)
+        return {"type": "FeatureCollection", "features": feats}
+    out = {}
+    for p in parts:
+        out.update(p)
+    return out
 
 
 def rule_scope(r):
@@ -513,11 +550,11 @@ def nlcs_index(raw, warnings):
     name = raw.get("nlcs")
     if not name:
         return []
-    if not (RAW / name).exists():
+    if not raw_exists(name):
         warnings.append(f"data/raw/{name} missing: BLM areas without a CPAD unit (Alabama Hills) keep the agency-wide BLM rule")
         return []
     out = []
-    for f in load_raw(name)["features"]:
+    for f in load_raw(name, need_all=False)["features"]:
         unit = NLCS_UNITS.get((f.get("properties") or {}).get("NLCS_NAME"))
         if unit and f.get("geometry"):
             outer, _ = geojson_rings(f["geometry"])
@@ -714,8 +751,8 @@ def main(argv=None):
     # Airports within ~5 km of the coverage too: their property is drawn, and an uncontrolled one still gets its advisory
     # for spots just inside the line.
     # OSM airport outlines: the region's own file, else its fallback (e.g. the Bay file while the NorCal Overpass fetch fails).
-    apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and (RAW / n).exists()), raw.get("airports"))
-    airports = [el for el in load_raw(apt_file)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and raw_exists(n)), raw.get("airports"))
+    airports = [el for el in load_raw(apt_file, need_all=False)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
     for el in airports:
         outer, inner = osm_rings(el)
         name = el.get("tags", {}).get("name", "Airport")
@@ -794,13 +831,15 @@ def main(argv=None):
     # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
     faa_pts, warnings = 0, list(nlcs_warnings)
     faa_apt = raw.get("faa_airports")
-    if faa_apt and not (RAW / faa_apt).exists():
+    if faa_apt and not raw_exists(faa_apt):
         # Non-fatal: one flaky upstream must not block the tiles. Without it, non-towered airports outside the OSM airport
         # file get no advisory, so the region must not be made active until this file exists (see sizes.json warnings).
         warnings.append(f"missing data/raw/{faa_apt}: no uncontrolled-airport advisory outside {apt_file}")
         print("WARNING:", warnings[-1], file=sys.stderr)
         faa_apt = None
-    for f in (load_raw(faa_apt) or {}).get("features", []) if faa_apt else []:
+    if faa_apt and isinstance(faa_apt, list) and not all((RAW / n).exists() for n in faa_apt):
+        warnings.append(f"missing some of data/raw/{faa_apt}: no uncontrolled-airport advisory from the missing part")
+    for f in (load_raw(faa_apt, need_all=False) or {}).get("features", []) if faa_apt else []:
         p = {k.upper(): v for k, v in (f.get("properties") or {}).items()}
         g = f.get("geometry") or {}
         if g.get("type") != "Point":
@@ -830,6 +869,13 @@ def main(argv=None):
         p = f["properties"]
         outer, inner = geojson_rings(f["geometry"])
         if not touches_cov(outer, margin=0.05):
+            continue
+        # Clip to the coverage box (+ CLIP_MARGIN): e.g. the West Coast 12 nm territorial-waters area runs to Washington.
+        # Edges inside the box are untouched, so the restriction is exact wherever the app can answer.
+        clip_box = (bbox[0] - CLIP_MARGIN, bbox[1] - CLIP_MARGIN, bbox[2] + CLIP_MARGIN, bbox[3] + CLIP_MARGIN)
+        outer = [c for c in (clip_ring(r, clip_box) for r in outer) if len(c) >= 4]
+        inner = [c for c in (clip_ring(r, clip_box) for r in inner) if len(c) >= 4]
+        if not outer:
             continue
         site = p["FAA_ID"].split("-DOD-")[-1].replace("-", " ")
         cautions.append({"id": p["FAA_ID"], "name": f"FAA national security restriction: {site}", "severity": "no",
@@ -1092,6 +1138,36 @@ def region_copy(reg, stats=None):
         s2 = re.sub(r"(<title>Can I launch here\? ).*?( drone rules map)", lambda m: m.group(1) + reg["label"] + m.group(2), s2)
         if s2 != s:
             p.write_text(s2)
+
+
+CLIP_MARGIN = 0.05  # degrees (~5 km) beyond the coverage box
+
+
+def clip_ring(ring, box):
+    """Sutherland-Hodgman clip of a closed ring [[lon, lat], ...] to box (w, s, e, n). Vertices inside are kept exactly."""
+    w, s, e, n = box
+    pts = ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else list(ring)
+    edges = [(lambda p: p[0] >= w, lambda a, b: (w, a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]))),
+             (lambda p: p[0] <= e, lambda a, b: (e, a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0]))),
+             (lambda p: p[1] >= s, lambda a, b: (a[0] + (b[0] - a[0]) * (s - a[1]) / (b[1] - a[1]), s)),
+             (lambda p: p[1] <= n, lambda a, b: (a[0] + (b[0] - a[0]) * (n - a[1]) / (b[1] - a[1]), n))]
+    if all(w <= x <= e and s <= y <= n for x, y in pts):
+        return ring
+    for inside, cross in edges:
+        if not pts:
+            break
+        out, prev = [], pts[-1]
+        for cur in pts:
+            if inside(cur):
+                if not inside(prev):
+                    out.append(cross(prev, cur))
+                out.append(cur)
+            elif inside(prev):
+                out.append(cross(prev, cur))
+            prev = cur
+        pts = out
+    pts = [[round(x, 6), round(y, 6)] for x, y in pts]
+    return pts + pts[:1] if pts else []
 
 
 def ring_bbox(r):

@@ -19,6 +19,13 @@ RAW = ROOT / "data" / "raw"
 
 
 def load(name):
+    """One raw file, or (composite region) the list of its parts' files concatenated."""
+    if isinstance(name, list):
+        feats = []
+        for n in name:
+            if (RAW / n).exists():
+                feats += load(n)["features"]
+        return {"features": feats}
     b = (RAW / name).read_bytes()
     return json.loads(gzip.decompress(b) if name.endswith(".gz") else b)
 
@@ -65,7 +72,8 @@ def main(argv):
             covered += [(ag, u, None) for u in units] or [(ag, None, scope_of(r, cfg["regions"]))]
 
     def has_rule(ag, unit, county):
-        return any(a == ag and (u == unit if u else (sc is None or county in sc)) for a, u, sc in covered)
+        # agency_match "*" (State Parks district rows): the unit's rule applies whoever holds it
+        return any((a == ag or (a == "*" and u)) and (u == unit if u else (sc is None or county in sc)) for a, u, sc in covered)
 
     stats = {}
     for f in load(reg["raw"]["cpad"])["features"]:
