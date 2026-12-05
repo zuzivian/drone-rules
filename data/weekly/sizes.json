@@ -23,14 +23,14 @@
  "shapes": 66,
  "shapes_total_kb": 2668,
  "shape_max_kb": 292,
- "index_kb": 814,
+ "index_kb": 815,
  "search": [
   "search.json"
  ],
  "search_entries": 8800,
  "areas_by_status": {
-  "Not verified": 33146,
-  "Prohibited": 14300,
+  "Not verified": 32803,
+  "Prohibited": 14643,
   "Permit needed": 7186,
   "Permitted": 25688
  },
