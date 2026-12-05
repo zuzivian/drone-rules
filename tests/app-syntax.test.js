@@ -48,3 +48,13 @@ test("S5 Trailhead Warm tokens: no colour literals in app.js/route.js, no web fo
   for (const t of ["--paper", "--ink", "--board", "--no", "--cond", "--unk", "--yes", "--sans", "--sign", "--serif", "--mono"]) assert.ok(css.includes(`${t}:`), t);
   assert.ok(!/--bad|--ok\b|--permit\b/.test(css), "old state tokens removed");
 });
+
+test("S6 slice 3: legend chip, Sun toggle (aria-pressed, storage in try/catch), map textures", () => {
+  const html = fs.readFileSync(path.join(ROOT, "app", "index.html"), "utf8"), app = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  assert.match(html, /id="legend"[^>]*aria-controls="layers"/); assert.match(html, /id="layers"/);
+  assert.match(html, /id="btn-sun"[^>]*aria-pressed="false"/);
+  assert.ok(!/(?<!try \{ )localStorage\.(get|set)Item\("sun"/.test(app.replace(/try \{[^}]*localStorage\.(get|set)Item\("sun"[^}]*\}/g, "")), "sun storage only inside try/catch");
+  assert.match(app, /const sunOn = \(\) => document\.documentElement\.hasAttribute\("data-sun"\)/);
+  for (const st of ["Prohibited", "Permit needed", "Not verified"]) assert.ok(app.includes(`"${st}": mk(`), `${st} has a texture`);
+  assert.match(app, /st === "Permitted" \? \{ fillOpacity:\.35, fillPattern:null \}/, "solid pine only for Permitted");
+});
