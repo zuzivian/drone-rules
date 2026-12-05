@@ -388,6 +388,38 @@ function check(lat, lon, how, acc) {
     $("#sheet-body").innerHTML = `<h2>Checking this spot…</h2><p class="muted">Loading park rules for this area.</p>`;
   return ensureAround(lat, lon, OVER_M + 100).then(() => checkNow(lat, lon, how, acc));
 }
+// ---------- the sign (verdict card, docs/redesign-v2/BRIEF.md §6) ----------
+// Four cues per state: glyph + texture + word, colour fourth. The .verdict inside keeps exactly one <b> and one <span>.
+const GLYPH = { no:"M20 20 44 44M44 20 20 44", cond:"M32 15v23M32 47.5v.5", unk:"M23.5 25c0-6 4-10 9-10s9 3.6 9 8.5c0 6.5-9 7-9 13v2M32.5 47.5v.5",
+                yes:"M18 33.5l9.5 10L46.5 21" };
+const fmtDay = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", { day:"numeric", month:"short", year:"numeric" }); };
+function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml }) {
+  const k = vc.slice(2), researched = r && top && !r.auto && r.verified_on;
+  const word = { no:"Prohibited", cond: st === "Permit needed" && !permission ? "Permit needed" : "Conditions apply", unk:"Not verified", yes:"Permitted" }[k];
+  const plate = `<div class="plate" aria-hidden="true">${k === "unk" ? `<span class="off">OFF</span>` : ""}<svg viewBox="0 0 64 64"><path d="${GLYPH[k]}"/></svg></div>`;
+  // Agency strip: always rendered, never behind a click. Age in days; "page unchanged" only when the weekly check matched the quote.
+  let src;
+  if (researched) {
+    const age = daysSince(lastChecked(r));
+    const cite = r.source_url ? `<a target="_blank" rel="noopener" href="${esc(r.source_url)}">${esc(r.section_cite || r.source_url)} ↗</a>` : esc(r.section_cite || "[no source yet]");
+    src = `<dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}${st === "Not verified" ? "NO VERIFIED RULE ON FILE · " : ""}SOURCE</dt><dd>${cite}</dd>
+      <dt>CHECKED</dt><dd>${esc(fmtDay(r.verified_on))} · ${Math.max(0, daysSince(r.verified_on))} days ago${r.auto_status === "match" && r.auto_checked_on ? ` · page unchanged ${esc(fmtDay(r.auto_checked_on))}` : ""}${age > STALE_DAYS ? ` <span class="tag recheck">RE-CHECK DUE</span>` : ""}</dd>`;
+  } else {
+    const owner = top ? (top.owner || (r && r.landowner) || "unknown") : "unknown";
+    src = `<dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}NO VERIFIED RULE ON FILE · OWNER</dt><dd>${esc(owner)}</dd>
+      <dt>MAP DATA</dt><dd>Boundaries CPAD ${esc(MAP.meta.cpad || "")} · FAA grid ${esc([].concat(MAP.meta.faa_effective || [])[0] || "")}</dd>`;
+  }
+  const closure = r && top && (r.condition || (r.closed_dates && st !== "Prohibited"))
+    ? `<div class="closure">${esc([r.condition, r.closed_dates ? `Seasonal closure: ${r.closed_dates}.` : ""].filter(Boolean).join(" "))}</div>` : "";
+  const ceil = cell ? cell.ceil : 400;
+  const tape = k === "yes" ? `<div class="tape" aria-label="Altitude limit ${ceil} ft">${[0, 100, 200, 300, 400].map(f => `<span class="${f === ceil ? "stop" : f > ceil ? "over" : ""}">${f}</span>`).join("")}</div>` : "";
+  return `<section class="vcard v-${k}"><div class="spine" aria-hidden="true"></div>
+    <div class="vhead">${plate}<div class="word">${word}${k === "unk" ? ` <span class="tag treat">TREAT AS NO</span>` : ""}</div>
+      <div class="verdict ${vc}"><b>${vt}</b><span>${vs}</span></div></div>
+    ${placeHtml}${k === "unk" ? `<p class="safety">Not verified never means allowed.</p>` : ""}${closure}${tape}
+    <dl class="v-src">${src}</dl></section>`;
+}
+
 function checkNow(lat, lon, how, acc) {
   const pt = [lon, lat], now = new Date();
   const near = MAP.areas.filter(a => pt[0] >= a.bbox[0] - .002 && pt[0] <= a.bbox[2] + .002 && pt[1] >= a.bbox[1] - .002 && pt[1] <= a.bbox[3] + .002);
@@ -426,9 +458,9 @@ function checkNow(lat, lon, how, acc) {
   const others = hits.filter(h => h !== top && h.rule !== top.rule);
   const over = overflightNear(pt, top);
   const place = top ? top.name : "this spot";
-  let h = top ? `<h2>${esc(top.name)}</h2><p class="muted">${esc(top.owner || r.landowner)} · ${esc(r.jurisdiction_type)}${top.city ? " · " + esc(top.city) : ""}</p>`
-              : `<h2>No park or campus mapped here</h2><p class="muted">${how === "gps" ? "Your location" : "Dropped pin"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>`;
-  h += `<div class="verdict ${vc}"><b>${vt}</b><span>${vs}</span></div>`;
+  const placeHtml = top ? `<h2>${esc(top.name)}</h2><p class="muted own">${esc(top.owner || r.landowner)} · ${esc(r.jurisdiction_type)}${top.city ? " · " + esc(top.city) : ""}</p>`
+              : `<h2>No park or campus mapped here</h2><p class="muted own">${how === "gps" ? "Your location" : "Dropped pin"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>`;
+  let h = signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml });
   if (st === "Not verified" || st === "Permit needed")
     h += `<label class="perm"><input type="checkbox" id="perm" ${permission ? "checked" : ""}> I have the landowner's permission${st === "Permit needed" ? " or the permit" : ""} for this spot</label>`;
   if (acc && acc > 50) h += `<div class="warn">Your GPS is only accurate to about ${Math.round(acc)} m. Move to open sky or tap your exact spot on the map.</div>`;

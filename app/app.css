@@ -173,3 +173,44 @@ path.leg-drag { stroke:var(--board); stroke-dasharray:6 6; }
 .route-svg { width:100%; height:auto; border:1px solid var(--rule); border-radius:8px; margin:8px 0; }
 @media print { .route-svg { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 .btns #btn-share { flex:0 0 auto; }
+
+/* ---------- the sign: verdict card (BRIEF §6). Paper card, 3 px state border, posts, texture spine, stamped plate. ---------- */
+.vcard { --st:var(--unk); position:relative; margin:18px 0 10px; padding:12px 12px 0 24px; background:var(--card); border:3px solid var(--st); border-radius:8px; color:var(--ink); }
+.vcard.v-no { --st:var(--no); } .vcard.v-cond { --st:var(--cond); } .vcard.v-unk { --st:var(--unk); } .vcard.v-yes { --st:var(--yes); }
+.vcard::before, .vcard::after { content:""; position:absolute; top:-14px; width:4px; height:11px; background:var(--board); }
+.vcard::before { left:22%; } .vcard::after { right:22%; }
+.vcard .spine { position:absolute; left:0; top:0; bottom:0; width:12px; border-radius:5px 0 0 5px; background:var(--st); }
+.v-no .spine, .v-no .plate { background-image:repeating-linear-gradient(45deg, #FFFFFF59 0 2px, transparent 2px 7px); }
+.v-cond .spine, .v-cond .plate { background-image:repeating-linear-gradient(0deg, transparent 0 9px, #FFFFFF66 9px 12px); }
+.v-unk .spine, .v-unk .plate { background-image:radial-gradient(#FFFFFF73 1px, transparent 1.4px); background-size:5px 5px; }
+.vhead { display:grid; grid-template-columns:64px 1fr; gap:8px 12px; align-items:center; } .vhead .verdict { grid-column:1 / -1; }
+.plate { position:relative; width:64px; height:64px; border-radius:6px; background-color:var(--st); }
+.plate svg { width:64px; height:64px; display:block; fill:none; stroke:var(--white); stroke-width:6; stroke-linecap:round; stroke-linejoin:round; }
+.plate .off { position:absolute; right:-8px; top:-8px; transform:rotate(8deg); background:var(--paper); color:var(--unk); border:1px solid var(--unk);
+  font:800 10px/1 var(--sign); letter-spacing:.1em; padding:2px 4px; }
+.word { font:800 15px/1.2 var(--sign); text-transform:uppercase; letter-spacing:.12em; color:var(--st); display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
+.tag { font:800 12px/1.4 var(--sign); letter-spacing:.12em; padding:1px 6px; border-radius:2px; text-transform:uppercase; }
+.tag.treat { background:var(--ink); color:var(--paper); } .tag.recheck { background:var(--cond); color:var(--paper); }
+.vcard .verdict { margin:4px 0 0; padding:0; border-radius:0; background:none; color:var(--ink); }
+.vcard .verdict b { font:var(--fs-verdict); } .vcard .verdict span { display:block; font:var(--fs-body); opacity:1; margin-top:4px; }
+.vcard h2 { margin:12px 0 0; font:600 17px/1.3 var(--serif); display:inline;
+  background:linear-gradient(var(--trim), var(--trim)) 0 100% / 100% 2px no-repeat; padding-bottom:2px; }
+.vcard .own { margin:6px 0 0; }
+.vcard .safety { font:700 16px/24px var(--sans); color:var(--ink); margin:10px 0 0; }
+.vcard .closure { margin:10px 0 0; padding:8px 10px 8px 16px; border:2px dashed var(--cond); background:var(--cond-wash); color:var(--ink); font:var(--fs-small);
+  background-image:repeating-linear-gradient(45deg, var(--cond) 0 5px, var(--cond-wash) 5px 10px); background-size:6px 100%; background-repeat:no-repeat; }
+.tape { display:flex; margin:12px 0 0; border-top:2px solid var(--ink); font:600 11px/1.4 var(--mono); color:var(--ink-2); }
+.tape span { flex:1; padding-top:2px; border-left:1px solid var(--rule); padding-left:3px; } .tape span.stop { color:var(--ink); font-weight:800; border-left:3px solid var(--ink); } .tape span.over { opacity:.45; }
+.v-src { margin:12px -12px 0 -24px; padding:8px 12px 10px 24px; background:var(--paper-2); border-top:1px solid var(--rule); border-radius:0 0 5px 5px;
+  font:var(--fs-small); }
+.v-src dt { font:600 11px/18px var(--mono); text-transform:uppercase; color:var(--ink-2); letter-spacing:.04em; }
+.v-src dd { margin:0 0 4px; color:var(--ink); overflow-wrap:anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .vcard { transform-origin:top center; animation:sign-hang .45s cubic-bezier(.2,.9,.3,1.1); }
+  .vcard .plate { animation:plate-stamp .32s cubic-bezier(.2,.8,.2,1) .12s backwards; }
+  .vcard h2 { animation:pencil .5s ease-out .35s backwards; }
+}
+@keyframes sign-hang { from { transform:translateY(24px) rotate(-2deg); opacity:0; } 65% { transform:translateY(-2px) rotate(.6deg); opacity:1; } to { transform:none; } }
+@keyframes plate-stamp { from { transform:scale(1.25) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
+@keyframes pencil { from { background-size:0 2px; } to { background-size:100% 2px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }

@@ -5,6 +5,7 @@ Usage (server running via scripts/serve.py):
 Uses the installed Google Chrome (channel="chrome"), so no browser download.
 """
 import os
+import re
 import sys
 from playwright.sync_api import sync_playwright
 
@@ -21,6 +22,17 @@ def ok(cond, msg):
 
 def verdict(page):
     return page.locator(".verdict b").inner_text()
+
+
+def sign_ok(page, where):
+    """Redesign slice 2: the verdict is a sign card whose agency strip (.v-src) is visible at peek and carries a date."""
+    ok(page.locator(".verdict").first.locator("b").count() == 1 and page.locator(".verdict").first.locator(":scope > span").count() == 1,
+       f"{where}: .verdict has exactly one <b> and one <span>")
+    src = page.locator(".v-src").first
+    box = src.bounding_box()
+    vh = page.viewport_size["height"]
+    ok(box is not None and box["height"] > 0 and box["y"] < vh and re.search(r"\b20\d\d\b", src.inner_text()) is not None,
+       f"{where}: agency strip visible with a date")
 
 
 # ---- route mode helpers (docs/route-spec.json, e2e notes) ----
@@ -93,6 +105,11 @@ with sync_playwright() as p:
     page.wait_for_selector(".verdict")
     ok("Rinconada" in page.locator("#sheet h2").inner_text(), "GPS lands in Rinconada Park")
     ok(verdict(page).startswith("Unknown"), "Rinconada verdict is Unknown, not allowed")
+    card = page.locator("section.vcard")
+    ctext = card.inner_text()
+    ok("Not verified never means allowed." in ctext and "TREAT AS NO" in ctext, "Rinconada sign: safety line and TREAT AS NO tag")
+    ok(card.locator(".v-yes").count() == 0 and "\u2713" not in ctext, "Rinconada sign: nothing green, no check mark")
+    sign_ok(page, "Rinconada")
     page.screenshot(path=f"{SHOTS}/e2e-gps-rinconada.png")
 
     # Deep links: prohibited, club site with 0 ft conflict, club site in uncontrolled airspace
@@ -105,6 +122,7 @@ with sync_playwright() as p:
         page.goto(BASE + q, wait_until="networkidle")
         v = verdict(page)
         ok(v.startswith(want), f"{name}: '{v}'")
+        sign_ok(page, name)
     page.goto(BASE + "?lat=37.39990&long=-122.15470", wait_until="networkidle")
     ok("Stanford Stadium game-day TFR" in page.locator(".checks").inner_text(), "stadium game-day TFR listed within 3 nm")
     tfr_txt = page.locator("#sheet").inner_text()
