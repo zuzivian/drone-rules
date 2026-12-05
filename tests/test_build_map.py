@@ -121,7 +121,14 @@ class Fixture:
         s = (self.dir / "app" / "map-data.js").read_text()
         self.map = json.loads(s[len("window.MAP = "):s.index(";\n")])
         self.compact_rules = {k: dict(v) for k, v in self.map["rules"].items()}
+        for k, v in self.map["rules"].items():  # the map-data.js loader restores auto rules' ids from their keys
+            if v.get("auto") == "yes":
+                v.setdefault("id", k)
         expand_derived(self.map["rules"])
+        self.detail = json.loads((self.dir / "app" / "rules-detail.json").read_text())
+        for k, d in self.detail.items():  # as the app does once tiles load
+            if k in self.map["rules"]:
+                self.map["rules"][k].update(d)
         self.sizes = json.loads((self.dir / "data" / "weekly" / "sizes.json").read_text())
         self.areas = {}
         for f in list((self.dir / "app" / "tiles").glob("*.json")) + list((self.dir / "app" / "tiles" / "s").glob("*.json")):
@@ -511,6 +518,39 @@ class StatewideTest(unittest.TestCase):
         res = json.loads((tmp / "fetch.json").read_text())
         self.assertEqual(res["x_cpad.geojson"]["status"], "error")             # the live region's failure still holds it
         self.assertEqual(res["y_cpad.geojson"]["status"], "error-optional")    # the prefetched region's never does
+
+
+class RulesDetailSplitTest(unittest.TestCase):
+    """Display text moves to app/rules-detail.json; the index keeps what decides an answer."""
+    @classmethod
+    def setUpClass(cls):
+        cls.fx = Fixture().build()
+
+    def test_index_has_no_display_text_and_detail_has_it(self):
+        C, D = self.fx.compact_rules, self.fx.detail
+        researched = [k for k, r in C.items() if r.get("auto") != "yes" and not r.get("spot") == "yes" and k != "airport-property"]
+        self.assertTrue(researched)
+        for k in researched:
+            self.assertFalse(set(C[k]) & set(bm.DETAIL_FIELDS), k)
+            self.assertFalse(set(C[k]) & set(bm.DROP_FIELDS), k)
+            for f in ("takeoff_landing", "source_url", "verified_on", "confidence"):
+                if bm_rule(k).get(f):
+                    self.assertIn(f, C[k], f"{k}: {f} decides the answer, so it stays in the index")
+        some = next(k for k in researched if bm_rule(k).get("quote"))
+        self.assertEqual(D[some]["quote"], bm_rule(some)["quote"])
+
+    def test_spot_rows_keep_their_text_and_autos_drop_their_id(self):
+        spots = [k for k, r in self.fx.compact_rules.items() if r.get("spot") == "yes"]
+        self.assertTrue(spots)
+        for k in spots:
+            self.assertNotIn(k, self.fx.detail)
+        autos = [r for r in self.fx.compact_rules.values() if r.get("auto") == "yes"]
+        self.assertTrue(autos and all("id" not in r for r in autos))
+        self.assertTrue(all(self.fx.map["rules"][k]["id"] == k for k in self.fx.map["rules"]))
+
+
+def bm_rule(rid):
+    return next(r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline="")) if r["id"] == rid)
 
 
 class VesselWatersTest(unittest.TestCase):

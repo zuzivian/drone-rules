@@ -14,6 +14,9 @@ const G = RC.geom;
 function loadIndex() {
   const ctx = { window:{} };
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, "app", "map-data.js"), "utf8"), ctx);
+  // As the app does once tiles load: merge the rule display text (rules-detail.json) into the index rules.
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, "app", "rules-detail.json"), "utf8"));
+  for (const k in D) if (ctx.window.MAP.rules[k]) Object.assign(ctx.window.MAP.rules[k], D[k]);
   return ctx.window.MAP;
 }
 const MAP = loadIndex();
@@ -568,8 +571,15 @@ test("U26 performance: 25-waypoint zigzag under 150 ms", () => {
 });
 
 // ---------- big-ring index ----------
-test("splitLeg classification matches inArea on the 6,000-vertex territorial-waters ring", () => {
-  const big = MAP.cautions.filter(c => c.outer).sort((a, b) => b.outer[0].length - a.outer[0].length)[0];
+test("splitLeg classification matches inArea on a 6,000-vertex ring", () => {
+  // A synthetic jagged ring (the data's biggest caution, the vessel-waters band, is simplified now that it is advisory).
+  const ring = [];
+  for (let i = 0; i < 6000; i++) {
+    const t = 2 * Math.PI * i / 6000, r = 0.6 + 0.25 * Math.sin(37 * t) + 0.05 * Math.sin(911 * t);
+    ring.push([-122.9 + r * Math.cos(t) * 1.25, 37.85 + r * Math.sin(t)]);
+  }
+  ring.push(ring[0]);
+  const big = { id:"synthetic", severity:"no", outer:[ring], inner:[] };
   assert.ok(big.outer[0].length > 1000);
   const rand = rng(99), P = G.proj(37.7, -122.5);
   let ins = 0;
