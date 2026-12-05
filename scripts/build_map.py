@@ -752,7 +752,11 @@ def main(argv=None):
     # for spots just inside the line.
     # OSM airport outlines: the region's own file, else its fallback (e.g. the Bay file while the NorCal Overpass fetch fails).
     apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and raw_exists(n)), raw.get("airports"))
-    airports = [el for el in load_raw(apt_file, need_all=False)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    if raw_exists(apt_file):
+        airports = [el for el in load_raw(apt_file, need_all=False)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    else:  # Overpass often fails from CI; FAA airport points (below) still give the uncontrolled-airport advisory
+        airports = []
+        nlcs_warnings.append(f"missing data/raw/{apt_file}: no OSM airport outlines (airport property not drawn)")
     for el in airports:
         outer, inner = osm_rings(el)
         name = el.get("tags", {}).get("name", "Airport")
@@ -789,7 +793,10 @@ def main(argv=None):
     for r in rows:
         # Low-confidence spots never get a circle: it would override a verified rule underneath (e.g. Midpen at Rancho San Antonio).
         if r.get("spot") == "yes" and int(r.get("radius_m") or 0) > 0 and r["takeoff_landing"] in ("Permitted", "Permit needed") and r.get("confidence") != "low":
-            areas.append(area_rec(f"spot-{r['id']}", r["unit_name"], r["id"], [circle(float(r["lat"]), float(r["lon"]), int(r["radius_m"]))], [],
+            ring = circle(float(r["lat"]), float(r["lon"]), int(r["radius_m"]))
+            if not touches_cov([ring]):
+                continue  # a spot outside this region's coverage (e.g. a Bay field in a socal-only build)
+            areas.append(area_rec(f"spot-{r['id']}", r["unit_name"], r["id"], [ring], [],
                                   f"{r['radius_m']} m around the designated area (approximate)", kind="launch_site", owner=r["landowner"]))
 
     rules.update({a["id"]: a for a in auto.values()})
@@ -1008,10 +1015,10 @@ def main(argv=None):
 
 def check_budgets(sizes, meta_tiles, shape_sizes, b):
     over = []
-    if sizes["tile_max_kb"] > b["tile_max_kb"]:
+    if max(meta_tiles.values(), default=0) / 1024 > b["tile_max_kb"]:  # exact size, not the rounded figure in sizes.json
         big = max(meta_tiles, key=meta_tiles.get)
         over.append(f"largest tile {big} is {sizes['tile_max_kb']} KB > {b['tile_max_kb']} KB")
-    if sizes["shape_max_kb"] > b["shape_max_kb"]:
+    if max(shape_sizes.values(), default=0) / 1024 > b["shape_max_kb"]:
         over.append(f"largest shape {max(shape_sizes, key=shape_sizes.get)} is {sizes['shape_max_kb']} KB > {b['shape_max_kb']} KB")
     if (sizes["tiles_total_kb"] + sizes["shapes_total_kb"]) / 1024 > b["tiles_total_mb"]:
         over.append(f"tiles + shapes total {(sizes['tiles_total_kb'] + sizes['shapes_total_kb']) / 1024:.1f} MB > {b['tiles_total_mb']} MB")
