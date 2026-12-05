@@ -27,7 +27,7 @@ const CHECKS = [
   { id:"catalina", name:"Santa Catalina Island Conservancy land", lat:33.454425, lon:-118.561296, region:"ca", expectRegion:"Only with permission" },
   { id:"vessel", name:"Border Field shoreline (military-vessel caution, 12 nm band)", lat:32.55, lon:-117.12, region:"ca", expectText:"Military vessels" },
   { id:"tahoe", name:"Lake Tahoe, Desolation Wilderness edge (El Dorado)", lat:38.9530, lon:-120.1650, region:"norcal", expectRegion:"No." },
-  { id:"redding", name:"Redding, Sacramento River Trail (Shasta)", lat:40.5920, lon:-122.3940, region:"norcal" },
+  { id:"redding", name:"Redding, Sacramento River Trail (Shasta)", lat:40.5920, lon:-122.3940, region:"norcal", expectText:"Not verified never means allowed." },
   { id:"bigsur", name:"Big Sur, Pfeiffer Big Sur State Park (Monterey)", lat:36.2510, lon:-121.7860, region:"norcal", expectRegion:"No." },
   { id:"yosemite", name:"Yosemite edge, just inside at Big Oak Flat (Tuolumne)", lat:37.7980, lon:-119.8730, region:"norcal", expectRegion:"No." },
   { id:"stanislaus", name:"Stanislaus National Forest just outside Yosemite (outside Wilderness)", lat:37.8000, lon:-119.8740, region:"norcal" },
@@ -66,6 +66,9 @@ const CHECKS = [
       if (inRegion) ok = !h2.startsWith("Outside") && (!c.expectRegion || v.startsWith(c.expectRegion));
       // Text that must appear in the sheet (a condition, or a caution such as the military-vessel band); region checks only.
       if (c.expectText && inRegion) ok = ok && (await page.locator("#sheet").innerText()).includes(c.expectText);
+      // The sign's agency strip is always visible (non-zero height, on screen) and carries a date (redesign slice 2).
+      if (!h2.startsWith("Outside")) ok = ok && await page.evaluate(() => { const s = document.querySelector(".v-src"); if (!s) return false;
+        const r = s.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && /\b20\d\d\b/.test(s.textContent); });
       results.push({ vp:vp.tag, id:c.id, name:c.name, region, h2, verdict:v, ok });
       await page.screenshot({ path:path.join(OUT, `${c.id}-${vp.tag}.png`) });
     }
