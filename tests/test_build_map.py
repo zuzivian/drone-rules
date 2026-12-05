@@ -445,6 +445,64 @@ class AboutStatsTest(unittest.TestCase):
         self.assertEqual(got["wilderness"], str(fx.sizes["wilderness_areas"]))
 
 
+class StatewideTest(unittest.TestCase):
+    """ca = norcal + socal: config consistency, merged raw inputs, caution clipping, prefetch through the active region's fetch."""
+    def test_ca_is_norcal_plus_socal(self):
+        R = bm.REGIONS["regions"]
+        ca, nc, sc = R["ca"], R["norcal"], R["socal"]
+        self.assertEqual(ca["compose"], ["norcal", "socal"])
+        self.assertEqual(sorted(ca["counties"]), sorted(nc["counties"] + sc["counties"]))
+        self.assertEqual(len(ca["counties"]), 58)
+        self.assertFalse(set(nc["counties"]) & set(sc["counties"]))
+        self.assertEqual(sorted(sum(ca["search_groups"].values(), [])), sorted(ca["counties"]))
+        for kind in ("cpad", "counties", "faa", "nsufr", "faa_airports", "wilderness", "nlcs"):
+            self.assertEqual(ca["raw"][kind], [nc["raw"][kind], sc["raw"][kind]], kind)
+        self.assertEqual(bm.REGIONS["active"], "norcal", "ca goes live only after its data and size checks")
+
+    def test_merged_raw_drops_duplicates(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        cell = feat({"CEILING": 100}, box(0, 0, 1, 1))
+        (tmp / "a.geojson").write_text(json.dumps(fc([cell, feat({"CEILING": 0}, box(1, 0, 2, 1))])))
+        (tmp / "b.geojson").write_text(json.dumps(fc([cell, feat({"CEILING": 200}, box(2, 0, 3, 1))])))
+        (tmp / "o1.json").write_text(json.dumps({"elements": [{"type": "way", "id": 1}, {"type": "way", "id": 2}]}))
+        (tmp / "o2.json").write_text(json.dumps({"elements": [{"type": "way", "id": 2}, {"type": "relation", "id": 2}]}))
+        saved = bm.RAW
+        bm.RAW = tmp
+        try:
+            self.assertEqual(len(bm.load_raw(["a.geojson", "b.geojson"])["features"]), 3)
+            self.assertEqual(len(bm.load_raw(["o1.json", "o2.json"])["elements"]), 3)
+            self.assertEqual(len(bm.load_raw(["a.geojson", "missing.geojson"], need_all=False)["features"]), 2)
+            with self.assertRaises(SystemExit):
+                bm.load_raw(["a.geojson", "missing.geojson"])
+            self.assertTrue(bm.raw_exists(["missing.geojson", "a.geojson"]))
+        finally:
+            bm.RAW = saved
+
+    def test_clip_ring_keeps_inside_edges_exact(self):
+        ring = [[-1.0, -1.0], [5.0, -1.0], [5.0, 1.0], [-1.0, 1.0], [-1.0, -1.0]]   # runs past x = 2
+        c = bm.clip_ring(ring, (-2, -2, 2, 2))
+        self.assertEqual(max(p[0] for p in c), 2)
+        self.assertIn([-1.0, -1.0], c)
+        self.assertTrue(bm.inside((0, 0), c) and bm.inside((1.9, 0.5), c) and not bm.inside((3, 0), c))
+        self.assertIs(bm.clip_ring(ring, (-9, -9, 9, 9)), ring)   # fully inside: unchanged
+        self.assertEqual(bm.clip_ring(ring, (10, 10, 11, 11)), [])
+
+    def test_prefetch_sources_never_hold_the_active_regions_deploy(self):
+        spec = importlib.util.spec_from_file_location("weekly_p", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        self.assertEqual(set(wk.region_sources("ca")), set(wk.region_sources("norcal")) | set(wk.region_sources("socal")))
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        fail = lambda: (_ for _ in ()).throw(RuntimeError("upstream down"))
+        wk.RAW, wk.STATE, wk.SOURCES = tmp, tmp, {}
+        wk.REGIONS = {"active": "x", "prefetch": ["y"], "regions": {"x": {"raw": {}}, "y": {"raw": {}}}}
+        wk.region_sources = lambda n=None: {"x_cpad.geojson": fail} if n == "x" else {"y_cpad.geojson": fail}
+        wk.fetch(["--region", "x", "--no-legacy"])
+        res = json.loads((tmp / "fetch.json").read_text())
+        self.assertEqual(res["x_cpad.geojson"]["status"], "error")             # the live region's failure still holds it
+        self.assertEqual(res["y_cpad.geojson"]["status"], "error-optional")    # the prefetched region's never does
+
+
 class FreshnessTest(unittest.TestCase):
     """weekly.py freshness(): when each definite answer lapses to Not verified, matching app/route-core.js."""
     @classmethod

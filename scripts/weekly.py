@@ -244,8 +244,14 @@ NLCS_NAMES = ["Alabama Hills National Scenic Area"]
 
 
 def region_sources(name=None):
-    """Raw inputs for one coverage region (data/regions.json): file name -> fetch function. Adding counties there adds data here."""
+    """Raw inputs for one coverage region (data/regions.json): file name -> fetch function. Adding counties there adds data here.
+    A composite region (ca = norcal + socal, "compose") fetches its parts' files; the build merges them."""
     reg = REGIONS["regions"][name or REGIONS["active"]]
+    if reg.get("compose"):
+        out = {}
+        for part in reg["compose"]:
+            out.update(region_sources(part))
+        return out
     raw, counties = reg["raw"], reg["counties"]
     w, s, e, n = reg["bbox"]
     bbox = f"{w},{s},{e},{n}"
@@ -297,10 +303,20 @@ def fetch(args=()):
     name = args[args.index("--region") + 1] if "--region" in args else REGIONS["active"]
     only = set(args[args.index("--only") + 1].split(",")) if "--only" in args else None
     sources = ({} if "--no-legacy" in args else dict(SOURCES)) | region_sources(name)
-    rraw = REGIONS["regions"][name]["raw"]
-    optional_names = {rraw["airports"]} if rraw.get("airports_fallback") and (RAW / rraw["airports_fallback"]).exists() else set()
-    if rraw.get("nlcs"):
-        optional_names.add(rraw["nlcs"])  # the build runs without it (the area keeps its agency-wide rule), so it never holds a deploy
+    optional_names = set()
+    for part in REGIONS["regions"][name].get("compose") or [name]:
+        rraw = REGIONS["regions"][part]["raw"]
+        if rraw.get("airports_fallback") and (RAW / rraw["airports_fallback"]).exists():
+            optional_names.add(rraw["airports"])
+        if rraw.get("nlcs"):
+            optional_names.add(rraw["nlcs"])  # the build runs without it (the area keeps its agency-wide rule), so it never holds a deploy
+    # regions.json "prefetch": other regions' inputs fetched alongside (e.g. socal while norcal is active), so a new region's
+    # data arrives through the existing jobs before it goes live. They never hold the active region's deploy.
+    for extra in ([] if only else REGIONS.get("prefetch", [])):
+        if extra != name:
+            pre = region_sources(extra)
+            optional_names |= set(pre) - set(sources)
+            sources = sources | pre
     results = {}
     for name, fn in sources.items():
         if only and name not in only:
