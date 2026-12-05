@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trailhead Warm, final</title>
+<style>
+/* ===== Tokens (Trailhead Warm, final). Every value here is in BRIEF.md §3 ===== */
+:root{
+  --paper:#f6efe1; --paper-2:#ece2cd; --card:#f6efe1; --rule:#cdbf9f;
+  --map-0:#e9e3d6; --map-line:#d3c9b5; --water:#c9d4d0;
+  --ink:#2a2118; --ink-2:#5b4a3a;
+  --board:#4a3322; --board-ink:#f6efe1; --trim:#c99a4a;
+  --no:#a1301c; --cond:#7f5300; --yes:#2d6534; --unk:#4b5560;
+  --cond-wash:#fbf3df;
+  --tex-a:.85;            /* map texture stroke alpha (raised from .6 for glare) */
+  --r1:4px; --r2:12px;
+  --float:0 2px 0 #2a211833;
+  --sans: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sign: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+/* High sun: cards go white, textures go full strength. Per-viewer, localStorage only. */
+:root[data-sun]{ --card:#ffffff; --paper-2:#f3ede0; --tex-a:1; }
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#d9cfbc;color:var(--ink);font:16px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 16px 48px;max-width:1280px;margin:0 auto}
+.label{font:700 13px/1.2 var(--sign);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
+.col{width:390px;max-width:100%}
+.phone{width:100%;background:var(--map-0);border:2px solid var(--board);border-radius:22px;overflow:hidden;position:relative}
+.pad{background:var(--paper);padding:22px 14px 16px}
+
+/* ===== Header: the trailhead board ===== */
+.top{background:var(--board);color:var(--board-ink);padding:10px 12px;position:relative;
+  background-image:repeating-linear-gradient(90deg,#ffffff06 0 2px,transparent 2px 9px)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;
+  background:radial-gradient(circle at 6px 0,var(--board) 5px,transparent 5.5px) 0 0/12px 6px repeat-x}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font:800 19px/1 var(--sign);letter-spacing:.06em;text-transform:uppercase}
+.brand small{display:block;font:600 13px/1.2 var(--sans);margin-top:3px}
+.search{margin-top:10px}
+.search input{width:100%;font:16px var(--sans);padding:11px 12px;border-radius:var(--r1);border:0;background:var(--paper);color:var(--ink)}
+.search input::placeholder{color:var(--ink-2)}
+
+/* ===== Map placeholder ===== */
+.map{height:310px;position:relative}
+.map > svg{display:block;width:100%;height:100%}
+.mapbtns{position:absolute;right:10px;top:16px;display:flex;flex-direction:column;gap:8px}
+.mapbtns button{font:700 13px/1 var(--sans);background:var(--paper);color:var(--ink);border:1.5px solid var(--board);border-radius:var(--r1);
+  min-height:44px;min-width:44px;padding:0 10px;display:flex;gap:6px;align-items:center;box-shadow:var(--float);cursor:pointer}
+.mapbtns button[aria-pressed=true]{background:var(--board);color:var(--board-ink)}
+.mapbtns svg{width:16px;height:16px;flex:none}
+.chip{position:absolute;left:10px;bottom:24px;display:flex;gap:2px;background:var(--paper);border:1.5px solid var(--board);border-radius:var(--r1);padding:3px;box-shadow:var(--float)}
+.chip span{display:flex;align-items:center;gap:4px;font:800 11px/1 var(--sign);letter-spacing:.08em;padding:4px 5px;min-height:30px}
+.chip i{width:16px;height:16px;border-radius:3px;display:grid;place-items:center}
+.chip i svg{width:12px;height:12px}
+
+/* ===== Sheet ===== */
+.sheet{background:var(--paper);border-top:2px solid var(--board);border-radius:var(--r2) var(--r2) 0 0;margin-top:-14px;position:relative;padding:8px 14px 16px}
+.grab{width:44px;height:5px;border-radius:3px;background:#b9a98e;margin:0 auto 16px}
+
+/* ===== Verdict card = the sign ===== */
+.vcard{--c:var(--unk);position:relative;background:var(--card);border:3px solid var(--c);border-radius:8px;padding:12px 12px 0 26px;
+  margin-top:12px;transform-origin:50% 0}
+.vcard::before,.vcard::after{content:"";position:absolute;top:-14px;width:4px;height:11px;background:var(--board);border-radius:2px}
+.vcard::before{left:34px}.vcard::after{right:28px}
+.v-no{--c:var(--no)} .v-cond{--c:var(--cond)} .v-yes{--c:var(--yes)} .v-unk{--c:var(--unk)}
+/* texture spine: repeats the map texture, survives greyscale and a hidden plate */
+.spine{position:absolute;left:0;top:0;bottom:0;width:12px;border-right:1.5px solid var(--c);background:var(--c)}
+.v-no .spine{background:repeating-linear-gradient(135deg,var(--c) 0 2.5px,var(--card) 2.5px 7px)}
+.v-cond .spine{background:repeating-linear-gradient(180deg,var(--c) 0 7px,var(--card) 7px 11px) 3px 0/6px 100% no-repeat,var(--card)}
+.v-unk .spine{background:radial-gradient(var(--c) 1.3px,transparent 1.7px) 0 0/6px 6px,var(--card)}
+.vhead{display:grid;grid-template-columns:64px 1fr;column-gap:12px;align-items:start}
+.vhead > div:not(.plate){display:contents}
+.vhead .word{grid-column:2;grid-row:1}
+.vhead .verdict{display:contents}
+.vhead .verdict b{grid-column:2;grid-row:2;margin-top:4px;align-self:start}
+.vhead .plate{grid-row:1/span 2}
+.vhead .verdict span{grid-column:1/-1;grid-row:3}
+.plate{width:64px;height:64px;border-radius:var(--r1);background:var(--c);display:grid;place-items:center;position:relative;overflow:hidden}
+.v-no .plate{background:repeating-linear-gradient(135deg,#ffffff2e 0 3px,transparent 3px 9px),var(--c)}
+.v-cond .plate{background:repeating-linear-gradient(90deg,#ffffff40 0 6px,transparent 6px 11px) 0 54px/100% 4px no-repeat,var(--c)}
+.v-unk .plate{background:radial-gradient(#ffffff45 1.2px,transparent 1.6px) 0 0/7px 7px,var(--c)}
+.flag{position:absolute;right:-3px;top:6px;background:var(--paper);color:var(--unk);font:800 9px/1 var(--sign);letter-spacing:.08em;padding:3px 4px 3px 5px;transform:rotate(12deg);border:1px solid var(--unk)}
+.word{font:800 15px/1 var(--sign);letter-spacing:.14em;text-transform:uppercase;color:var(--c);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:2px}
+.tag{white-space:nowrap;display:inline-block;font:800 12px/1 var(--sign);letter-spacing:.1em;color:var(--card);background:var(--ink);padding:4px 6px;border-radius:3px}
+/* .verdict keeps exactly one <b> and one <span> (e2e) */
+.verdict{margin:6px 0 0}
+.verdict b{display:block;font:800 24px/1.15 var(--sans);color:var(--ink)}
+.verdict span{display:block;margin-top:8px;font-size:16px;color:var(--ink)}
+.vcard h2{font:600 17px/1.25 var(--serif);margin:6px 0 0}
+.vcard h2 .own{display:block;font:400 13px/1.3 var(--sans);color:var(--ink-2);margin-top:2px}
+.u{background:linear-gradient(var(--trim),var(--trim)) 0 100%/100% 2px no-repeat;padding-bottom:1px}
+.safety{margin:10px 0 0;font-size:16px;font-weight:700;color:var(--ink)}
+/* altitude tape on Permitted */
+.tape{display:grid;grid-template-columns:1fr;gap:4px;margin:12px 0 0}
+.tape .bar{height:22px;border:1.5px solid var(--yes);border-radius:3px;position:relative;
+  background:repeating-linear-gradient(90deg,var(--yes) 0 1.5px,transparent 1.5px 10%) 0 100%/100% 8px no-repeat,linear-gradient(90deg,#2d653424,#2d653424)}
+.tape .bar::after{content:"";position:absolute;right:-2px;top:-5px;bottom:-5px;width:3px;background:var(--ink)}
+.tape small{font:600 13px var(--mono);color:var(--ink-2);display:flex;justify-content:space-between;grid-column:1}
+.tape b{font:800 13px var(--mono);color:var(--yes);grid-row:1;justify-self:end}
+/* closure caution: striped edge = separate layer on top of the answer */
+.caution{display:grid;grid-template-columns:28px 1fr;gap:8px;margin:12px 0 0;padding:10px 10px 10px 18px;border:2px dashed var(--cond);border-radius:var(--r1);background:var(--cond-wash);position:relative}
+.caution::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(135deg,var(--cond) 0 4px,var(--cond-wash) 4px 8px)}
+.caution b{display:block;color:var(--cond);font:800 13px var(--sign);letter-spacing:.1em;text-transform:uppercase}
+/* authority strip: always visible */
+.v-src{margin:12px -12px 0 -26px;padding:9px 12px 10px 26px;background:var(--paper-2);border-top:1.5px solid var(--rule);border-radius:0 0 5px 5px;
+  display:grid;grid-template-columns:68px 1fr;gap:4px 8px;font-size:13px;line-height:1.35;color:var(--ink)}
+.v-src dt{font:700 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.v-src dd{margin:0}
+.v-src a{color:var(--ink);font-weight:700;text-underline-offset:2px}
+.v-src .age{color:var(--ink-2);font-weight:600}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions a,.actions button{flex:1;font:700 16px var(--sans);text-align:center;padding:12px 8px;min-height:48px;border-radius:var(--r1);border:2px solid var(--board);background:var(--paper);color:var(--ink);text-decoration:none}
+.actions .go{background:var(--board);color:var(--board-ink)}
+.note{font-size:16px;color:var(--ink);margin:12px 2px 0}
+
+/* ===== Celebration (only v-yes from a verified rule) ===== */
+.cheer{position:absolute;top:-30px;left:0;right:0;height:40px;pointer-events:none}
+.cheer i{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--trim);opacity:0}
+.cheer i:nth-child(2n){background:var(--yes)}
+.lift{position:absolute;right:10px;top:10px;width:44px;height:30px}
+
+/* ===== Where you can fly ===== */
+.scene{display:block;width:100%;height:auto;border-bottom:1.5px solid var(--rule);margin-bottom:10px}
+h3.trail{font:800 15px/1 var(--sign);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 6px;display:flex;align-items:center;gap:8px}
+.from{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.spots{list-style:none;margin:0;padding:0}
+.spots li{display:grid;grid-template-columns:62px 1fr auto;gap:2px 10px;align-items:center;padding:12px 10px;border:2px solid var(--board);border-radius:var(--r1);background:var(--card);margin-bottom:10px}
+.arrow{grid-row:1/span 4;width:62px;height:36px;position:relative}
+.arrow b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px var(--sign);color:var(--board-ink);padding-right:8px}
+.bear{grid-row:5;grid-column:1;font:700 13px var(--mono);color:var(--ink-2);display:flex;align-items:center;gap:4px;justify-content:center}
+.badge{font:800 12px var(--sign);letter-spacing:.12em;text-transform:uppercase;color:var(--yes);display:flex;gap:5px;align-items:center}
+.spots .nm{font:700 17px/1.2 var(--serif)}
+.spots .req{font-size:13px;color:var(--ink-2);grid-column:2}
+.spots .src{font:600 12px/1.35 var(--mono);color:var(--ink-2);grid-column:2;grid-row:4/span 2}
+.spots .dir{grid-row:1/span 5;grid-column:3;font:700 15px var(--sans);color:var(--ink);border:2px solid var(--board);border-radius:var(--r1);padding:12px;text-decoration:none}
+.foot{font-size:13px;color:var(--ink-2);margin:6px 2px 0}
+.foot a{color:var(--ink)}
+
+/* ===== Legend ===== */
+.legend{background:var(--card);border:2px solid var(--board);border-radius:var(--r2);padding:14px}
+.legend h3{margin:0 0 10px;font:800 15px var(--sign);letter-spacing:.12em;text-transform:uppercase}
+.lg{display:grid;grid-template-columns:44px 30px 1fr;gap:10px;align-items:center;margin:8px 0;font-size:16px;min-height:44px}
+.sw{width:44px;height:30px;border:2px solid var(--ink);border-radius:3px}
+.mini{width:30px;height:30px;border-radius:var(--r1);display:grid;place-items:center}
+.lg b{display:block}.lg span{color:var(--ink-2);font-size:13px}
+.ver{font:600 12px var(--mono);color:var(--ink-2);margin-top:10px}
+
+/* ===== Motion ===== */
+@media (prefers-reduced-motion:no-preference){
+  .vcard{animation:hang .45s cubic-bezier(.2,.9,.3,1.1) both}
+  .vcard .plate{animation:press .32s .12s cubic-bezier(.2,.8,.2,1) both}
+  .u{animation:pencil .5s .35s ease-out both}
+  .pin{animation:drop .4s .1s ease-out both}
+  .celebrate .cheer i{animation:spark .9s .45s ease-out 1 both}
+  .celebrate .cheer i:nth-child(1){--x:-26px;--y:-14px;left:30px}
+  .celebrate .cheer i:nth-child(2){--x:-10px;--y:-24px;left:40px}
+  .celebrate .cheer i:nth-child(3){--x:14px;--y:-22px;right:30px}
+  .celebrate .cheer i:nth-child(4){--x:26px;--y:-12px;right:24px}
+  .celebrate .drone{animation:liftoff 1.1s .5s cubic-bezier(.3,.7,.3,1) 1 both}
+}
+@keyframes hang{0%{transform:translateY(24px) rotate(-2deg);opacity:0}65%{transform:translateY(-2px) rotate(.6deg);opacity:1}100%{transform:none}}
+@keyframes press{0%{transform:scale(1.25) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pencil{from{background-size:0 2px}to{background-size:100% 2px}}
+@keyframes drop{0%{transform:translateY(-24px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spark{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+@keyframes liftoff{0%{transform:none}60%{transform:translateY(-9px)}100%{transform:translateY(-6px)}}
+.celebrate .drone{transform:translateY(-6px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media (min-width:860px){ .wrap{gap:28px 32px} }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#a1301c" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="#a1301c" stroke-width="2" style="stroke-opacity:var(--tex-a)"/></pattern>
+    <pattern id="stipple" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#4b5560" fill-opacity=".06"/><circle cx="2" cy="2" r="1.4" fill="#4b5560" style="fill-opacity:var(--tex-a)"/><circle cx="5.5" cy="5.5" r="1.1" fill="#4b5560" style="fill-opacity:var(--tex-a)"/></pattern>
+    <pattern id="dash" width="12" height="8" patternUnits="userSpaceOnUse">
+      <rect width="12" height="8" fill="#7f5300" fill-opacity=".08"/><line x1="1" y1="4" x2="7" y2="4" stroke="#7f5300" stroke-width="2" stroke-linecap="round" style="stroke-opacity:var(--tex-a)"/></pattern>
+    <symbol id="g-no" viewBox="0 0 40 40"><path d="M10.5 11.2c6 5.6 12.4 11.9 19 18.4M29.3 10.6c-5.8 6.3-12 12.6-18.6 19" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></symbol>
+    <symbol id="g-cond" viewBox="0 0 40 40"><path d="M20.4 8.5c-.6 5.7-.3 10.6.2 15.6" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="20.5" cy="31" r="3.3" fill="#fff"/></symbol>
+    <symbol id="g-yes" viewBox="0 0 40 40"><path d="M9.5 21.5c3 2.4 5.3 5 7.4 8.1 3.6-7.2 8.2-13.4 13.8-19.3" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="g-unk" viewBox="0 0 40 40"><path d="M13.4 14.6c.6-4.6 4.1-6.8 7.6-6.6 4.2.2 6.9 3.2 6.4 6.7-.6 4.2-6.7 5.4-7 10.6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="20.3" cy="31.4" r="3.2" fill="#fff"/></symbol>
+    <symbol id="drone" viewBox="-14 -6 28 12"><path d="M-9 0h18M-5 3.4h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="-3.4" y="-1.6" width="6.8" height="5" rx="2" fill="currentColor"/><path d="M-12.5-2.2h7M5.5-2.2h7" stroke="#c99a4a" stroke-width="2" stroke-linecap="round"/><path d="M-9-2.2V0M9-2.2V0" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="brand" viewBox="0 0 48 48">
+      <path d="M22.6 46V18.5" stroke="#c99a4a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M8.5 22.4h24.8l6.2 5.3-6.4 5.1H8.8c-.7-3.3-.6-7 .3-10.4z" fill="#f6efe1" stroke="#c99a4a" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M13 27.6h17" stroke="#4a3322" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+      <use href="#drone" x="9" y="4" width="28" height="12" color="#f6efe1"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 20 20"><path d="M10 18.6c-3.4-4.3-6-7.7-6-10.8C4 4.3 6.6 1.6 10 1.6s6 2.7 6 6.2c0 3.1-2.6 6.5-6 10.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="10" cy="7.9" r="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.6" fill="currentColor"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-boot" viewBox="0 0 24 24"><path d="M6 3.5h6.2l.4 7.2c3.5.7 6.6 2 8 4.3.5.9.3 2.3-.6 2.9H4.4c-.5-4.7.4-9.9 1.6-14.4zM4.6 20.5h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 62 36"><path d="M2.5 5.2c14.6-.8 31.4-.7 46.4-.4l10.6 13.1-10.6 13.4c-15 .4-31.5.3-46.2-.4-.9-8.2-1-17.4-.2-25.7z" fill="#2d6534"/></symbol>
+    <symbol id="i-needle" viewBox="0 0 12 12"><path d="M6 1l3 9-3-2-3 2z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+
+<!-- A · Phone first screen: Prohibited -->
+<section class="col" aria-label="Phone first screen, Prohibited">
+  <p class="label">A · Phone, after a check · Prohibited</p>
+  <div class="phone">
+    <header class="top">
+      <div class="brand">
+        <svg width="44" height="44" aria-hidden="true"><use href="#brand"/></svg>
+        <div><h1>Can I launch here?</h1><small>Landowner drone rules · Bay Area beta</small></div>
+      </div>
+      <form class="search" id="search" onsubmit="return false"><input id="q" aria-label="Search a park, beach or address" placeholder="Search a park, beach, address"></form>
+    </header>
+    <div class="map" aria-label="Map (placeholder drawing)">
+      <svg viewBox="0 0 390 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="390" height="310" fill="#e9e3d6"/>
+        <g fill="none" stroke="#d3c9b5" stroke-width="1">
+          <path d="M-10 60c60-20 110 10 170-5s120-40 240-10"/><path d="M-10 82c70-18 120 12 180 0s110-36 230-8"/>
+          <path d="M-10 236c50-10 90 14 150 4s100-30 260-6"/><path d="M-10 258c60-12 100 16 160 4s110-26 250-4"/>
+          <path d="M210 120c30-20 70-14 80 10s-20 46-50 40-50-28-30-50z"/><path d="M224 128c20-12 46-8 52 8s-14 30-34 26-32-18-18-34z"/>
+        </g>
+        <path d="M0 196C80 186 130 150 210 158s120 30 180 18" stroke="#fffaf0" stroke-width="7" fill="none"/>
+        <path d="M120 0c10 80-6 160 20 310" stroke="#fffaf0" stroke-width="5" fill="none"/>
+        <path d="M300 310c-10-50 20-90 60-110" stroke="#c9d4d0" stroke-width="22" fill="none" opacity=".8"/>
+        <path d="M150 40l95-12 30 70-40 52-90-6z" fill="url(#hatch)" stroke="#a1301c" stroke-width="2"/>
+        <path d="M18 96l80-10 18 70-70 18-30-30z" fill="url(#stipple)" stroke="#4b5560" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/>
+        <path d="M250 196l70-20 40 50-70 40z" fill="url(#dash)" stroke="#7f5300" stroke-width="2" stroke-dasharray="7 5"/>
+        <g transform="translate(288 150)"><circle r="14" fill="#2d6534" stroke="#f6efe1" stroke-width="3"/><path d="M-5 3l5-6 5 6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g transform="translate(214 222)"><circle r="14" fill="#2d6534" stroke="#f6efe1" stroke-width="3"/><path d="M-5 3l5-6 5 6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="pin" transform="translate(205 92)"><path d="M0 0c-9-11-15-18-15-25a15 15 0 0130 0c0 7-6 14-15 25z" fill="#2a2118" stroke="#f6efe1" stroke-width="2.5"/><circle cy="-25" r="5" fill="#f6efe1"/></g>
+      </svg>
+      <div class="mapbtns">
+        <button id="btn-locate" aria-label="Check where I am"><svg aria-hidden="true"><use href="#i-pin"/></svg>Me</button>
+        <button id="btn-layers" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Layers</button>
+        <button id="btn-sun" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sun"/></svg>Sun</button>
+      </div>
+      <div class="chip" id="legend" aria-label="Legend: hatched no, dashed permit, dotted not verified, solid yes">
+        <span><i style="background:var(--no)"><svg><use href="#g-no"/></svg></i>NO</span>
+        <span><i style="background:var(--cond)"><svg><use href="#g-cond"/></svg></i>PERMIT</span>
+        <span><i style="background:var(--unk)"><svg><use href="#g-unk"/></svg></i>NOT VERIFIED</span>
+        <span><i style="background:var(--yes)"><svg><use href="#g-yes"/></svg></i>YES</span>
+      </div>
+    </div>
+    <div class="sheet" id="sheet">
+      <div class="grab"></div>
+      <section class="vcard v-no">
+        <div class="spine" aria-hidden="true"></div>
+        <div class="vhead">
+          <div class="plate" aria-hidden="true"><svg width="40" height="40"><use href="#g-no"/></svg></div>
+          <div>
+            <div class="word">Prohibited</div>
+            <div class="verdict v-no"><b>No. Don't take off or land here.</b><span>Stanford doesn't allow outside drone flights from or over its lands. The nearest yes is below.</span></div>
+          </div>
+        </div>
+        <h2><span class="u">Stanford University lands</span><span class="own">Landowner: Stanford University</span></h2>
+        <dl class="v-src">
+          <dt>Source</dt><dd><a href="#">Research Policy Handbook 7.10, §1 and §5</a></dd>
+          <dt>Checked</dt><dd>29 Oct 2026 <span class="age">· 37 days ago · page unchanged 24 Nov</span></dd>
+        </dl>
+      </section>
+      <h3 class="trail"><svg width="22" height="22" aria-hidden="true"><use href="#i-boot"/></svg>Nearest place you can fly</h3>
+      <p class="from">Fort Funston, 27 mi northwest of this spot (straight line)</p>
+      <div class="actions"><a class="go" href="#">Directions</a><a href="#">See 12 more</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- B · Permitted, with celebration -->
+<section class="col" aria-label="Permitted verdict">
+  <p class="label">B · Permitted · the one celebration</p>
+  <div class="phone pad">
+    <section class="vcard v-yes celebrate">
+      <div class="cheer" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="spine" aria-hidden="true"></div>
+      <svg class="lift" viewBox="0 0 44 30" aria-hidden="true"><g class="drone" style="color:var(--yes)"><use href="#drone" x="6" y="2" width="32" height="14"/></g><path d="M8 27h28" stroke="#c99a4a" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/></svg>
+      <div class="vhead">
+        <div class="plate" aria-hidden="true"><svg width="40" height="40"><use href="#g-yes"/></svg></div>
+        <div>
+          <div class="word">Permitted</div>
+          <div class="verdict v-yes"><b>Yes, up to 400 ft.</b><span>Fly above the field at the south end of the main day-use lot. Federal airspace rules still apply.</span></div>
+        </div>
+      </div>
+      <div class="tape" aria-label="Ceiling 400 feet">
+        <div class="bar"></div><b>400 FT</b>
+        <small><span>0</span><span>100</span><span>200</span><span>300</span><span>400</span></small>
+      </div>
+      <h2><span class="u">Seacliff State Beach drone field</span><span class="own">Landowner: California State Parks</span></h2>
+      <div class="caution">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.2c4 7 7.6 13.6 11 20.6H3c3.4-7 7-13.6 11-20.6z" fill="#7f5300"/><path d="M14 10.5v6.6" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="14" cy="20.5" r="1.7" fill="#fff"/></svg>
+        <div><b>Can close on the day</b>A State Park Peace Officer can close the field. If staff or a sign says closed, it's closed.</div>
+      </div>
+      <dl class="v-src">
+        <dt>Source</dt><dd><a href="#">Santa Cruz District Superintendent Order 715-001-17</a></dd>
+        <dt>Checked</dt><dd>29 Oct 2026 <span class="age">· 37 days ago · page unchanged 24 Nov</span></dd>
+      </dl>
+    </section>
+    <p class="note">Good spot. Have a good flight, and check TFRs on the day.</p>
+  </div>
+</section>
+
+<!-- C · Not verified -->
+<section class="col" aria-label="Not verified verdict">
+  <p class="label">C · Not verified · never reads as allowed</p>
+  <div class="phone pad">
+    <section class="vcard v-unk">
+      <div class="spine" aria-hidden="true"></div>
+      <div class="vhead">
+        <div class="plate" aria-hidden="true"><svg width="40" height="40"><use href="#g-unk"/></svg><span class="flag">OFF</span></div>
+        <div>
+          <div class="word">Not verified <span class="tag">TREAT AS NO</span></div>
+          <div class="verdict v-unk"><b>Not verified. Don't launch yet.</b><span>We haven't found a rule we can stand behind for this park. That's not permission. Ask the landowner (below) or read the posted signs.</span></div>
+        </div>
+      </div>
+      <h2><span class="u">Rinconada Park</span><span class="own">Landowner: City of Palo Alto</span></h2>
+      <p class="safety">Not verified never means allowed.</p>
+      <dl class="v-src">
+        <dt>Source</dt><dd>No verified rule on file · owner City of Palo Alto</dd>
+        <dt>Looked</dt><dd>No drone rule found yet</dd>
+      </dl>
+    </section>
+    <div class="actions"><button>Ask the landowner</button><button>Find a yes nearby</button></div>
+  </div>
+</section>
+
+<!-- D · Where you can fly -->
+<section class="col" aria-label="Where you can fly">
+  <p class="label">D · Where you can fly</p>
+  <div class="phone pad" style="padding-top:0">
+    <svg class="scene" viewBox="0 0 360 110" aria-hidden="true" style="margin:0 -14px 10px;width:calc(100% + 28px)">
+      <rect width="360" height="110" fill="#f6efe1"/>
+      <path d="M0 86h360" stroke="#c9d4d0" stroke-width="20"/>
+      <path d="M0 80c40-30 70-44 110-30s60-26 100-20 70 20 150 6v40H0z" fill="#ece2cd" stroke="#5b4a3a" stroke-width="1.5"/>
+      <path d="M0 92c50-18 90-22 140-10s90-16 140-6 60 4 80 0" fill="none" stroke="#5b4a3a" stroke-width="1.5"/>
+      <g stroke="#5b4a3a" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M262 78v-16"/><path d="M262 64c-14 0-20-8-16-14 2-6 10-6 14-4 2-6 12-8 16-2 8-2 14 6 10 12-2 6-12 8-24 8z" fill="#f6efe1"/></g>
+      <g fill="#c99a4a"><circle cx="70" cy="96" r="2.4"/><circle cx="82" cy="99" r="2"/><circle cx="96" cy="95" r="2.4"/><circle cx="150" cy="98" r="2"/></g>
+      <path d="M190 34l8-8 8 8" stroke="#2d6534" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M198 40v18" stroke="#2d6534" stroke-width="1.5" stroke-dasharray="2 3"/>
+    </svg>
+    <h3 class="trail" style="margin-top:4px"><svg width="22" height="22" aria-hidden="true"><use href="#i-boot"/></svg>Where you can fly</h3>
+    <p class="from">Nearest to <b>your spot</b> (Stanford, 37.43, −122.17). 13 places checked so far, each with its source.</p>
+    <ul class="spots" id="intro-spots">
+      <li>
+        <div class="arrow"><svg width="62" height="36" aria-hidden="true"><use href="#i-arrow"/></svg><b>27 mi</b></div>
+        <div class="bear"><svg width="12" height="12" style="transform:rotate(-42deg)" aria-hidden="true"><use href="#i-needle"/></svg>NW</div>
+        <div class="badge"><svg width="14" height="14" viewBox="0 0 40 40" aria-hidden="true"><path d="M9.5 21.5c3 2.4 5.3 5 7.4 8.1 3.6-7.2 8.2-13.4 13.8-19.3" fill="none" stroke="#2d6534" stroke-width="7" stroke-linecap="round"/></svg>Open</div>
+        <div class="nm">Fort Funston UAS area</div>
+        <div class="req">Only when no hang gliders are flying</div>
+        <div class="src">GGNRA Compendium 2025 · checked 29 Oct</div>
+        <a class="dir" href="#">Go</a>
+      </li>
+      <li>
+        <div class="arrow"><svg width="62" height="36" aria-hidden="true"><use href="#i-arrow"/></svg><b>35 mi</b></div>
+        <div class="bear"><svg width="12" height="12" style="transform:rotate(156deg)" aria-hidden="true"><use href="#i-needle"/></svg>SE</div>
+        <div class="badge"><svg width="14" height="14" viewBox="0 0 40 40" aria-hidden="true"><path d="M9.5 21.5c3 2.4 5.3 5 7.4 8.1 3.6-7.2 8.2-13.4 13.8-19.3" fill="none" stroke="#2d6534" stroke-width="7" stroke-linecap="round"/></svg>Open</div>
+        <div class="nm">Seacliff State Beach field</div>
+        <div class="req">South end of the main day-use lot</div>
+        <div class="src">Order 715-001-17 · checked 29 Oct</div>
+        <a class="dir" href="#">Go</a>
+      </li>
+    </ul>
+    <p class="foot">Distances are straight-line from your spot. <a href="#" id="btn-finder">See all 13 places</a></p>
+  </div>
+</section>
+
+<!-- E · Permit needed (layout sample) -->
+<section class="col" aria-label="Permit needed verdict">
+  <p class="label">E · Permit needed (layout sample)</p>
+  <div class="phone pad">
+    <section class="vcard v-cond">
+      <div class="spine" aria-hidden="true"></div>
+      <div class="vhead">
+        <div class="plate" aria-hidden="true"><svg width="40" height="40"><use href="#g-cond"/></svg></div>
+        <div>
+          <div class="word">Permit needed</div>
+          <div class="verdict v-cond"><b>Only with permission, then up to 400 ft.</b><span>Get the permit first, then carry it with you. No permit, no launch.</span></div>
+        </div>
+      </div>
+      <h2><span class="u">Sample regional park</span><span class="own">Landowner: sample district (placeholder copy)</span></h2>
+      <dl class="v-src">
+        <dt>Source</dt><dd><a href="#">District ordinance (sample citation)</a></dd>
+        <dt>Checked</dt><dd>12 Aug 2026 <span class="age">· 115 days ago</span> <span class="tag" style="background:var(--cond)">RE-CHECK DUE</span></dd>
+      </dl>
+    </section>
+    <div class="actions"><button>How to get the permit</button><button>Find a yes nearby</button></div>
+  </div>
+</section>
+
+<!-- F · Legend -->
+<section class="col" aria-label="Legend">
+  <p class="label">F · Legend · glyph + word + texture</p>
+  <div class="legend" id="layers">
+    <h3>How to read the map</h3>
+    <div class="lg"><svg class="sw" viewBox="0 0 44 30"><rect width="44" height="30" fill="url(#hatch)"/></svg><div class="mini" style="background:var(--no)"><svg width="22" height="22"><use href="#g-no"/></svg></div><div><b>Prohibited</b><span>Hatched. Can't take off or land.</span></div></div>
+    <div class="lg"><svg class="sw" viewBox="0 0 44 30"><rect width="44" height="30" fill="url(#dash)"/></svg><div class="mini" style="background:var(--cond)"><svg width="22" height="22"><use href="#g-cond"/></svg></div><div><b>Permit needed</b><span>Dashed. Only with a permit or membership.</span></div></div>
+    <div class="lg"><svg class="sw" viewBox="0 0 44 30"><rect width="44" height="30" fill="url(#stipple)"/></svg><div class="mini" style="background:var(--unk)"><svg width="22" height="22"><use href="#g-unk"/></svg></div><div><b>Not verified</b><span>Dotted. Treat as a no.</span></div></div>
+    <div class="lg"><svg class="sw" viewBox="0 0 44 30"><rect width="44" height="30" fill="#2d6534"/></svg><div class="mini" style="background:var(--yes)"><svg width="22" height="22"><use href="#g-yes"/></svg></div><div><b>Permitted</b><span>Solid. The only solid colour on the map.</span></div></div>
+    <p class="ver">Tap <b>Sun</b> on the map for white cards and full-strength textures in bright light.</p>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+  var root=document.documentElement, b=document.getElementById('btn-sun');
+  function set(on){ if(on) root.setAttribute('data-sun',''); else root.removeAttribute('data-sun'); b.setAttribute('aria-pressed', on?'true':'false'); }
+  var saved=false; try{ saved=localStorage.getItem('sun')==='1'; }catch(e){}
+  set(saved);
+  b.addEventListener('click',function(){ var on=!root.hasAttribute('data-sun'); set(on); try{ localStorage.setItem('sun', on?'1':'0'); }catch(e){} });
+})();
+</script>
+</body>
+</html>
