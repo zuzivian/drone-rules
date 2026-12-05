@@ -1,12 +1,12 @@
 {
  "cpad_norcal.geojson.gz": {
-  "status": "updated",
+  "status": "unchanged",
   "old": 80145,
   "new": 80145,
   "bytes": 54829508
  },
  "faa_uasfm_norcal.geojson.gz": {
-  "status": "unchanged",
+  "status": "updated",
   "old": 16672,
   "new": 16672,
   "bytes": 6546533
@@ -19,7 +19,7 @@
  },
  "osm_norcal_airports.json.gz": {
   "status": "error-optional",
-  "error": "overpass: overpass-api.de: <urlopen error [Errno 101] Network is unreachable> | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 colu",
+  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
   "old": 0
  },
  "counties_norcal.geojson.gz": {
@@ -45,5 +45,58 @@
   "old": 58,
   "new": 58,
   "bytes": 1117
+ },
+ "blm_nlcs_norcal.geojson": {
+  "status": "unchanged",
+  "old": 1,
+  "new": 1,
+  "bytes": 5286
+ },
+ "cpad_socal.geojson.gz": {
+  "status": "updated",
+  "old": 0,
+  "new": 82628,
+  "bytes": 46932402
+ },
+ "faa_uasfm_socal.geojson.gz": {
+  "status": "updated",
+  "old": 0,
+  "new": 16015,
+  "bytes": 6283855
+ },
+ "faa_nsufr_socal.geojson": {
+  "status": "updated",
+  "old": 0,
+  "new": 136,
+  "bytes": 1590421
+ },
+ "osm_socal_airports.json.gz": {
+  "status": "error-optional",
+  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
+  "old": 0
+ },
+ "counties_socal.geojson.gz": {
+  "status": "updated",
+  "old": 0,
+  "new": 10,
+  "bytes": 754530
+ },
+ "faa_airports_socal.geojson": {
+  "status": "updated",
+  "old": 0,
+  "new": 486,
+  "bytes": 283059
+ },
+ "wilderness_socal.geojson.gz": {
+  "status": "updated",
+  "old": 0,
+  "new": 141,
+  "bytes": 31679343
+ },
+ "blm_nlcs_socal.geojson": {
+  "status": "updated",
+  "old": 0,
+  "new": 1,
+  "bytes": 5286
  }
 }
