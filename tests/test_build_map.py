@@ -573,9 +573,13 @@ class SocalWave1Test(unittest.TestCase):
         bad = [rid for rid, r in self.rows.items() if r["takeoff_landing"] in ("Prohibited", "Permit needed", "Permitted")
                and not re.match(r"https?://", r["source_url"] or r["quote_url"] or "")]
         self.assertEqual(bad, [])
-        for rid in ("mwd-dvl-skinner", "mwd-socal", "glendale-parks"):
-            self.assertEqual(self.rows[rid]["takeoff_landing"], "Not verified", rid)
-            self.assertTrue(self.rows[rid]["flags"].startswith("Document link redacted in relay; re-fetch."), rid)
+        # The three relay-redacted sources were restored with their full official URLs: researched answers stand.
+        expect = {"mwd-dvl-skinner": "Prohibited", "mwd-socal": "Not verified", "glendale-parks": "Permit needed"}
+        for rid, st in expect.items():
+            self.assertEqual(self.rows[rid]["takeoff_landing"], st, rid)
+            self.assertNotIn("redacted", self.rows[rid]["flags"], rid)
+        self.assertEqual(self.rows["mwd-dvl-skinner"]["confidence"], "medium")
+        self.assertIn("2003", self.rows["mwd-dvl-skinner"]["flags"])
 
     def test_wave2_review(self):
         self.assertNotIn("sd-mission-bay-rc-field", self.rows)  # a club field needs coordinates, not all of Mission Bay Park
