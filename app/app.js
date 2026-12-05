@@ -9,7 +9,9 @@ const EDGE_M = 40;        // warn when this close to a boundary (or GPS accuracy
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const dash = s => (s || "Not verified").replace(/ /g, "-");
-const COLOR = { "Prohibited":"#d92d20", "Permit needed":"#f79009", "Permitted":"#12b76a", "Not verified":"#667085" };
+// Colours come from the CSS tokens in app.css (:root), never literals here: tok("--no") etc.
+const tok = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COLOR = { "Prohibited":tok("--no"), "Permit needed":tok("--cond"), "Permitted":tok("--yes"), "Not verified":tok("--unk") };
 const store = { get:(k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
                 set:(k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let pilot = store.get("pilot", "rec");
@@ -80,7 +82,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, clas
 
 // zeroLayer: FAA 0 ft cells, always shown (they make the answer "No"); airLayer: the other ceilings, behind the ✈︎ button.
 const zeroLayer = L.layerGroup().addTo(map), airLayer = L.layerGroup(), airLabels = L.layerGroup(), areaLayer = L.layerGroup().addTo(map), overLayer = L.layerGroup();
-const ceilStyle = c => c === 0 ? ["#7a271a", .30] : c <= 100 ? ["#e04f16", .22] : c <= 300 ? ["#fdb022", .18] : ["#fde272", .10];
+const ceilStyle = c => c === 0 ? [tok("--ceil-0"), .30] : c <= 100 ? [tok("--ceil-100"), .22] : c <= 300 ? [tok("--ceil-300"), .18] : [tok("--ceil-400"), .10];
 function restrictsOverRule(r) { return r && ["Prohibited", "Permit needed"].includes(r.overflight); }
 const toLL = rings => rings.map(r => r.map(([x, y]) => [y, x]));
 
@@ -111,13 +113,13 @@ function addTile(t) {
     L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false, color:COLOR[st], weight: st === "Not verified" ? 1 : 1.5,
       dashArray: st === "Not verified" ? "4 4" : null, fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .06 : .25 }).addTo(areaLayer);
     if (restrictsOverRule(MAP.rules[a.rule])) L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false,
-      color:"#6927da", weight:2.5, dashArray:"1 6", lineCap:"round", fill:false }).addTo(overLayer);
+      color:tok("--nsufr"), weight:2.5, dashArray:"1 6", lineCap:"round", fill:false }).addTo(overLayer);
   });
   for (const c of t.faa) {
     MAP.faa.push(c);
     const [x1, y1, x2, y2, ceil] = c, [col, op] = ceilStyle(ceil);
-    if (ceil === 0) L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#b42318", weight:.6, opacity:.5, fillColor:col, fillOpacity:.2 }).addTo(zeroLayer);
-    else L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:"#dc6803", weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
+    if (ceil === 0) L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:tok("--ceil-edge-0"), weight:.6, opacity:.5, fillColor:col, fillOpacity:.2 }).addTo(zeroLayer);
+    else L.rectangle([[y1, x1], [y2, x2]], { renderer:canvas, interactive:false, color:tok("--ceil-edge"), weight:.5, opacity:.45, fillColor:col, fillOpacity:op }).addTo(airLayer);
   }
 }
 // Big areas (national forests, big parks) are stored once in tiles/s/<id>.json; a tile lists the ones it touches.
@@ -171,8 +173,8 @@ map.on("moveend", () => { syncView(); syncLabels(); }); syncAir(); syncView();
 
 // Federal cautions: hard no-fly polygons (national security) and event TFR circles (stadium).
 (MAP.cautions || []).forEach(c => c.outer
-  ? L.polygon(toLL([...c.outer, ...c.inner]), { renderer:canvas, color:"#6927da", weight:2, fillColor:"#6927da", fillOpacity:.22, interactive:false }).addTo(map)
-  : L.circle([c.lat, c.lon], { renderer:canvas, radius:c.radius_m, color:"#7a5af8", weight:1.5, dashArray:"6 4", fill:false, interactive:false }).addTo(map));
+  ? L.polygon(toLL([...c.outer, ...c.inner]), { renderer:canvas, color:tok("--nsufr"), weight:2, fillColor:tok("--nsufr"), fillOpacity:.22, interactive:false }).addTo(map)
+  : L.circle([c.lat, c.lon], { renderer:canvas, radius:c.radius_m, color:tok("--event"), weight:1.5, dashArray:"6 4", fill:false, interactive:false }).addTo(map));
 
 const syncOver = () => { const on = store.get("over", false); on ? overLayer.addTo(map) : overLayer.remove(); $("#btn-over").classList.toggle("on", on); };
 
@@ -195,7 +197,7 @@ async function loadTfrs() {
     tfrFetchedAt = new Date(j.fetched); tfrArea = j.area || null;
     liveTfrs = j.tfrs.map(t => ({ ...t, severity:"no", name:`Active TFR: ${t.name}`, detail:`${t.detail} (FAA NOTAM ${t.notam}).`, source_url:`https://tfr.faa.gov/` }));
     tfrLayer.clearLayers();
-    liveTfrs.forEach(c => L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:"#c11574", weight:2, dashArray:"3 3", fillColor:"#c11574", fillOpacity:.15, interactive:false }).addTo(tfrLayer));
+    liveTfrs.forEach(c => L.polygon([...c.outer, ...c.inner].map(r => r.map(([x, y]) => [y, x])), { color:tok("--tfr"), weight:2, dashArray:"3 3", fillColor:tok("--tfr"), fillOpacity:.15, interactive:false }).addTo(tfrLayer));
     tfrStatus = `checked ${new Date(j.fetched).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}`;
   } catch (e) { tfrStatus = "couldn't check live TFRs right now"; }
   refresh();
@@ -413,8 +415,8 @@ function checkNow(lat, lon, how, acc) {
   last = { lat, lon, top, r, st, cell, how, cautions, permission, acc };
 
   if (pin) pin.remove(); if (accCircle) accCircle.remove();
-  pin = L.circleMarker([lat, lon], { radius:8, color:"#fff", weight:3, fillColor:"#1849a9", fillOpacity:1 }).addTo(map);
-  if (acc) accCircle = L.circle([lat, lon], { radius:acc, color:"#1849a9", weight:1, fillOpacity:.08, interactive:false }).addTo(map);
+  pin = L.circleMarker([lat, lon], { radius:8, color:tok("--white"), weight:3, fillColor:tok("--ink"), fillOpacity:1 }).addTo(map);
+  if (acc) accCircle = L.circle([lat, lon], { radius:acc, color:tok("--ink"), weight:1, fillOpacity:.08, interactive:false }).addTo(map);
 
   // Near a boundary? Warn if any nearby area with a different answer is within the threshold.
   const thr = Math.max(EDGE_M, acc || 0);
