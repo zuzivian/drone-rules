@@ -915,7 +915,7 @@ def main(argv=None):
     (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND)
     # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
     (ROOT / "api" / "_area.json").write_text(json.dumps(tfr_area) + "\n")
-    region_copy(reg)
+    region_copy(reg, page_stats(cpad_feats, rules, areas, auto, reg))
     # Bump the service worker cache version whenever any shipped file changes, so phones pick up new rules.
     import hashlib
     sw = ROOT / "app" / "sw.js"
@@ -1062,12 +1062,32 @@ def coverage_stats(cpad_feats, rules, areas, auto):
             "agencies_with_researched_rule": len(researched)}
 
 
-def region_copy(reg):
-    """Region name in the static pages, between <!--region-->...<!--/region--> markers (the app reads MAP.meta.region)."""
+def page_stats(cpad_feats, rules, areas, auto, reg):
+    """Numbers the About page quotes (between <!--stat:NAME-->...<!--/stat--> markers), so its copy never goes stale."""
+    cov = coverage_stats(cpad_feats, rules, areas, auto)
+    used = {a["rule"] for a in areas}
+    dates = sorted(r["verified_on"] for k, r in rules.items() if k in used and r.get("verified_on") and r.get("auto") != "yes")
+    fmt = lambda d: dt_date(d).strftime("%B %-d, %Y") if d else ""
+    return {"researched_pct": f"{cov['acres_with_researched_rule_pct']:g}%", "definite_pct": f"{cov['acres_with_definite_cited_rule_pct']:g}%",
+            "agencies": f"{cov['agencies_with_researched_rule']:,}", "counties": str(len(reg["counties"])),
+            "wilderness": str(sum(1 for a in areas if a["kind"] == "wilderness")),
+            "first_checked": fmt(dates[0] if dates else ""), "last_checked": fmt(dates[-1] if dates else "")}
+
+
+def dt_date(s):
+    import datetime
+    return datetime.date.fromisoformat(s)
+
+
+def region_copy(reg, stats=None):
+    """Region name in the static pages, between <!--region-->...<!--/region--> markers (the app reads MAP.meta.region),
+    and the About page's coverage numbers (<!--stat:NAME-->...<!--/stat-->)."""
     for name in ("index.html", "about.html"):
         p = ROOT / "app" / name
         s = p.read_text()
         s2 = re.sub(r"<!--region-->.*?<!--/region-->", f"<!--region-->{reg['label']}<!--/region-->", s)
+        for k, v in (stats or {}).items():
+            s2 = re.sub(rf"<!--stat:{k}-->.*?<!--/stat-->", lambda m, k=k, v=v: f"<!--stat:{k}-->{v}<!--/stat-->", s2)
         s2 = re.sub(r"<!--region-long-->.*?<!--/region-long-->", f"<!--region-long-->{reg['long']}<!--/region-long-->", s2)
         s2 = re.sub(r"(<title>Can I launch here\? ).*?( drone rules map)", lambda m: m.group(1) + reg["label"] + m.group(2), s2)
         if s2 != s:

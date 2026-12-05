@@ -10,6 +10,7 @@ import gzip
 import importlib.util
 import json
 import pathlib
+import re
 import shutil
 import tempfile
 import unittest
@@ -429,6 +430,19 @@ class NlcsBoundaryTest(unittest.TestCase):
         spec.loader.exec_module(wk)
         self.assertEqual(set(wk.NLCS_NAMES), set(bm.NLCS_UNITS))
         self.assertIn("blm_nlcs_norcal.geojson", wk.region_sources("norcal"))
+
+
+class AboutStatsTest(unittest.TestCase):
+    def test_about_page_numbers_come_from_the_build(self):
+        fx = Fixture().build()
+        html = (fx.dir / "app" / "about.html").read_text()
+        got = dict(re.findall(r"<!--stat:([a-z_]+)-->(.*?)<!--/stat-->", html))
+        for k in ("researched_pct", "definite_pct", "agencies", "counties", "wilderness", "first_checked", "last_checked"):
+            self.assertIn(k, got)
+        self.assertEqual(got["counties"], "2")
+        self.assertEqual(got["researched_pct"], f"{fx.sizes['acres_with_researched_rule_pct']:g}%")
+        self.assertEqual(got["definite_pct"], f"{fx.sizes['acres_with_definite_cited_rule_pct']:g}%")
+        self.assertEqual(got["wilderness"], str(fx.sizes["wilderness_areas"]))
 
 
 class FreshnessTest(unittest.TestCase):

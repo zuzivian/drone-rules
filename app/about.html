@@ -18,8 +18,8 @@
 <main>
   <p><a href="./">← Back to the map</a></p>
   <h1>About this beta</h1>
-  <p class="muted">A free tool for drone pilots in <!--region-long-->the 48 Northern California counties<!--/region-long-->: can I take off or land here, and where is the nearest place I can? Built by Nat Wong (Stanford GSB). Data checked October 29 to 31, 2026. Landowners we haven't researched yet show as Not verified, with the owner's name.</p>
-  <p class="muted"><b>Coverage:</b> park and open-space boundaries (CPAD), FAA airspace, national security no-fly areas and designated federal Wilderness are mapped for every covered county. Landowner rules were researched by hand for the nine Bay Area counties, plus agency-wide rules where we cite them. Elsewhere most public land shows as Not verified with the owner's name: that never means it is allowed. In designated Wilderness, takeoff and landing is a "No" (the Wilderness Act bars landing aircraft there).</p>
+  <p class="muted">A free tool for drone pilots in <!--region-long-->the 48 Northern California counties<!--/region-long-->: can I take off or land here, and where is the nearest place I can? Built by Nat Wong (Stanford GSB). Rules checked <!--stat:first_checked-->October 29, 2026<!--/stat--> to <!--stat:last_checked-->December 4, 2026<!--/stat-->. Landowners we haven't researched yet show as Not verified, with the owner's name.</p>
+  <p class="muted"><b>Coverage:</b> park and open-space boundaries (CPAD), FAA airspace, national security no-fly areas and <!--stat:wilderness-->78<!--/stat--> designated federal Wilderness areas are mapped across all <!--stat:counties-->48<!--/stat--> counties. We have read a landowner rule for <!--stat:researched_pct-->97.6%<!--/stat--> of the public land acreage, from <!--stat:agencies-->177<!--/stat--> agencies. For <!--stat:definite_pct-->77.8%<!--/stat-->, that rule gives a definite answer (No, Permit needed or Yes); the rest is Not verified. Not verified never means it is allowed.</p>
 
   <h2>How to read an answer</h2>
   <div class="card"><ul>
@@ -32,6 +32,19 @@
   <p><b>Flying over:</b> some rules (Midpen, Stanford, East Bay Regional Parks, the national parks) also ban flying over the land, not just taking off. We list those within 400 m of your spot, and the "Over" button shows them on the map. Menlo Park's rule covers takeoff and landing only.</p>
   <p><b>"I have permission":</b> for private land or a permit, you can tell the app you have the landowner's permission. It then answers on airspace and federal rules. That's based on what you tell us, not a rule we verified, and it resets when you move.</p>
   <p>We only show something as allowed if we have a citation, high or medium confidence, a check within the last 180 days, and no seasonal closure. Takeoff and landing are shown separately from flying over a place, because many local rules only cover the ground.</p></div>
+
+  <h2>Coverage and method</h2>
+  <div class="card">
+    <p><b>What is fact and what is our judgement.</b> The facts come from the sources: park boundaries and owners (CPAD), airspace (FAA), and the text of each rule, which we quote word for word with a link and the date we read it. Our judgements are how we turn that text into an answer, and we label them:</p>
+    <ul>
+      <li><b>Reading the rule:</b> for example, "prohibited without a permit" becomes Permit needed, and a code that bans "model airplanes" is read as covering drones (the entry says so).</li>
+      <li><b>Matching rules to land:</b> we tie each rule to the owner and park names in CPAD. Where CPAD has no unit for an area (Alabama Hills), we use the agency's official boundary.</li>
+      <li><b>The managing agency's rule:</b> when another agency runs the land (CPAD lists the manager), we can apply that agency's rule. We only do this when it gives a No or Permit needed, never a Yes. If the owner has its own researched rule, the manager's rule must come from an order, regulation or code, and the owner's rule must be Not verified. The answer says "Rule of the managing agency (…)".</li>
+      <li><b>Confidence:</b> each rule is rated high, medium or low. A low-confidence rule is shown as Not verified.</li>
+    </ul>
+    <p><b>How an answer is decided.</b> Federal restrictions come first: a TFR, a national security area or 0 ft controlled airspace is a No whatever the landowner says. Then, of every area your spot is in, the strictest landowner answer applies, with Not verified counting as stricter than Permit needed or Yes. Designated Wilderness is its own area with a No for takeoff and landing (Wilderness Act). If your spot is inside a designated launch site (an explicit exception within a bigger park, such as Fort Funston), that site's own rule decides.</p>
+    <p><b>Staying current.</b> An answer only stays definite for 180 days after its source was last read by a person, or confirmed by the weekly automated check that the quoted text is still on the page. After that it shows as Not verified until someone re-checks it. The weekly report lists rules that are due 45 days ahead.</p>
+  </div>
 
   <h2>Sources</h2>
   <div class="card"><ul>
