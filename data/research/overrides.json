@@ -342,26 +342,23 @@
   },
   "mwd-dvl-skinner": {
    "set": {
-    "takeoff_landing": "Not verified",
-    "source_url": "https://www.mwdh2o.com/",
-    "flags_prefix": "Document link redacted in relay; re-fetch. Until then this row is Not verified (no source, no row: an unlinked document can't carry a Prohibited or Permit needed answer). "
+    "source_url": "http://bda.mwdh2o.com/Board%20Archives/2003/06-June/Letter/003929881.pdf",
+    "confidence": "medium",
+    "flags_prefix": "Source is the recreation-area rules adopted by the MWD Board on June 10, 2003 (Attachment 1 of the board letter); a later amendment was not checked. "
    },
-   "why": "source is not a URL (the relay shortened the board-document id): kept Not verified with MWD's home page as the source until the document is re-fetched"
+   "why": "source restored (full board-archive URL; Nat approved document ids in official URLs). The quote is the adopted Diamond Valley Lake and Lake Skinner Recreation Area Rules and Regulations, not just a board action, so the researched Prohibited stands at medium confidence with the 2003 date in flags"
   },
   "mwd-socal": {
    "set": {
-    "source_url": "https://www.mwdh2o.com/",
-    "flags_prefix": "Document link redacted in relay; re-fetch. Until then this row is Not verified (no source, no row: an unlinked document can't carry a Prohibited or Permit needed answer). "
+    "source_url": "http://bda.mwdh2o.com/Board%20Archives/2003/06-June/Letter/003929881.pdf"
    },
-   "why": "source is not a URL (relay-shortened document id); already Not verified"
+   "why": "source restored (full board-archive URL); researched answer Not verified"
   },
   "glendale-parks": {
    "set": {
-    "takeoff_landing": "Not verified",
-    "source_url": "https://www.glendaleca.gov/",
-    "flags_prefix": "Document link redacted in relay; re-fetch. Until then this row is Not verified (no source, no row: an unlinked document can't carry a Prohibited or Permit needed answer). "
+    "source_url": "https://www.glendaleca.gov/home/showpublisheddocument/29175/638017865408330000"
    },
-   "why": "source is not a URL (relay-shortened document id): Not verified with the city's home page as the source until re-fetched"
+   "why": "source restored (full published-document URL; Nat approved document ids in official URLs); researched answer Permit needed"
   },
   "county-riverside-filming": {
    "set": {
