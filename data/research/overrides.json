@@ -217,7 +217,70 @@
     "agency_match": "*"
    },
    "why": "CPAD lists the unit 'Deer Creek Hills' under California Department of Parks and Recreation and Mother Lode Land Trust, not Sacramento Valley Conservancy (the operator per the row); '*' matches every holder of the unit. Not verified, so no answer changes"
+  },
+  "sp-sonoma-mendocino-coast-district-v4": {
+   "drop_units": [
+    "Sonoma Coast State Park",
+    "Armstrong Redwoods State Natural Reserve"
+   ],
+   "rename_units": {
+    "Point Cabrillo Light Station State Historic Park": "Point Cabrillo Light Station"
+   },
+   "why": "replaces sp-sonoma-mendocino-coast-district-v3 (retired); same CPAD rename; Sonoma Coast and Armstrong Redwoods stay on their Bay rows (same answer, Prohibited)"
+  },
+  "sp-santa-cruz-district-v2": {
+   "drop_units": [
+    "Castle Rock State Park",
+    "Portola Redwoods State Park",
+    "Big Basin Redwoods State Park",
+    "Montara State Beach",
+    "Half Moon Bay State Beach",
+    "San Gregorio State Beach",
+    "Pomponio State Beach",
+    "Pescadero State Beach",
+    "Butano State Park",
+    "Año Nuevo State Park"
+   ],
+   "rename_units": {
+    "Castro Adobe State Park": "Rancho San Andrés Castro Adobe"
+   },
+   "set": {
+    "takeoff_landing": "Not verified",
+    "overflight": "Not verified",
+    "confidence": "low",
+    "flags": "Reviewer (2026-12-04): the quoted line is from the district's Special Event Guidelines, so it governs special events, not recreational takeoff and landing in general; District Order No. 715-001-17 was not read (secondary sources only). Not verified until the order or a unit notice is read. Replaces sp-santa-cruz-district; adds Thornton State Beach; agency_match changed to '*' per wave-2+ convention (v1 used the full agency name). Thornton SB unit page carries no drone notice in the 2026-12-04 crawl and the park is currently closed to the general public, but its unit page lists the Santa Cruz District contact (831) 335-6318 and the district-wide Guidelines ban applies. Order No. 715-001-17 text not located on parks.ca.gov; ban corroborated on parks.ca.gov unit pages for Henry Cowell Redwoods SP and Half Moon Bay SB ('closed to the use of Model Aircraft, Unmanned Aircraft Systems (UAS), and Gliders in flight'); Seacliff SB exception confirmed on its parks.ca.gov page (see sp-seacliff-state-beach row); Sunset SB exception reported by secondary sources only, unconfirmed; CPAD UNIT_NAME 'Thornton State Beach' confirmed.",
+    "jurisdiction_type": "State park (district special-event guidelines; district order not read)"
+   },
+   "why": "replaces sp-santa-cruz-district (retired, same quote, was Prohibited). Reviewer flag: a special-event guideline is not a district-wide rule for recreational use, so Not verified, never shown as allowed. Units with their own Bay rows keep them (same drop list as v1); CPAD rename for Castro Adobe as v1"
+  },
+  "sp-capital-district-v2": {
+   "rename_units": {
+    "California State Indian Museum": "State Indian Museum State Historic Park"
+   },
+   "set": {
+    "agency_match": "California Department of Parks and Recreation"
+   },
+   "why": "replaces sp-capital-district (retired); CPAD rename as v1. Not verified, so kept to State Parks' own holdings (as sp-gold-fields-district-v2): with '*' it would replace other holders' rules, e.g. the West Sacramento piece of the California Indian Heritage Center"
+  },
+  "hoopa-valley-tribe": {
+   "set": {
+    "flags": "Tribal code not found to address UAS: the index of 80 tribal titles and codes was read 2026-12-04 and no title names drones, UAS or model aircraft; Title 15 (Conservation) could not be fetched and was not read in full. Contact the Tribe before flying. CPAD agency 'Hoopa Valley Tribe' and unit 'Hupa Mountain' confirmed.",
+    "quote": ""
+   },
+   "why": "reviewer flag: neutral wording, no assumption about tribal jurisdiction; the research quote was the Tribe's mission statement, not a rule, so it is not shown as the rule's quote"
+  },
+  "srcsd-bufferlands": {
+   "rename_units": {
+    "Bufferlands": "Sacramento Regional County Sanitation District"
+   },
+   "why": "CPAD unit name for the Bufferlands holding (1,908 acres, Sacramento County)"
+  },
+  "city-santa-cruz-parks-v2": {
+   "set": {
+    "quote": ""
+   },
+   "why": "the code was read through stateslaws.com, a third-party copy (the official host returned 403), which the brief excludes as a mirror; kept as Not verified (no rule found) with that noted. The research quote was an unrelated alcohol clause, so it is not shown as the rule's quote"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions."
 }
