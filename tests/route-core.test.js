@@ -831,10 +831,13 @@ test("U45 wave 4: v3/v2 rows replace v2/v1; UC is still unit-scoped; Forest Serv
                     "sp-sonoma-mendocino-coast-district-v3", "sp-north-coast-redwoods-district-v3", "sp-diablo-range-district-v2", "sp-monterey-district-v3"])
     assert.ok(!SHEET[id], `${id} retired`);
   const units = id => SHEET[id].unit_match.split("|").map(s => s.trim()).filter(Boolean);
-  const uc = SHEET["uc-nature-reserves-norcal-v2"];
+  // SoCal wave 1: v3 replaces v2 (same UCOP policy, adds the SoCal NRS units and Eagle Lake); still named units only.
+  assert.ok(!SHEET["uc-nature-reserves-norcal-v2"], "uc v2 retired");
+  const uc = SHEET["uc-nature-reserves-norcal-v3"];
   assert.equal(uc.takeoff_landing, "Permit needed");
-  assert.equal(units("uc-nature-reserves-norcal-v2").length, 9, "the 9 named NRS units, not all UC land");
-  assert.ok(!units("uc-nature-reserves-norcal-v2").includes("Sierra Foothill Research & Extension Center"));
+  assert.equal(units("uc-nature-reserves-norcal-v3").length, 28, "the 28 named NRS units, not all UC land");
+  for (const u of ["Merced Vernal Pools and Grassland Reserve", "Hastings Natural History Reserve"]) assert.ok(units("uc-nature-reserves-norcal-v3").includes(u), u);
+  assert.ok(!units("uc-nature-reserves-norcal-v3").includes("Sierra Foothill Research & Extension Center"));
   assert.ok(units("sp-diablo-range-district-v3").includes("Delta Meadows Park Property"));
   assert.ok(units("sp-monterey-district-v4").includes("Fort Ord Dunes State Park"));
   // NCRD: the district text bans drones "without permission and an approved permit" -> Permit needed (a permit path exists).

@@ -23,15 +23,15 @@
  "shapes": 66,
  "shapes_total_kb": 2668,
  "shape_max_kb": 292,
- "index_kb": 409,
+ "index_kb": 416,
  "search": [
   "search.json"
  ],
  "search_entries": 8800,
  "areas_by_status": {
-  "Not verified": 32803,
+  "Not verified": 32802,
   "Prohibited": 14643,
-  "Permit needed": 7186,
+  "Permit needed": 7187,
   "Permitted": 25688
  },
  "nlcs_holdings": 14,
@@ -39,5 +39,5 @@
  "cpad_acres": 31021246,
  "acres_with_researched_rule_pct": 97.7,
  "acres_with_definite_cited_rule_pct": 77.8,
- "agencies_with_researched_rule": 185
+ "agencies_with_researched_rule": 186
 }

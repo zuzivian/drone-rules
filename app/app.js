@@ -260,7 +260,9 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
   const mgrReq = r && r.derived_from ? `${ownNv}the managing agency (${esc(r.managed_by)}) requires permission. `.replace(/^t/, "T") : "";
   if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, mgrReq + esc(req) + ev + night];
-  return [night ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, "The landowner allows it. Check TFRs on the day." + ev + night];
+  // A Permitted rule can carry a short caveat (e.g. electric drones only, or check forest closure orders): shown first.
+  const cond = r && r.condition ? esc(r.condition) + " " : "";
+  return [night || cond ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, cond + "The landowner allows it. Check TFRs on the day." + ev + night];
 }
 const ICON = { yes:"✓", no:"✕", cond:"!", unk:"?" };
 const AUTO_LABEL = { match:"quote still on page", baseline:"first automated check", unchanged:"page unchanged", changed:"page changed, review queued", "missing-quote":"quote not found, review queued", blocked:"site blocks automated checks", error:"check failed" };
@@ -362,7 +364,7 @@ function spotsHtml(here, n = 4) {
   if (!list.length) return `<p class="muted">None in our data yet.</p>`;
   return `<ul class="spots">${list.map(s => `<li>
     <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
-    <span class="req">${esc(s.st === "Permitted" ? (s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
+    <span class="req">${esc(s.st === "Permitted" ? (s.r.condition || s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
     <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
   </li>`).join("")}</ul>`;
 }
@@ -495,7 +497,7 @@ function checkNow(lat, lon, how, acc) {
 
 // ---------- where can I fly? ----------
 let finderFilter = "all", myPos = null;
-const fits = s => s.st === "Permitted" ? `Open to anyone. ${s.r.overflight_note || ""}` : firstSentence(s.r.permit_path);
+const fits = s => s.st === "Permitted" ? `Open to anyone. ${s.r.condition || s.r.overflight_note || ""}` : firstSentence(s.r.permit_path);
 function openFinder(keepView) {
   const origin = myPos || (last ? { lat:last.lat, lon:last.lon } : { lat:map.getCenter().lat, lon:map.getCenter().lng });
   const all = SPOTS.map(s => ({ ...s, d:km(origin, s) })).sort((a, b) => a.d - b.d);

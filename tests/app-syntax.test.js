@@ -30,3 +30,10 @@ test("S3 the map page doesn't load data.js (list page only); nothing it runs rea
   assert.ok(/src="data\.js"/.test(read("list.html")), "list.html still loads data.js");
   assert.ok(/"data\.js"/.test(read("sw.js")), "data.js stays in the SW shell for offline list use");
 });
+
+test("S4 a Permitted rule's condition (e.g. electric drones only) is shown with the yes, the spot lists and the finder", () => {
+  const app = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  assert.match(app, /const cond = r && r\.condition \? esc\(r\.condition\)/);
+  assert.match(app, /night \|\| cond \? "v-cond" : "v-yes"/, "a condition makes the yes conditional");
+  assert.equal((app.match(/s\.r\.condition \|\| s\.r\.overflight_note/g) || []).length, 2, "spot list and finder");
+});

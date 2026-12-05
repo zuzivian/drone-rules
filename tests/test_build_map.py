@@ -104,7 +104,7 @@ class Fixture:
                                    feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
                                    feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
         self.regions = {"active": "test", "regions": {
-            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"],
+            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"], "socal": bm.REGIONS["regions"]["socal"],
             "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
                      "raw": {"cpad": "cpad.geojson.gz", "counties": "counties.geojson.gz", "faa": "faa.geojson.gz", "nsufr": "nsufr.geojson",
                              "airports": "airports.json.gz", "faa_airports": "faa_apt.geojson", "wilderness": "wild.geojson.gz", "population": None},
@@ -551,6 +551,49 @@ class RulesDetailSplitTest(unittest.TestCase):
 
 def bm_rule(rid):
     return next(r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline="")) if r["id"] == rid)
+
+
+class SocalWave1Test(unittest.TestCase):
+    """SoCal wave 1/1b review decisions (overrides.json): no rule claims more land than its source covers."""
+    def setUp(self):
+        self.rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+
+    def test_usfs_socal_only_the_forests_its_source_names(self):
+        r = self.rows["usfs-socal"]
+        units = {u.strip() for u in r["unit_match"].split("|")}
+        self.assertEqual(units, {"San Bernardino National Forest", "Cleveland National Forest", "Los Padres National Forest"})
+        self.assertNotIn("Angeles", r["unit_match"])
+        self.assertIn("closure orders", r["condition"])
+
+    def test_dropped_rows_stay_out(self):
+        # Eaton closure has no boundary (would have made all of Angeles NF Prohibited); '*' rows with no units name no land;
+        # sd-city-reservoirs repeats sd-city-parks' units with a weaker answer; uc v2 is superseded by v3.
+        for rid in ("usfs-angeles-eaton-fire", "sp-channel-coast", "sp-san-luis-obispo-coast-district", "sd-city-reservoirs",
+                    "uc-nature-reserves-norcal-v2"):
+            self.assertNotIn(rid, self.rows)
+        self.assertIn("uc-nature-reserves-norcal-v3", self.rows)
+
+    def test_paramount_is_a_spot_not_the_whole_unit(self):
+        r = self.rows["nps-samo-paramount-ranch"]
+        self.assertEqual((r["spot"], r["unit_match"], r["takeoff_landing"]), ("yes", "", "Permitted"))
+        self.assertIn("electric", r["condition"].lower())
+        self.assertLessEqual(int(r["radius_m"]), 300)
+
+    def test_military_context_is_not_a_land_rule(self):
+        mil = [rid for rid, r in self.rows.items() if "Department of Defense" in r["agency_match"] or
+               any(w in rid for w in ("pendleton", "miramar", "edwards-afb", "china-lake", "vandenberg", "twentynine", "point-mugu-nbvc", "coronado"))]
+        self.assertEqual(mil, [])
+
+    def test_socal_agency_rows_are_not_bay_scoped(self):
+        # An empty scope means the nine Bay counties, so a SoCal agency-wide row needs an explicit scope.
+        ids = [json.loads(l)["id"] for f in ("socal_wave1.jsonl", "socal_wave1b.jsonl")
+               for l in (REPO / "data" / "research" / f).read_text().splitlines() if l.strip()]
+        bad = [i for i in ids if i in self.rows and not self.rows[i]["unit_match"] and self.rows[i]["spot"] != "yes"
+               and self.rows[i]["scope"] in ("", "bay")]
+        self.assertEqual(bad, [])
+
+    def test_only_permitted_rows_carry_a_condition(self):
+        self.assertEqual(sorted(rid for rid, r in self.rows.items() if r.get("condition") and r["takeoff_landing"] != "Permitted"), [])
 
 
 class VesselWatersTest(unittest.TestCase):
