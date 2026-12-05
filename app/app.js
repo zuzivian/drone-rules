@@ -71,6 +71,32 @@ document.querySelectorAll("[data-region]").forEach(el => { el.textContent = REGI
 const map = L.map("map", { zoomControl:false, preferCanvas:true, maxBounds:[[S - .5, W - .6], [N + .5, E + .6]], minZoom:8, tap:true })
   .setView([37.45, -122.17], 11);
 const canvas = L.canvas({ padding:0.4, tolerance:0 });
+
+// ---------- textures + High sun (BRIEF §3, §5) ----------
+// Each state has a texture as well as a colour (hatch = no, dash band = permit, stipple = not verified, solid = yes), so the
+// map still reads in greyscale and glare. Patterns are small canvases drawn in the state colour; High sun raises their alpha.
+const sunOn = () => document.documentElement.hasAttribute("data-sun");
+try { if (localStorage.getItem("sun") === "1") document.documentElement.setAttribute("data-sun", ""); } catch (e) { /* storage blocked: default look */ }
+function makePatterns() {
+  const a = sunOn() ? 1 : .85, mk = (draw, n) => { const c = document.createElement("canvas"); c.width = c.height = n; const x = c.getContext("2d");
+    x.globalAlpha = a; draw(x, n); return x.createPattern(c, "repeat"); };
+  return {
+    "Prohibited": mk((x, n) => { x.strokeStyle = COLOR["Prohibited"]; x.lineWidth = 2; x.beginPath();
+      for (const o of [-n, 0, n]) { x.moveTo(o, n); x.lineTo(o + n, 0); } x.stroke(); }, 8),
+    "Permit needed": mk((x, n) => { x.fillStyle = COLOR["Permit needed"]; x.fillRect(0, 0, n, 3); }, 9),
+    "Not verified": mk((x, n) => { x.fillStyle = COLOR["Not verified"]; x.beginPath(); x.arc(2.5, 2.5, 1.3, 0, 7); x.fill(); }, 6),
+  };
+}
+let PAT = makePatterns();
+// Leaflet's canvas renderer fills with a colour; let a layer ask for a pattern on top of its (light) tint.
+const _fillStroke = L.Canvas.prototype._fillStroke;
+L.Canvas.include({ _fillStroke(ctx, layer) {
+  _fillStroke.call(this, ctx, layer);
+  const p = layer.options.fillPattern;
+  if (p) { ctx.globalAlpha = 1; ctx.fillStyle = p; ctx.fill(layer.options.fillRule || "evenodd"); }
+} });
+const areaStyle = st => st === "Permitted" ? { fillOpacity:.35, fillPattern:null }
+  : { fillOpacity: st === "Not verified" ? .05 : .1, fillPattern:PAT[st] || null };
 L.control.zoom({ position:"bottomleft" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:19, className:"basemap",
   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · CPAD · FAA UAS Facility Maps' }).addTo(map);
@@ -105,8 +131,9 @@ function addTile(t) {
   fresh.sort((a, b) => b.size - a.size).forEach(a => {
     // Airport property is drawn as a no: the verdict there is "No" without the airport's written permission.
     const st = a.kind === "airport" ? "Prohibited" : statusOf(MAP.rules[a.rule]);
-    L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false, color:COLOR[st], weight: st === "Not verified" ? 1 : 1.5,
-      dashArray: st === "Not verified" ? "4 4" : null, fillColor:COLOR[st], fillOpacity: st === "Not verified" ? .06 : .25 }).addTo(areaLayer);
+    const poly = L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false, color:COLOR[st], weight: st === "Not verified" ? 1 : 1.5,
+      dashArray: st === "Not verified" ? "4 4" : null, fillColor:COLOR[st], ...areaStyle(st) });
+    poly._st = st; poly.addTo(areaLayer);
     if (restrictsOverRule(MAP.rules[a.rule])) L.polygon(toLL([...a.outer, ...a.inner]), { renderer:canvas, interactive:false,
       color:tok("--nsufr"), weight:2.5, dashArray:"1 6", lineCap:"round", fill:false }).addTo(overLayer);
   });
@@ -176,8 +203,10 @@ const syncOver = () => { const on = store.get("over", false); on ? overLayer.add
 // Places you can fly (with conditions). Spots outside the map bbox still count for "nearest".
 const SPOTS = MAP.spots.map(id => MAP.rules[id]).filter(Boolean).map(r => ({ r, lat:+r.lat, lon:+r.lon, st:statusOf(r) }))
   .filter(s => s.st === "Permitted" || s.st === "Permit needed");
+// Launch pins: 30 px circles with a cream ring and a white chevron; pine for open, ochre for permit/membership (never pine).
 SPOTS.forEach(s => L.marker([s.lat, s.lon], { title:s.r.unit_name, icon:L.divIcon({ className:"",
-  html:`<div class="spot-pin" style="background:${COLOR[s.st]}"></div>`, iconSize:[22, 22], iconAnchor:[11, 22] }) })
+  html:`<div class="spot-pin ${s.st === "Permitted" ? "yes" : "cond"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.5 8 5.5l4.5 5"/></svg></div>`,
+  iconSize:[30, 30], iconAnchor:[15, 15] }) })
   .on("click", () => { map.setView([s.lat, s.lon], Math.max(map.getZoom(), 15)); if (routeOn()) return Route.tap(s.lat, s.lon, "spot"); check(s.lat, s.lon, "spot"); }).addTo(map));
 
 // ---------- live TFRs ----------
@@ -664,7 +693,20 @@ $("#btn-over").onclick = () => { store.set("over", !store.get("over", false)); s
 syncOver();
 // Tap the handle to collapse the panel and see more map.
 document.querySelector("#sheet .grab").addEventListener("click", () => $("#sheet").classList.toggle("collapsed"));
-$("#btn-legend").onclick = () => { $("#legend").hidden = !$("#legend").hidden; };
+// Legend chip (always on the map) opens the full layers key.
+const toggleLayers = () => { const L2 = $("#layers"); L2.hidden = !L2.hidden; $("#legend").setAttribute("aria-expanded", String(!L2.hidden)); };
+$("#legend").onclick = toggleLayers; $("#layers").onclick = toggleLayers;
+// High sun: white cards and full-strength map textures for glare. A per-viewer convenience kept in localStorage (try/catch).
+const syncSun = () => { const on = sunOn(); $("#btn-sun").setAttribute("aria-pressed", String(on)); $("#btn-sun").classList.toggle("on", on); };
+$("#btn-sun").onclick = () => {
+  const on = !sunOn();
+  document.documentElement.toggleAttribute("data-sun", on);
+  try { localStorage.setItem("sun", on ? "1" : "0"); } catch (e) { /* storage blocked: still toggles for this visit */ }
+  PAT = makePatterns();
+  areaLayer.eachLayer(l => l.setStyle(areaStyle(l._st)));
+  syncSun();
+};
+syncSun();
 $("#btn-check-me").onclick = () => $("#btn-locate").click();
 $("#btn-locate").onclick = () => {
   if (!navigator.geolocation) return alert("Location is not available in this browser. Tap the map instead.");
