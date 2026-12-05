@@ -853,11 +853,16 @@ test("U46 wave 5: one live version per district row; special-event text is not a
       seen.set(u, id);
     }
   }
-  for (const id of ["sp-santa-cruz-district", "sp-capital-district", "city-santa-cruz-parks"]) assert.ok(!SHEET[id], `${id} retired`);
-  const sc = SHEET["sp-santa-cruz-district-v2"];
-  assert.equal(sc.takeoff_landing, "Not verified");
-  assert.match(sc.flags, /Special Event Guidelines, so it governs special events/);
-  assert.ok(!sc.unit_match.includes("Castle Rock State Park"), "Bay units keep their own rows");
+  for (const id of ["sp-santa-cruz-district", "sp-santa-cruz-district-v2", "sp-capital-district", "city-santa-cruz-parks"]) assert.ok(!SHEET[id], `${id} retired`);
+  // Santa Cruz District: the special-event text (v2, Not verified) is replaced by the district order itself (v3).
+  const sc = SHEET["sp-santa-cruz-district-v3"];
+  assert.equal(sc.takeoff_landing, "Prohibited");
+  assert.equal(sc.section_cite, "Santa Cruz District Superintendent's Order No. 715-001-17 (2017)");
+  assert.match(sc.source_url, /^https:\/\/www\.parks\.ca\.gov\//);
+  assert.match(sc.flags, /^Order text verified from official park pages, not the PDF/);
+  assert.ok(!sc.unit_match.includes("Castle Rock State Park") && !sc.unit_match.includes("Sunset State Beach"), "units with their own rows keep them");
+  assert.ok(!sc.unit_match.includes("Thornton State Beach"), "not on the district page");
+  assert.equal(SHEET["sp-seacliff"].takeoff_landing, "Permitted", "the order's Seacliff field exception stays a spot row");
   assert.equal(SHEET["sp-capital-district-v2"].agency_match, "California Department of Parks and Recreation");
   const h = SHEET["hoopa-valley-tribe"];
   assert.equal(h.takeoff_landing, "Not verified");
