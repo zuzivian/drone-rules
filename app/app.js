@@ -131,12 +131,18 @@ function ensureShapes(ids) {
     return loadedShapes.get(id);
   }));
 }
+// Rule display text (quotes, caveats, permit steps, cites) lives in rules-detail.json, merged into MAP.rules the first
+// time any tiles load. Every answer waits for tiles, so the text is always there before it is shown.
+let detailLoad = null;
+const ensureDetails = () => detailLoad || (detailLoad = getJson("rules-detail.json")
+  .then(D => { for (const k in D) if (MAP.rules[k]) Object.assign(MAP.rules[k], D[k]); })
+  .catch(() => { detailLoad = null; }));
 function ensureTiles(keys) {
-  return Promise.all(keys.map(k => {
+  return Promise.all([ensureDetails(), ...keys.map(k => {
     if (!loadedTiles.has(k)) loadedTiles.set(k, getJson(`tiles/${k}.json`).then(RouteCore.decodeTile).then(t => ensureShapes(t.shapes || []).then(() => addTile(t)))
       .catch(() => { loadedTiles.delete(k); }));
     return loadedTiles.get(k);
-  }));
+  })]);
 }
 const ensureAround = (lat, lon, m) => ensureTiles(tilesIn(lon - m / M_LON, lat - m / M_LAT, lon + m / M_LON, lat + m / M_LAT));
 // Draw what's in view (zoomed out past 11 the map shows places to fly only, to keep phones fast).
@@ -254,7 +260,9 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
   const mgrReq = r && r.derived_from ? `${ownNv}the managing agency (${esc(r.managed_by)}) requires permission. `.replace(/^t/, "T") : "";
   if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, mgrReq + esc(req) + ev + night];
-  return [night ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, "The landowner allows it. Check TFRs on the day." + ev + night];
+  // A Permitted rule can carry a short caveat (e.g. electric drones only, or check forest closure orders): shown first.
+  const cond = r && r.condition ? esc(r.condition) + " " : "";
+  return [night || cond ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, cond + "The landowner allows it. Check TFRs on the day." + ev + night];
 }
 const ICON = { yes:"✓", no:"✕", cond:"!", unk:"?" };
 const AUTO_LABEL = { match:"quote still on page", baseline:"first automated check", unchanged:"page unchanged", changed:"page changed, review queued", "missing-quote":"quote not found, review queued", blocked:"site blocks automated checks", error:"check failed" };
@@ -356,7 +364,7 @@ function spotsHtml(here, n = 4) {
   if (!list.length) return `<p class="muted">None in our data yet.</p>`;
   return `<ul class="spots">${list.map(s => `<li>
     <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
-    <span class="req">${esc(s.st === "Permitted" ? (s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
+    <span class="req">${esc(s.st === "Permitted" ? (s.r.condition || s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
     <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
   </li>`).join("")}</ul>`;
 }
@@ -489,7 +497,7 @@ function checkNow(lat, lon, how, acc) {
 
 // ---------- where can I fly? ----------
 let finderFilter = "all", myPos = null;
-const fits = s => s.st === "Permitted" ? `Open to anyone. ${s.r.overflight_note || ""}` : firstSentence(s.r.permit_path);
+const fits = s => s.st === "Permitted" ? `Open to anyone. ${s.r.condition || s.r.overflight_note || ""}` : firstSentence(s.r.permit_path);
 function openFinder(keepView) {
   const origin = myPos || (last ? { lat:last.lat, lon:last.lon } : { lat:map.getCenter().lat, lon:map.getCenter().lng });
   const all = SPOTS.map(s => ({ ...s, d:km(origin, s) })).sort((a, b) => a.d - b.d);
@@ -507,7 +515,7 @@ function openFinder(keepView) {
     <p class="fine">We only list a place once we've read a rule that allows drones there. Own or manage land pilots could use? <a href="#" id="btn-offer">Offer a launch spot</a>.</p>`;
   $("#sheet").scrollTop = 0;
   const gen = ++finderGen;
-  publicLandNear(origin).then(list => { if (gen === finderGen) renderLand(list, origin); });
+  Promise.all([publicLandNear(origin), ensureDetails()]).then(([list]) => { if (gen === finderGen) renderLand(list, origin); });
   if (!keepView && list.length) map.fitBounds(L.latLngBounds([[origin.lat, origin.lon], ...list.slice(0, 3).map(s => [s.lat, s.lon])]).pad(0.15), { animate:false });
   log("finder", { how:finderFilter });
 }

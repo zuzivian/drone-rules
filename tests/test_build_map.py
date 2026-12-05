@@ -104,7 +104,7 @@ class Fixture:
                                    feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
                                    feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
         self.regions = {"active": "test", "regions": {
-            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"],
+            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"], "socal": bm.REGIONS["regions"]["socal"],
             "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
                      "raw": {"cpad": "cpad.geojson.gz", "counties": "counties.geojson.gz", "faa": "faa.geojson.gz", "nsufr": "nsufr.geojson",
                              "airports": "airports.json.gz", "faa_airports": "faa_apt.geojson", "wilderness": "wild.geojson.gz", "population": None},
@@ -121,7 +121,14 @@ class Fixture:
         s = (self.dir / "app" / "map-data.js").read_text()
         self.map = json.loads(s[len("window.MAP = "):s.index(";\n")])
         self.compact_rules = {k: dict(v) for k, v in self.map["rules"].items()}
+        for k, v in self.map["rules"].items():  # the map-data.js loader restores auto rules' ids from their keys
+            if v.get("auto") == "yes":
+                v.setdefault("id", k)
         expand_derived(self.map["rules"])
+        self.detail = json.loads((self.dir / "app" / "rules-detail.json").read_text())
+        for k, d in self.detail.items():  # as the app does once tiles load
+            if k in self.map["rules"]:
+                self.map["rules"][k].update(d)
         self.sizes = json.loads((self.dir / "data" / "weekly" / "sizes.json").read_text())
         self.areas = {}
         for f in list((self.dir / "app" / "tiles").glob("*.json")) + list((self.dir / "app" / "tiles" / "s").glob("*.json")):
@@ -443,6 +450,166 @@ class AboutStatsTest(unittest.TestCase):
         self.assertEqual(got["researched_pct"], f"{fx.sizes['acres_with_researched_rule_pct']:g}%")
         self.assertEqual(got["definite_pct"], f"{fx.sizes['acres_with_definite_cited_rule_pct']:g}%")
         self.assertEqual(got["wilderness"], str(fx.sizes["wilderness_areas"]))
+
+
+class StatewideTest(unittest.TestCase):
+    """ca = norcal + socal: config consistency, merged raw inputs, caution clipping, prefetch through the active region's fetch."""
+    def test_ca_is_norcal_plus_socal(self):
+        R = bm.REGIONS["regions"]
+        ca, nc, sc = R["ca"], R["norcal"], R["socal"]
+        self.assertEqual(ca["compose"], ["norcal", "socal"])
+        self.assertEqual(sorted(ca["counties"]), sorted(nc["counties"] + sc["counties"]))
+        self.assertEqual(len(ca["counties"]), 58)
+        self.assertFalse(set(nc["counties"]) & set(sc["counties"]))
+        self.assertEqual(sorted(sum(ca["search_groups"].values(), [])), sorted(ca["counties"]))
+        for kind in ("cpad", "counties", "faa", "nsufr", "faa_airports", "wilderness", "nlcs"):
+            self.assertEqual(ca["raw"][kind], [nc["raw"][kind], sc["raw"][kind]], kind)
+        self.assertEqual(bm.REGIONS["active"], "norcal", "ca goes live only after its data and size checks")
+
+    def test_merged_raw_drops_duplicates(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        cell = feat({"CEILING": 100}, box(0, 0, 1, 1))
+        (tmp / "a.geojson").write_text(json.dumps(fc([cell, feat({"CEILING": 0}, box(1, 0, 2, 1))])))
+        (tmp / "b.geojson").write_text(json.dumps(fc([cell, feat({"CEILING": 200}, box(2, 0, 3, 1))])))
+        (tmp / "o1.json").write_text(json.dumps({"elements": [{"type": "way", "id": 1}, {"type": "way", "id": 2}]}))
+        (tmp / "o2.json").write_text(json.dumps({"elements": [{"type": "way", "id": 2}, {"type": "relation", "id": 2}]}))
+        saved = bm.RAW
+        bm.RAW = tmp
+        try:
+            self.assertEqual(len(bm.load_raw(["a.geojson", "b.geojson"])["features"]), 3)
+            self.assertEqual(len(bm.load_raw(["o1.json", "o2.json"])["elements"]), 3)
+            self.assertEqual(len(bm.load_raw(["a.geojson", "missing.geojson"], need_all=False)["features"]), 2)
+            with self.assertRaises(SystemExit):
+                bm.load_raw(["a.geojson", "missing.geojson"])
+            self.assertTrue(bm.raw_exists(["missing.geojson", "a.geojson"]))
+        finally:
+            bm.RAW = saved
+
+    def test_clip_ring_keeps_inside_edges_exact(self):
+        ring = [[-1.0, -1.0], [5.0, -1.0], [5.0, 1.0], [-1.0, 1.0], [-1.0, -1.0]]   # runs past x = 2
+        c = bm.clip_ring(ring, (-2, -2, 2, 2))
+        self.assertEqual(max(p[0] for p in c), 2)
+        self.assertIn([-1.0, -1.0], c)
+        self.assertTrue(bm.inside((0, 0), c) and bm.inside((1.9, 0.5), c) and not bm.inside((3, 0), c))
+        self.assertIs(bm.clip_ring(ring, (-9, -9, 9, 9)), ring)   # fully inside: unchanged
+        self.assertEqual(bm.clip_ring(ring, (10, 10, 11, 11)), [])
+
+    def test_spot_outside_the_region_gets_no_circle_and_missing_osm_airports_is_a_warning(self):
+        far = {"id": "far-spot-test", "landowner": "Somebody", "unit_name": "Far field", "takeoff_landing": "Permitted", "overflight": "Not verified",
+               "spot": "yes", "lat": "34.0", "lon": "-118.0", "radius_m": "200", "confidence": "high", "source_url": "https://example.gov/f",
+               "verified_on": "2026-12-04"}
+        fx = Fixture(extra_rows=[far])
+        (fx.dir / "data" / "raw" / "airports.json.gz").unlink()
+        fx.build()
+        self.assertNotIn("spot-far-spot-test", fx.areas)
+        self.assertTrue(any("airports.json.gz" in w and "no OSM airport outlines" in w for w in fx.sizes["warnings"]))
+
+    def test_prefetch_sources_never_hold_the_active_regions_deploy(self):
+        spec = importlib.util.spec_from_file_location("weekly_p", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        self.assertEqual(set(wk.region_sources("ca")), set(wk.region_sources("norcal")) | set(wk.region_sources("socal")))
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        fail = lambda: (_ for _ in ()).throw(RuntimeError("upstream down"))
+        wk.RAW, wk.STATE, wk.SOURCES = tmp, tmp, {}
+        wk.REGIONS = {"active": "x", "prefetch": ["y"], "regions": {"x": {"raw": {}}, "y": {"raw": {}}}}
+        wk.region_sources = lambda n=None: {"x_cpad.geojson": fail} if n == "x" else {"y_cpad.geojson": fail}
+        wk.fetch(["--region", "x", "--no-legacy"])
+        res = json.loads((tmp / "fetch.json").read_text())
+        self.assertEqual(res["x_cpad.geojson"]["status"], "error")             # the live region's failure still holds it
+        self.assertEqual(res["y_cpad.geojson"]["status"], "error-optional")    # the prefetched region's never does
+
+
+class RulesDetailSplitTest(unittest.TestCase):
+    """Display text moves to app/rules-detail.json; the index keeps what decides an answer."""
+    @classmethod
+    def setUpClass(cls):
+        cls.fx = Fixture().build()
+
+    def test_index_has_no_display_text_and_detail_has_it(self):
+        C, D = self.fx.compact_rules, self.fx.detail
+        researched = [k for k, r in C.items() if r.get("auto") != "yes" and not r.get("spot") == "yes" and k != "airport-property"]
+        self.assertTrue(researched)
+        for k in researched:
+            self.assertFalse(set(C[k]) & set(bm.DETAIL_FIELDS), k)
+            self.assertFalse(set(C[k]) & set(bm.DROP_FIELDS), k)
+            for f in ("takeoff_landing", "source_url", "verified_on", "confidence"):
+                if bm_rule(k).get(f):
+                    self.assertIn(f, C[k], f"{k}: {f} decides the answer, so it stays in the index")
+        some = next(k for k in researched if bm_rule(k).get("quote"))
+        self.assertEqual(D[some]["quote"], bm_rule(some)["quote"])
+
+    def test_spot_rows_keep_their_text_and_autos_drop_their_id(self):
+        spots = [k for k, r in self.fx.compact_rules.items() if r.get("spot") == "yes"]
+        self.assertTrue(spots)
+        for k in spots:
+            self.assertNotIn(k, self.fx.detail)
+        autos = [r for r in self.fx.compact_rules.values() if r.get("auto") == "yes"]
+        self.assertTrue(autos and all("id" not in r for r in autos))
+        self.assertTrue(all(self.fx.map["rules"][k]["id"] == k for k in self.fx.map["rules"]))
+
+
+def bm_rule(rid):
+    return next(r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline="")) if r["id"] == rid)
+
+
+class SocalWave1Test(unittest.TestCase):
+    """SoCal wave 1/1b review decisions (overrides.json): no rule claims more land than its source covers."""
+    def setUp(self):
+        self.rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+
+    def test_usfs_socal_only_the_forests_its_source_names(self):
+        r = self.rows["usfs-socal"]
+        units = {u.strip() for u in r["unit_match"].split("|")}
+        # Wave 1 named three forests; wave 2 found no UAS forest order for Angeles or Sequoia, so they join (one row, not copies).
+        self.assertEqual(units, {"San Bernardino National Forest", "Cleveland National Forest", "Los Padres National Forest",
+                                 "Angeles National Forest", "Sequoia National Forest"})
+        self.assertIn("closure orders", r["condition"])
+        self.assertNotIn("usfs-angeles", self.rows)
+        self.assertNotIn("usfs-sequoia-kern", self.rows)
+
+    def test_definite_answers_have_a_real_source_url(self):
+        # No source, no row: a relay-shortened document id is not a link, so those rows stay Not verified.
+        bad = [rid for rid, r in self.rows.items() if r["takeoff_landing"] in ("Prohibited", "Permit needed", "Permitted")
+               and not re.match(r"https?://", r["source_url"] or r["quote_url"] or "")]
+        self.assertEqual(bad, [])
+        for rid in ("mwd-dvl-skinner", "mwd-socal", "glendale-parks"):
+            self.assertEqual(self.rows[rid]["takeoff_landing"], "Not verified", rid)
+            self.assertTrue(self.rows[rid]["flags"].startswith("Document link redacted in relay; re-fetch."), rid)
+
+    def test_wave2_review(self):
+        self.assertNotIn("sd-mission-bay-rc-field", self.rows)  # a club field needs coordinates, not all of Mission Bay Park
+        self.assertEqual(self.rows["county-riverside-filming"]["takeoff_landing"], "Not verified")  # filming permits only
+
+    def test_dropped_rows_stay_out(self):
+        # Eaton closure has no boundary (would have made all of Angeles NF Prohibited); '*' rows with no units name no land;
+        # sd-city-reservoirs repeats sd-city-parks' units with a weaker answer; uc v2 is superseded by v3.
+        for rid in ("usfs-angeles-eaton-fire", "sp-channel-coast", "sp-san-luis-obispo-coast-district", "sd-city-reservoirs",
+                    "uc-nature-reserves-norcal-v2"):
+            self.assertNotIn(rid, self.rows)
+        self.assertIn("uc-nature-reserves-norcal-v3", self.rows)
+
+    def test_paramount_is_a_spot_not_the_whole_unit(self):
+        r = self.rows["nps-samo-paramount-ranch"]
+        self.assertEqual((r["spot"], r["unit_match"], r["takeoff_landing"]), ("yes", "", "Permitted"))
+        self.assertIn("electric", r["condition"].lower())
+        self.assertLessEqual(int(r["radius_m"]), 300)
+
+    def test_military_context_is_not_a_land_rule(self):
+        mil = [rid for rid, r in self.rows.items() if "Department of Defense" in r["agency_match"] or
+               any(w in rid for w in ("pendleton", "miramar", "edwards-afb", "china-lake", "vandenberg", "twentynine", "point-mugu-nbvc", "coronado"))]
+        self.assertEqual(mil, [])
+
+    def test_socal_agency_rows_are_not_bay_scoped(self):
+        # An empty scope means the nine Bay counties, so a SoCal agency-wide row needs an explicit scope.
+        ids = [json.loads(l)["id"] for f in ("socal_wave1.jsonl", "socal_wave1b.jsonl", "socal_wave2.jsonl")
+               for l in (REPO / "data" / "research" / f).read_text().splitlines() if l.strip()]
+        bad = [i for i in ids if i in self.rows and not self.rows[i]["unit_match"] and self.rows[i]["spot"] != "yes"
+               and self.rows[i]["scope"] in ("", "bay")]
+        self.assertEqual(bad, [])
+
+    def test_only_permitted_rows_carry_a_condition(self):
+        self.assertEqual(sorted(rid for rid, r in self.rows.items() if r.get("condition") and r["takeoff_landing"] != "Permitted"), [])
 
 
 class VesselWatersTest(unittest.TestCase):

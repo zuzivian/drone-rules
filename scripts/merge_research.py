@@ -25,16 +25,20 @@ def main():
     # Validate names against the CPAD file of every region we have data for (active region first).
     regions = json.loads((ROOT / "data" / "regions.json").read_text())
     agencies = []
+    seen_files = set()
     for reg in regions["regions"].values():
-        p = ROOT / "data" / "raw" / reg["raw"]["cpad"]
-        if p.exists():
-            b = p.read_bytes()
-            agencies += json.loads(gzip.decompress(b) if p.name.endswith(".gz") else b)["features"]
+        cp = reg["raw"]["cpad"]
+        for name in (cp if isinstance(cp, list) else [cp]):  # a composite region (ca) lists its parts' files
+            p = ROOT / "data" / "raw" / name
+            if name not in seen_files and p.exists():
+                seen_files.add(name)
+                b = p.read_bytes()
+                agencies += json.loads(gzip.decompress(b) if p.name.endswith(".gz") else b)["features"]
     scopes = {"", "bay", "statewide", "norcal-ex-bay", *regions["regions"]}
     known_ag = {f["properties"]["AGNCY_NAME"] for f in agencies}
     known_unit = {(f["properties"]["AGNCY_NAME"], f["properties"]["UNIT_NAME"]) for f in agencies}
     # Reviewer corrections, kept apart so the research JSONL stays verbatim: per row id, null/{"drop": true} (skip the row),
-    # "drop_units" (remove units another row already covers), "rename_units" (research name -> exact CPAD UNIT_NAME), "set".
+    # "drop_units" (remove units another row already covers), "rename_units" (research name -> exact CPAD UNIT_NAME), "set" (a "flags_prefix" key goes in front of flags).
     op = ROOT / "data" / "research" / "overrides.json"
     overrides = json.loads(op.read_text()).get("rows", {}) if op.exists() else {}
     added, skipped, problems = 0, 0, []
@@ -60,6 +64,8 @@ def main():
                 for old, new in o.get("rename_units", {}).items():
                     r["unit_match"] = " | ".join(new if u.strip() == old else u.strip() for u in (r.get("unit_match") or "").split("|") if u.strip())
                 r.update(o.get("set", {}))
+                if "flags_prefix" in r:  # reviewer note put in front of the researcher's flags (the JSONL stays verbatim)
+                    r["flags"] = r.pop("flags_prefix") + (r.get("flags") or "")
             if not rid or rid in have:
                 skipped += 1
                 continue
