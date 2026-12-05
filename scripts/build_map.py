@@ -658,11 +658,41 @@ AUTO_EXPAND = ("(function(){var R0=window.MAP.rules,C=['auto_checked_on','auto_s
                "a.bbox=[+(lo-dx).toFixed(5),+(la-dy).toFixed(5),+(lo+dx).toFixed(5),+(la+dy).toFixed(5)];});})();\n")
 
 
+STATUS_WORDS = ("Prohibited", "Permit needed", "Permitted", "Not verified")
+
+
+def check_rule_rows(rows, today=None):
+    """Fail the build on a rule row the app could misread: an unknown status, or a non-Not-verified row without a full ISO
+    verified_on (not in the future) and a confidence of high, medium or low. The app treats such rows as Not verified anyway."""
+    import datetime
+    today = today or datetime.date.today()
+    bad = []
+    for r in rows:
+        st = r.get("takeoff_landing", "")
+        if st not in STATUS_WORDS:
+            bad.append(f"{r['id']}: takeoff_landing {st!r}")
+            continue
+        if st == "Not verified":
+            continue
+        d = r.get("verified_on", "")
+        try:
+            ok_date = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)) and datetime.date.fromisoformat(d) <= today + datetime.timedelta(days=1)
+        except ValueError:
+            ok_date = False
+        if not ok_date:
+            bad.append(f"{r['id']}: verified_on {d!r} (needs YYYY-MM-DD, not in the future)")
+        if r.get("confidence") not in ("high", "medium", "low"):
+            bad.append(f"{r['id']}: confidence {r.get('confidence')!r}")
+    if bad:
+        raise SystemExit("rules.csv rows the app would misread:\n  " + "\n  ".join(bad))
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     reg = region(argv[argv.index("--region") + 1] if "--region" in argv else None)
     raw, budgets = reg["raw"], REGIONS["budgets"]
     rows = list(csv.DictReader(open(ROOT / "data" / "rules.csv", newline="")))
+    check_rule_rows(rows)
     rules = {r["id"]: r for r in rows}
     if WILDERNESS_RULE not in rules:
         raise SystemExit(f"rules.csv needs the '{WILDERNESS_RULE}' row (designated Wilderness overlay)")

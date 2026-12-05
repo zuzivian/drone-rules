@@ -1027,3 +1027,13 @@ test("SR12/SR13 usace-norcal is Prohibited like the Bay row; sd-city-parks (glid
   assert.equal(RC.statusOf(MAP.rules["usace-norcal"], DEC5, DEC5), RC.statusOf(MAP.rules["usace-general"], DEC5, DEC5));
   assert.equal(answerAt(32.7842, -117.0483).st, "Not verified");
 });
+
+test("SR5b check dates: a partial ISO date or a future date never counts as fresh (verifier follow-up to #38)", () => {
+  const today = new Date(), iso = d => d.toISOString().slice(0, 10);
+  const ok = { takeoff_landing:"Permitted", confidence:"high", verified_on:iso(new Date(+today - 5 * 864e5)) };
+  assert.equal(RC.statusOf(ok, today, today), "Permitted");
+  for (const v of ["2026-12", "2026-12-1", "2026/12/01", iso(new Date(+today + 30 * 864e5))])
+    assert.equal(RC.statusOf({ ...ok, verified_on:v }, today, today), "Not verified", v);
+  assert.equal(RC.statusOf({ ...ok, auto_status:"match", auto_checked_on:iso(new Date(+today + 30 * 864e5)) }, today, today), "Not verified", "future auto check");
+  assert.equal(RC.overStatusOf({ overflight:"Not restricted", confidence:"high", verified_on:"2026-12" }, today, today), "Not verified");
+});

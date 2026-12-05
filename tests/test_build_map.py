@@ -694,6 +694,25 @@ class SafetyReviewBuildTest(unittest.TestCase):
             self.assertNotIn(ag, sizes["agency_rows_leave_auto"])
 
 
+class RuleRowCheckTest(unittest.TestCase):
+    """build_map.check_rule_rows: the build fails on rows the app would misread (verifier follow-up to the safety review)."""
+    def row(self, **kw):
+        return dict({"id": "x", "takeoff_landing": "Permitted", "verified_on": "2026-12-01", "confidence": "high"}, **kw)
+
+    def test_good_rows_pass_and_the_live_sheet_passes(self):
+        import datetime
+        bm.check_rule_rows([self.row(), self.row(takeoff_landing="Not verified", verified_on="", confidence="")], datetime.date(2026, 12, 5))
+        bm.check_rule_rows(list(csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))))
+
+    def test_bad_rows_fail(self):
+        import datetime
+        today = datetime.date(2026, 12, 5)
+        for kw in ({"takeoff_landing": ""}, {"takeoff_landing": "Permited"}, {"verified_on": "2026-12"}, {"verified_on": "10/29/2026"},
+                   {"verified_on": "2027-01-01"}, {"verified_on": "2026-02-30"}, {"confidence": ""}, {"confidence": "certain"}):
+            with self.assertRaises(SystemExit, msg=kw):
+                bm.check_rule_rows([self.row(**kw)], today)
+
+
 class VesselWatersTest(unittest.TestCase):
     def test_territorial_waters_record_is_a_caution_not_a_blanket_no(self):
         fx = Fixture()
