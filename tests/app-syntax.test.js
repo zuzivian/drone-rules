@@ -37,3 +37,13 @@ test("S4 a Permitted rule's condition (e.g. electric drones only) is shown with 
   assert.match(app, /night \|\| cond \? "v-cond" : "v-yes"/, "a condition makes the yes conditional");
   assert.equal((app.match(/s\.r\.condition \|\| s\.r\.overflight_note/g) || []).length, 2, "spot list and finder");
 });
+
+test("S5 Trailhead Warm tokens: no colour literals in app.js/route.js, no web fonts, app.css within 18 KB", () => {
+  for (const f of ["app.js", "route.js"])
+    assert.deepEqual(fs.readFileSync(path.join(ROOT, "app", f), "utf8").match(/#[0-9a-fA-F]{3,6}\b/g) || [], [], `${f}: read colours with tok()`);
+  const css = fs.readFileSync(path.join(ROOT, "app", "app.css"), "utf8");
+  assert.ok(!/@font-face|@import|fonts\.googleapis/.test(css), "system fonts only");
+  assert.ok(css.length <= 18 * 1024, `app.css ${css.length} B`);
+  for (const t of ["--paper", "--ink", "--board", "--no", "--cond", "--unk", "--yes", "--sans", "--sign", "--serif", "--mono"]) assert.ok(css.includes(`${t}:`), t);
+  assert.ok(!/--bad|--ok\b|--permit\b/.test(css), "old state tokens removed");
+});

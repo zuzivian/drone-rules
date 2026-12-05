@@ -1,6 +1,6 @@
 /* Route mode: plan a launch, waypoints and a landing, check the whole path, save, share, export.
    UI only; the checks live in route-core.js (window.RouteCore). Uses app.js globals (MAP, map, L, $, esc, store, pilot, last,
-   sunTimes, km, mi, COLOR, ICON, ensureTiles, loadedTiles, liveTfrs, tfrStatus, tfrFetchedAt, tfrArea, loadTfrs, overLayer,
+   sunTimes, km, mi, COLOR, tok, ICON, ensureTiles, loadedTiles, liveTfrs, tfrStatus, tfrFetchedAt, tfrArea, loadTfrs, overLayer,
    syncOver, share, check, log, fmtTime) and window.weatherAt from plan.js. Contract: docs/route-spec.json. */
 "use strict";
 (() => {
@@ -8,7 +8,8 @@
   const { LIMITS } = RC;
   const r5 = x => Math.round(x * 1e5) / 1e5;
   const ptKey = p => p ? `${p[0].toFixed(5)},${p[1].toFixed(5)}` : "";
-  const LEGCOL = { no:"#d92d20", cond:"#f79009", unk:"#667085", yes:"#12b76a" };
+  const LEGCOL = { no:COLOR["Prohibited"], cond:COLOR["Permit needed"], unk:COLOR["Not verified"], yes:COLOR["Permitted"] };
+  const T = { white:tok("--white"), ink:tok("--ink"), board:tok("--board"), unk:tok("--unk"), paper:tok("--paper") };
   const MAX_TILES = 9, UNDO_MAX = 50, CHECK_MS = 300, ELEV_MS = 5000;
   const emptyRoute = () => ({ launch:null, wps:[], land:null });
   const complete = r => !!(r && r.launch && r.wps.length);
@@ -221,9 +222,9 @@
   function legPoints(route) { return [route.launch, ...route.wps.map(w => [w.lat, w.lon]), route.land || route.launch]; }
   function line(pts, ic, ret, cls) {
     const w = ret ? 3 : 5, out = [];
-    out.push(L.polyline(pts, { renderer:svgR, pane:"route", interactive:false, className:"leg-casing", color:"#fff", weight:w + 3, opacity:.9, lineCap:"round" }));
+    out.push(L.polyline(pts, { renderer:svgR, pane:"route", interactive:false, className:"leg-casing", color:T.white, weight:w + 3, opacity:.9, lineCap:"round" }));
     out.push(L.polyline(pts, { renderer:svgR, pane:"route", interactive:false, className:cls || `leg leg-${ic}`, lineCap:"round",
-      color:cls ? "#1849a9" : LEGCOL[ic], weight:w, dashArray:cls ? "6 6" : ic === "unk" ? "8 6" : null }));
+      color:cls ? T.board : LEGCOL[ic], weight:w, dashArray:cls ? "6 6" : ic === "unk" ? "8 6" : null }));
     return out;
   }
   function draw(res) {
@@ -258,7 +259,7 @@
     };
     if (route.launch) {
       const st = res && res.launch ? res.launch.st : null;
-      pin(route.launch, "launch", -1, "Launch", `<span${st ? ` style="background:${COLOR[st]};color:#fff"` : ""}>T</span>`);
+      pin(route.launch, "launch", -1, "Launch", `<span${st ? ` style="background:${COLOR[st]};color:${T.white}"` : ""}>T</span>`);
     }
     const a0 = route.wps[0] && route.wps[0].alt;
     route.wps.forEach((w, i) => pin([w.lat, w.lon], "wp", i, `WP${i + 1} · ${w.alt} ft`,
@@ -275,7 +276,7 @@
     else if (kind === "land") nb.push(P[n]);
     else { nb.push(P[idx - 1]); nb.push(P[idx + 1]); }
     dragLayer.clearLayers();
-    drag = { lines:nb.map(p => L.polyline([p, p], { renderer:svgR, pane:"route", interactive:false, className:"leg-drag", color:"#1849a9", weight:4, dashArray:"6 6" }).addTo(dragLayer)), nb };
+    drag = { lines:nb.map(p => L.polyline([p, p], { renderer:svgR, pane:"route", interactive:false, className:"leg-drag", color:T.board, weight:4, dashArray:"6 6" }).addTo(dragLayer)), nb };
   }
   function moveDrag(ll) {
     if (!drag || dragRaf) return;
@@ -469,14 +470,14 @@
     const L2 = (a, b, col, dash, w) => { const [ax, ay] = sx(a), [bx, by] = sx(b); return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`; };
     let body = "";
     if (res && res.pieces && res.pieces.length) body = res.pieces.map(pc => L2(pc.a, pc.b, LEGCOL[pc.ic], pc.ic === "unk" ? "6 4" : "", 4)).join("");
-    else { const Q = legPoints(route); for (let i = 0; i + 1 < Q.length; i++) body += L2(Q[i], Q[i + 1], "#667085", "6 4", 3); }
-    const pinS = (p, t, fill) => { const [x, y] = sx(p); return `<circle cx="${x}" cy="${y}" r="8" fill="${fill || "#fff"}" stroke="#101828" stroke-width="1.5" class="pin"/><text x="${x}" y="${(+y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="${fill ? "#fff" : "#101828"}">${t}</text>`; };
+    else { const Q = legPoints(route); for (let i = 0; i + 1 < Q.length; i++) body += L2(Q[i], Q[i + 1], T.unk, "6 4", 3); }
+    const pinS = (p, t, fill) => { const [x, y] = sx(p); return `<circle cx="${x}" cy="${y}" r="8" fill="${fill || T.white}" stroke="${T.ink}" stroke-width="1.5" class="pin"/><text x="${x}" y="${(+y + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="${fill ? T.white : T.ink}">${t}</text>`; };
     const st = res && res.launch ? res.launch.st : null;
-    body += route.wps.map((w, i) => pinS([w.lat, w.lon], i + 1)).join("") + (route.land ? pinS(route.land, "L") : "") + pinS(route.launch, "T", st ? COLOR[st] : "#101828");
+    body += route.wps.map((w, i) => pinS([w.lat, w.lon], i + 1)).join("") + (route.land ? pinS(route.land, "L") : "") + pinS(route.launch, "T", st ? COLOR[st] : T.ink);
     const bar = span * 1.3 > 1500 ? 500 : 100, bl = bar * k;
-    body += `<g font-size="9" fill="#101828"><line x1="10" y1="${Ht - 12}" x2="${(10 + bl).toFixed(1)}" y2="${Ht - 12}" stroke="#101828" stroke-width="2"/><text x="10" y="${Ht - 16}">${bar} m</text>
-      <path d="M${Wd - 16} 24 l6 -14 l6 14 l-6 -4z" fill="#101828"/><text x="${Wd - 10}" y="34" text-anchor="middle">N</text></g>`;
-    return `<svg class="route-svg" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Route sketch"><rect width="${Wd}" height="${Ht}" fill="#f8f9fb"/>${body}</svg>`;
+    body += `<g font-size="9" fill="${T.ink}"><line x1="10" y1="${Ht - 12}" x2="${(10 + bl).toFixed(1)}" y2="${Ht - 12}" stroke="${T.ink}" stroke-width="2"/><text x="10" y="${Ht - 16}">${bar} m</text>
+      <path d="M${Wd - 16} 24 l6 -14 l6 14 l-6 -4z" fill="${T.ink}"/><text x="${Wd - 10}" y="34" text-anchor="middle">N</text></g>`;
+    return `<svg class="route-svg" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Route sketch"><rect width="${Wd}" height="${Ht}" fill="${T.paper}"/>${body}</svg>`;
   }
   function openRouteCard(res) {
     if (!res || !fresh()) { cardPending = true; return scheduleCheck(0); } // opens after the re-check
