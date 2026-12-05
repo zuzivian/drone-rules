@@ -25,14 +25,9 @@ function seasonallyClosed(r, d = new Date()) {
 // Last time the rule was confirmed: a human check, or the weekly job finding the quoted text still on the source page.
 const lastChecked = r => [r.verified_on, r.auto_status === "match" ? r.auto_checked_on : ""].filter(Boolean).sort().pop() || "";
 // Never show something as allowed unless it is cited, confident, current and in season.
-function statusOf(r) {
-  if (!r) return "Not verified";
-  const s = r.takeoff_landing;
-  if (s === "Prohibited" || s === "Not verified") return s;
-  if (r.confidence === "low" || daysSince(lastChecked(r)) > EXPIRE_DAYS) return "Not verified";
-  if (seasonallyClosed(r)) return "Prohibited";
-  return s;
-}
+// One implementation (route-core.js) for point and route mode: an empty or unknown status, a blank confidence or a
+// malformed date are all Not verified there, so they can never fall through to a yes here.
+const statusOf = r => RouteCore.statusOf(r);
 const firstSentence = s => { const m = String(s || "").match(/^.*?[.;](\s|$)/); return (m ? m[0] : s || "").trim(); };
 
 // ---------- geometry ----------
@@ -369,13 +364,10 @@ function spotsHtml(here, n = 4) {
   </li>`).join("")}</ul>`;
 }
 
-// Which area decides the answer: a designated launch site (an explicit exception) if you're in one,
-// otherwise the most restrictive area you're in (e.g. a city park on Stanford land follows Stanford's ban).
+// Which area decides the answer (RouteCore.decide): the most restrictive area you're in (e.g. a city park on Stanford land
+// follows Stanford's ban); a designated launch site wins only inside its own landowner's land and only while its rule is current.
 const RANK = { "Prohibited":0, "Not verified":1, "Permit needed":2, "Permitted":3 };
-function decide(hits) {
-  return hits.find(h => h.kind === "launch_site")
-    || [...hits].sort((a, b) => RANK[statusOf(MAP.rules[a.rule])] - RANK[statusOf(MAP.rules[b.rule])] || a.size - b.size)[0];
-}
+const decide = hits => RouteCore.decide(hits, MAP.rules);
 
 // Why a spot is "Unknown" (RouteCore.whyUnknown): which honest reason applies; never implies allowed.
 const whyUnknown = (r, top) => RouteCore.whyUnknown(r, top, MAP.meta.agency_rules || {});

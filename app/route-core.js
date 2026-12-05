@@ -14,6 +14,7 @@
   const EXPIRE_DAYS = 180;
   const RANK = { "Prohibited":0, "Not verified":1, "Permit needed":2, "Permitted":3 };
   const OVRANK = { "Prohibited":0, "Not verified":1, "Permit needed":2, "Not restricted":3 };
+  const CONFIDENT = new Set(["high", "medium"]);
   const LABEL = { no:"Don't fly", unk:"Not confirmed", cond:"Go only if you meet the conditions", yes:"Looks good" };
   const CLS = { no:"v-no", unk:"v-unk", cond:"v-cond", yes:"v-yes" };
   // 'error' (structural problems with the route itself) is not in the spec's list; it sits just before 'data'.
@@ -97,8 +98,11 @@
     if (!r) return "Not verified";
     const s = r.takeoff_landing;
     if (s === "Prohibited" || s === "Not verified") return s;
-    if (!Object.prototype.hasOwnProperty.call(RANK, s)) return "Not verified";
-    if (r.confidence === "low" || daysSinceAt(lastChecked(r), refDate(t, now)) > EXPIRE_DAYS) return "Not verified";
+    if (!Object.prototype.hasOwnProperty.call(RANK, s)) return "Not verified";  // empty or misspelt status is never a yes
+    // Only a confident (high/medium), dated, current rule can say yes or permit; a blank confidence or a malformed date
+    // (NaN age) is treated as unverified, never as "never expires".
+    const age = daysSinceAt(lastChecked(r), refDate(t, now));
+    if (!CONFIDENT.has(r.confidence) || !Number.isFinite(age) || age > EXPIRE_DAYS) return "Not verified";
     if (seasonallyClosed(r, toDate(t))) return "Prohibited";
     return s;
   }
@@ -106,7 +110,7 @@
     if (!r) return "Not verified";
     const s = r.overflight;
     if (!Object.prototype.hasOwnProperty.call(OVRANK, s)) return "Not verified";
-    if (s === "Not restricted" && (r.confidence === "low" || daysSinceAt(lastChecked(r), refDate(t, now)) > EXPIRE_DAYS)) return "Not verified";
+    if (s === "Not restricted") { const age = daysSinceAt(lastChecked(r), refDate(t, now)); if (!CONFIDENT.has(r.confidence) || !Number.isFinite(age) || age > EXPIRE_DAYS) return "Not verified"; }
     return s;
   }
 
@@ -380,9 +384,15 @@
   }
 
   // ---------- decide / games ----------
+  // Which area decides: the most restrictive one you're in. A designated launch site is an exception only inside its own
+  // landowner's land: it wins when its own rule currently says Permitted or Permit needed AND every other area here has
+  // the same owner (e.g. Fort Funston inside GGNRA). A circle never overrides another owner's land (a City park, a
+  // Wilderness, a park district), and an expired / unverified spot never hides the stricter area underneath.
   function decide(hits, rules, t = new Date(), now = new Date()) {
-    return hits.find(h => h.kind === "launch_site")
-      || [...hits].sort((a, b) => RANK[statusOf(rules[a.rule], t, now)] - RANK[statusOf(rules[b.rule], t, now)] || sizeOf(a) - sizeOf(b))[0];
+    const st = h => statusOf(rules[h.rule], t, now);
+    const site = hits.find(h => h.kind === "launch_site" && (st(h) === "Permitted" || st(h) === "Permit needed") && h.owner
+      && hits.every(o => o === h || o.kind === "launch_site" || o.owner === h.owner));
+    return site || [...hits].sort((a, b) => RANK[st(a)] - RANK[st(b)] || sizeOf(a) - sizeOf(b))[0];
   }
   function gamesOverlapping(games, from, to) {
     from = toDate(from); to = toDate(to);
@@ -475,7 +485,9 @@
     } else if (st === "Permit needed") {
       level = "cond"; title = `${prefix}: permit needed at ${name}`; body = firstSentence(r.permit_path) || "Get the landowner's permit first.";
     } else if (st === "Permitted") {
-      level = "yes"; title = `${prefix}: permitted at ${name}`; body = r.quote ? `"${r.quote}"` : (r.section_cite || "");
+      // A Permitted rule's condition (e.g. electric drones only, check closure orders) makes it conditional, as in point mode.
+      level = r.condition ? "cond" : "yes"; title = `${prefix}: permitted at ${name}${r.condition ? " (with a condition)" : ""}`;
+      body = (r.condition ? `${r.condition} ` : "") + (r.quote ? `"${r.quote}"` : (r.section_cite || ""));
     } else if (top && top.kind === "airport") {
       level = "no"; title = `${prefix}: airport property (${name})`;
       body = "Don't take off or land here without the airport manager's written permission. Planes and helicopters use it at low altitude.";
@@ -1050,7 +1062,7 @@
 
   const API = {
     VERSION, LIMITS, decodeTile, whyUnknown, BUF, EXPIRE_DAYS, RANK, OVRANK, LABEL, CLS, LITCHI_HEADER, HEADLINE_ORDER,
-    worst, statusOf, overStatusOf, decide, gamesOverlapping,
+    worst, statusOf, overStatusOf, decide, gamesOverlapping, CONFIDENT,
     legsOf, requiredTiles, samplePoints, validate, keyOf, analyze, defaultAlt,
     encode, decode,
     toGpx, toKml, toLitchiCsv, applyFix,

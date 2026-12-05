@@ -11,7 +11,16 @@ const OUT = process.argv[3] || "shots";
 // "region" checks only apply when that region (or the statewide "ca" that contains it) is the active one.
 const CHECKS = [
   { id:"joshua-tree", name:"Joshua Tree National Park (Riverside)", lat:33.9813, lon:-116.42982, region:"ca", expectRegion:"No." },
-  { id:"paramount", name:"Paramount Ranch North Racetrack Loop: designated drone area (Los Angeles)", lat:34.1155, lon:-118.75614, region:"ca", expectRegion:"Yes", expectText:"Electric or non-motorized" },
+  { id:"paramount", name:"Paramount Ranch street address (no circle until the designated loop is located)", lat:34.1155, lon:-118.75614, region:"ca", expectRegion:"No." },
+  // Safety review 2026-12-05 repro points: the stricter answer the data supports.
+  { id:"coyote-valley-sj", name:"Northern Coyote Valley (City of San Jose) inside the old OSA 2 km circle", lat:37.21339, lon:-121.74654, region:"ca", expectRegion:"No." },
+  { id:"brushy-peak", name:"Brushy Peak (EBRPD) next to the EBRC club field", lat:37.72340, lon:-121.70555, region:"ca", expectRegion:"No." },
+  { id:"seacliff-field", name:"Seacliff State Beach designated field", lat:36.9680, lon:-121.9090, region:"ca", expectRegion:"Yes" },
+  { id:"seacliff-beach", name:"Seacliff State Beach, 170 m from the field", lat:36.96854, lon:-121.90720, region:"ca", expectRegion:"No." },
+  { id:"domeland-blm", name:"Domeland Wilderness, BLM-managed part", lat:35.90011, lon:-118.06691, region:"ca", expectRegion:"No." },
+  { id:"crissy-field", name:"Crissy Field (GGNRA piece with its own CPAD name)", lat:37.80498, lon:-122.45589, region:"ca", expectRegion:"No." },
+  { id:"long-ridge-sc", name:"Long Ridge OSP, Santa Cruz County side (Midpen)", lat:37.26374, lon:-122.14579, region:"ca", expectRegion:"No." },
+  { id:"santa-fe-dam", name:"Santa Fe Dam (USACE, LA District)", lat:34.13025, lon:-117.94716, region:"ca", expectRegion:"No." },
   { id:"sbnf", name:"San Bernardino National Forest, outside Wilderness", lat:34.175048, lon:-117.556544, region:"ca", expectRegion:"Yes", expectText:"forest closure orders" },
   { id:"san-gorgonio", name:"San Gorgonio Wilderness (Wilderness overlay)", lat:34.116382, lon:-116.867706, region:"ca", expectRegion:"No." },
   { id:"omelveny", name:"O'Melveny Park (City of Los Angeles)", lat:34.30966, lon:-118.52501, region:"ca", expectRegion:"No." },
