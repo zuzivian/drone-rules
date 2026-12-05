@@ -104,7 +104,7 @@ class Fixture:
                                    feat({"wildernessname": "Lower Field", "_src": 0}, box(-121.8, 40.6, -121.7, 40.7)),  # lowercase fields (USFS EDW)
                                    feat({"NAME": "Layer Lakes Wilderness", "_src": 1}, box(-121.2, 40.8, -121.1, 40.9))]))  # same one, 2nd layer
         self.regions = {"active": "test", "regions": {
-            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"], "socal": bm.REGIONS["regions"]["socal"],
+            "bay": bm.REGIONS["regions"]["bay"], "norcal": bm.REGIONS["regions"]["norcal"], "socal": bm.REGIONS["regions"]["socal"], "ca": bm.REGIONS["regions"]["ca"],
             "test": {"label": "Test Region", "long": "the two test counties", "counties": ["Westco", "Eastco"], "bbox": [-122, 40, -120, 41],
                      "raw": {"cpad": "cpad.geojson.gz", "counties": "counties.geojson.gz", "faa": "faa.geojson.gz", "nsufr": "nsufr.geojson",
                              "airports": "airports.json.gz", "faa_airports": "faa_apt.geojson", "wilderness": "wild.geojson.gz", "population": None},
@@ -464,7 +464,7 @@ class StatewideTest(unittest.TestCase):
         self.assertEqual(sorted(sum(ca["search_groups"].values(), [])), sorted(ca["counties"]))
         for kind in ("cpad", "counties", "faa", "nsufr", "faa_airports", "wilderness", "nlcs"):
             self.assertEqual(ca["raw"][kind], [nc["raw"][kind], sc["raw"][kind]], kind)
-        self.assertEqual(bm.REGIONS["active"], "norcal", "ca goes live only after its data and size checks")
+        self.assertEqual(bm.REGIONS["active"], "ca", "statewide is live (activated after the SoCal data and size checks)")
 
     def test_merged_raw_drops_duplicates(self):
         tmp = pathlib.Path(tempfile.mkdtemp())
@@ -610,6 +610,31 @@ class SocalWave1Test(unittest.TestCase):
 
     def test_only_permitted_rows_carry_a_condition(self):
         self.assertEqual(sorted(rid for rid, r in self.rows.items() if r.get("condition") and r["takeoff_landing"] != "Permitted"), [])
+
+
+class ShippedBuildTest(unittest.TestCase):
+    """The committed app/ build is the active region's, inside the budgets the weekly job enforces."""
+    def test_active_build_within_budgets(self):
+        regions = json.loads((REPO / "data" / "regions.json").read_text())
+        sizes = json.loads((REPO / "data" / "weekly" / "sizes.json").read_text())
+        b = regions["budgets"]
+        self.assertEqual(sizes["region"], regions["active"])
+        self.assertLessEqual(b["index_max_kb"], 860, "index cap: map-data.js loads on every visit")
+        self.assertLessEqual(sizes["index_kb"], b["index_max_kb"])
+        self.assertLessEqual((REPO / "app" / "map-data.js").stat().st_size, b["index_max_kb"] * 1024)
+        self.assertLessEqual(sizes["tile_max_kb"], b["tile_max_kb"])
+        self.assertLessEqual(sizes["tiles"], b["tile_count"])
+        self.assertEqual(sizes["warnings"], [])
+
+    def test_statewide_agency_rows_skip_the_bay(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        for rid in ("nps-norcal", "usfws-norcal", "cdfw-wildlife-areas-norcal", "usace-norcal"):
+            self.assertEqual(rows[rid]["scope"], "ca-ex-bay", rid)
+        self.assertEqual(rows["usbr-general-v2"]["scope"], "ca")
+        ex = bm.rule_scope({"id": "x", "scope": "ca-ex-bay"})
+        self.assertEqual(len(ex), 49)
+        self.assertNotIn("Alameda", ex)
+        self.assertIn("Riverside", ex)
 
 
 class VesselWatersTest(unittest.TestCase):
