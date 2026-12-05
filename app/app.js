@@ -276,9 +276,9 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   // Managing-agency copies say whose rule it is; if the owner's own researched rule is Not verified, they say that first.
   const ownNv = r && r.owner_rule ? "Owner's own rule: not verified; " : "";
   if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. ${ownNv}the managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`.replace(/^No\. t/, "No. T")
-    : "No. The landowner prohibits takeoff and landing here.", "Find a spot below."];
+    : "No. Don't take off or land here.", `${esc((ctx.top && ctx.top.owner) || (r && r.landowner) || "The landowner")} doesn't allow drone takeoff or landing here. The nearest yes is below.`];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
-  if (st === "Not verified" && !perm) return ["v-unk", "Unknown. Don't launch until you confirm.", `${esc(whyUnknown(r, ctx.top))} Ask the landowner (below) or check posted signs.`];
+  if (st === "Not verified" && !perm) return ["v-unk", "Not verified. Don't launch yet.", `${esc(whyUnknown(r, ctx.top))} That's not permission. Ask the landowner (below) or read the posted signs.`];
   const req = st === "Permit needed" && !perm ? firstSentence(r.permit_path) : "";
   const night = ctx.night ? " It's dark now: you need anti-collision lights visible for 3 miles." : "";
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
@@ -385,14 +385,18 @@ function contactLinks(r, place, lat, lon) {
   return { links, body };
 }
 
+// A place card: arrow-sign distance with a compass bearing from the reference point, and the source + checked date in mono.
+const goHtml = (s, here) => `<span class="go"><span class="dist${s.st === "Permitted" ? "" : " cond"}">${mi(s.d)}</span><span class="brg"><i style="transform:rotate(${{ N:0, NE:45, E:90, SE:135, S:180, SW:225, W:270, NW:315 }[bearing([here.lon, here.lat], [s.lon, s.lat])]}deg)"></i>${bearing([here.lon, here.lat], [s.lon, s.lat])}</span><a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>`;
+const srcLine = r => `<span class="srcln">SOURCE ${esc(r.section_cite || "on file")} · CHECKED ${esc(fmtDay(r.verified_on || ""))}</span>`;
+const HILLS = `<svg class="hills" viewBox="0 0 320 56" aria-hidden="true"><path class="h2" d="M0 44 60 22l40 14 50-26 60 30 40-12 70 22v4H0z"/><path class="h1" d="M0 50l50-14 50 10 60-18 70 22 40-8 50 10v4H0z"/><path class="oak" d="M258 46v-9m0 0c-9 0-12-10-4-12 2-7 12-7 14 0 8 2 5 12-4 12"/><path class="poppy" d="M24 52v-6m14 6v-5m12 5v-6"/><circle class="poppy" cx="24" cy="45" r="2"/><circle class="poppy" cx="38" cy="46" r="2"/><circle class="poppy" cx="50" cy="45" r="2"/><path class="chev" d="M150 30l10-8 10 8"/></svg>`;
 function spotsHtml(here, n = 4) {
   const list = SPOTS.map(s => ({ ...s, d:km(here, s) })).sort((a, b) => a.d - b.d).slice(0, n);
-  if (!list.length) return `<p class="muted">None in our data yet.</p>`;
+  if (!list.length) return `${HILLS}<p class="muted">Nothing mapped here yet. Ask the landowner before you take off.</p>`;
   return `<ul class="spots">${list.map(s => `<li>
     <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
     <span class="req">${esc(s.st === "Permitted" ? (s.r.condition || s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
-    <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
-  </li>`).join("")}</ul>`;
+    ${srcLine(s.r)}${goHtml(s, here)}
+  </li>`).join("")}</ul><p class="fine">Distances are straight-line from your spot.</p>`;
 }
 
 // Which area decides the answer (RouteCore.decide): the most restrictive area you're in (e.g. a city park on Stanford land
@@ -422,7 +426,10 @@ function check(lat, lon, how, acc) {
 const GLYPH = { no:"M20 20 44 44M44 20 20 44", cond:"M32 15v23M32 47.5v.5", unk:"M23.5 25c0-6 4-10 9-10s9 3.6 9 8.5c0 6.5-9 7-9 13v2M32.5 47.5v.5",
                 yes:"M18 33.5l9.5 10L46.5 21" };
 const fmtDay = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", { day:"numeric", month:"short", year:"numeric" }); };
-function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml }) {
+let lastCelebrated = "";
+// The brand drone (header mark), perched on the card corner; it lifts off only on a verified yes.
+const DRONE = `<svg viewBox="0 0 40 20" aria-hidden="true"><path d="M8 6h8m8 0h8M12 6v3m16-3v3M14 9h12l-2 5h-8z"/><circle cx="20" cy="11.5" r="1.4"/></svg>`;
+function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebrate, replay }) {
   const k = vc.slice(2), researched = r && top && !r.auto && r.verified_on;
   const word = { no:"Prohibited", cond: st === "Permit needed" && !permission ? "Permit needed" : "Conditions apply", unk:"Not verified", yes:"Permitted" }[k];
   const plate = `<div class="plate" aria-hidden="true">${k === "unk" ? `<span class="off">OFF</span>` : ""}<svg viewBox="0 0 64 64"><path d="${GLYPH[k]}"/></svg></div>`;
@@ -442,7 +449,8 @@ function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml }) {
     ? `<div class="closure">${esc([r.condition, r.closed_dates ? `Seasonal closure: ${r.closed_dates}.` : ""].filter(Boolean).join(" "))}</div>` : "";
   const ceil = cell ? cell.ceil : 400;
   const tape = k === "yes" ? `<div class="tape" aria-label="Altitude limit ${ceil} ft">${[0, 100, 200, 300, 400].map(f => `<span class="${f === ceil ? "stop" : f > ceil ? "over" : ""}">${f}</span>`).join("")}</div>` : "";
-  return `<section class="vcard v-${k}"><div class="spine" aria-hidden="true"></div>
+  const fx = celebrate ? `<div class="perch" aria-hidden="true">${DRONE}</div><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>` : "";
+  return `<section class="vcard v-${k}${celebrate ? (replay ? " celebrate done" : " celebrate") : ""}"><div class="spine" aria-hidden="true"></div>${fx}
     <div class="vhead">${plate}<div class="word">${word}${k === "unk" ? ` <span class="tag treat">TREAT AS NO</span>` : ""}</div>
       <div class="verdict ${vc}"><b>${vt}</b><span>${vs}</span></div></div>
     ${placeHtml}${k === "unk" ? `<p class="safety">Not verified never means allowed.</p>` : ""}${closure}${tape}
@@ -482,6 +490,10 @@ function checkNow(lat, lon, how, acc) {
   if (top && top.kind === "airport" && !permission && vc !== "v-no")
     [vc, vt, vs] = ["v-no", "No. This is airport property.", "Don't take off or land here without the airport manager's written permission. Planes and helicopters use it at low altitude."];
   if (air.apt && vc === "v-yes") { vc = "v-cond"; vs += ` Near ${aptLabel(air.apt)}: give way to planes.`; }
+  // The "can fly" moment fires only on a real landowner yes: final class v-yes, a current Permitted rule, not permission mode
+  // (night, airport and condition downgrades are already v-cond). It plays once per spot, never on a re-render of the same one.
+  const celebrate = vc === "v-yes" && !permission && st === "Permitted" && !!(r && top);
+  if (celebrate) vs = vs.replace("The landowner allows it. Check TFRs on the day.", "Good spot. The landowner allows it. Have a good flight, and check TFRs on the day.");
   const stale = r && r.verified_on && daysSince(lastChecked(r)) > STALE_DAYS;
   const hist = r ? (MAP.history || {})[r.id] || [] : [];
   const others = hits.filter(h => h !== top && h.rule !== top.rule);
@@ -489,7 +501,9 @@ function checkNow(lat, lon, how, acc) {
   const place = top ? top.name : "this spot";
   const placeHtml = top ? `<h2>${esc(top.name)}</h2><p class="muted own">${esc(top.owner || r.landowner)} · ${esc(r.jurisdiction_type)}${top.city ? " · " + esc(top.city) : ""}</p>`
               : `<h2>No park or campus mapped here</h2><p class="muted own">${how === "gps" ? "Your location" : "Dropped pin"} · ${lat.toFixed(4)}, ${lon.toFixed(4)}</p>`;
-  let h = signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml });
+  const replay = celebrate && lastCelebrated === key;
+  if (celebrate) lastCelebrated = key;
+  let h = signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebrate, replay });
   if (st === "Not verified" || st === "Permit needed")
     h += `<label class="perm"><input type="checkbox" id="perm" ${permission ? "checked" : ""}> I have the landowner's permission${st === "Permit needed" ? " or the permit" : ""} for this spot</label>`;
   if (acc && acc > 50) h += `<div class="warn">Your GPS is only accurate to about ${Math.round(acc)} m. Move to open sky or tap your exact spot on the map.</div>`;
@@ -499,7 +513,7 @@ function checkNow(lat, lon, how, acc) {
     <div class="check"><span class="ic ${permission ? "yes" : landIc(st)}">${ICON[permission ? "yes" : landIc(st)]}</span><div><b>Take off / land: ${permission ? "you have permission" : esc(st)}</b><div>${
       permission ? "You said you have the landowner's permission. We haven't verified it, so carry it in writing."
       : top ? esc(st === "Permit needed" ? firstSentence(r.permit_path) : st === "Not verified" ? (r.flags || "No verified rule yet.") : (r.quote ? `"${r.quote}"` : r.section_cite))
-          : "Probably private property, a street or other public land. You need the owner's permission."}</div></div></div>
+          : "Nothing mapped here. It's probably private land or a street. Ask the owner before you take off."}</div></div></div>
     <div class="check"><span class="ic ${restrictsOver(r) ? "no" : ownOver === "Not restricted" ? "yes" : "unk"}">${ICON[restrictsOver(r) ? "no" : ownOver === "Not restricted" ? "yes" : "unk"]}</span><div><b>Fly over: ${
       !top ? "no local rule mapped" : restrictsOver(r) ? (ownOver === "Permit needed" ? "permit needed" : "prohibited") : ownOver === "Not restricted" ? "not restricted by the local rule" : "not verified"}</b><div>${
       top ? esc(r.overflight_note || "") : ""}${over.length ? `<div class="over-list">Within ${OVER_M} m, don't fly over: ${over.map(o =>
@@ -558,14 +572,15 @@ function openFinder(keepView) {
   const all = SPOTS.map(s => ({ ...s, d:km(origin, s) })).sort((a, b) => a.d - b.d);
   const list = all.filter(s => finderFilter === "all" || (finderFilter === "open" ? s.st === "Permitted" : s.st === "Permit needed"));
   const chip = (k, label, n) => `<button type="button" class="chip ${finderFilter === k ? "on" : ""}" data-filter="${k}">${label} (${n})</button>`;
-  $("#sheet-body").innerHTML = `<h2>Where can I fly?</h2>
-    <p class="muted">Places with a verified rule that allows drones, nearest to ${myPos ? "you" : last ? "your pin" : "the map center"}. Distances are straight-line.</p>
+  const ref = myPos ? "your location" : last ? "your spot" : "the map center";
+  $("#sheet-body").innerHTML = `${HILLS}<h2>Where can I fly?</h2>
+    <p class="muted">Nearest to ${ref} (${origin.lat.toFixed(2)}, ${origin.lon.toFixed(2)}). ${all.length} places checked so far, each with its source.</p>
     <div class="filters">${chip("all", "All", all.length)}${chip("open", "Open to anyone", all.filter(s => s.st === "Permitted").length)}${chip("members", "Membership or permit", all.filter(s => s.st === "Permit needed").length)}</div>
     ${list.length ? `<ul class="spots">${list.map(s => `<li>
       <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
       <span class="req">${esc(fits(s))}${s.r.closed_dates && seasonallyClosed(s.r) ? " Closed this season." : ""}</span>
-      <span class="go">${mi(s.d)}<a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>
-    </li>`).join("")}</ul>` : `<p class="muted">None in this group yet.</p>`}
+      ${srcLine(s.r)}${goHtml(s, origin)}
+    </li>`).join("")}</ul><p class="fine">Distances are straight-line from ${ref}.</p>` : `<p class="muted">None in this group yet.</p>`}
     <h3>Public land nearby</h3><div id="finder-land" class="muted">Looking for public land whose rule allows launching…</div>
     <p class="fine">We only list a place once we've read a rule that allows drones there. Own or manage land pilots could use? <a href="#" id="btn-offer">Offer a launch spot</a>.</p>`;
   $("#sheet").scrollTop = 0;
@@ -718,7 +733,7 @@ $("#btn-locate").onclick = () => {
     map.setView([lat, lon], Math.max(map.getZoom(), 16)); if (routeOn()) return Route.tap(lat, lon, "gps", accuracy); check(lat, lon, "gps", accuracy);
   }, err => {
     $("#btn-locate").classList.remove("on");
-    alert(err.code === 1 ? "Location permission is off. Turn it on for this site in your browser settings, or tap the map." : "Couldn't get your location. Tap the map instead.");
+    alert(err.code === 1 ? "Location is off for this site. Turn it on in your browser settings, or tap the map." : "Couldn't get your location. Tap the map instead.");
   }, { enableHighAccuracy:true, timeout:15000, maximumAge:30000 });
 };
 document.addEventListener("change", e => {

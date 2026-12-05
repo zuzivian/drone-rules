@@ -104,7 +104,8 @@ with sync_playwright() as p:
     page.click("#btn-locate")
     page.wait_for_selector(".verdict")
     ok("Rinconada" in page.locator("#sheet h2").inner_text(), "GPS lands in Rinconada Park")
-    ok(verdict(page).startswith("Unknown"), "Rinconada verdict is Unknown, not allowed")
+    ok(verdict(page).startswith("Not verified"), "Rinconada verdict is Not verified, not allowed")
+    ok(page.locator(".celebrate").count() == 0, "no celebration on Not verified")
     card = page.locator("section.vcard")
     ctext = card.inner_text()
     ok("Not verified never means allowed." in ctext and "TREAT AS NO" in ctext, "Rinconada sign: safety line and TREAT AS NO tag")
@@ -117,12 +118,13 @@ with sync_playwright() as p:
              ("Lake Lagunita (Stanford land, club sites not published)", "?lat=37.42296&long=-122.17370", "No."),
              ("Coyote Hill (Stanford land)", "?lat=37.39990&long=-122.15470", "No."),
              ("Bedwell", "?lat=37.49350&long=-122.17350", "No."),
-             ("Downtown street", "?lat=37.44400&long=-122.16100", "Unknown")]
+             ("Downtown street", "?lat=37.44400&long=-122.16100", "Not verified")]
     for name, q, want in cases:
         page.goto(BASE + q, wait_until="networkidle")
         v = verdict(page)
         ok(v.startswith(want), f"{name}: '{v}'")
         sign_ok(page, name)
+        ok(page.locator(".celebrate").count() == 0, f"{name}: no celebration unless it's a verified yes")
     page.goto(BASE + "?lat=37.39990&long=-122.15470", wait_until="networkidle")
     ok("Stanford Stadium game-day TFR" in page.locator(".checks").inner_text(), "stadium game-day TFR listed within 3 nm")
     tfr_txt = page.locator("#sheet").inner_text()
@@ -243,8 +245,9 @@ with sync_playwright() as p:
     page.check("#perm")
     page.wait_for_selector(".verdict b:has-text('ermission')", timeout=5000)
     ok("permission" in verdict(page).lower(), f"permission mode: '{verdict(page)}'")
+    ok(page.locator(".celebrate").count() == 0, "permission mode never celebrates")
     page.evaluate("() => check(37.4445, -122.1605, 'tap')")
-    ok(not page.locator("#perm").is_checked() and verdict(page).startswith("Unknown"), "permission resets at a new spot")
+    ok(not page.locator("#perm").is_checked() and verdict(page).startswith("Not verified"), "permission resets at a new spot")
 
     # 4. Ask the landowner: block + request, and contact parsing
     ok(page.locator("h3:has-text('Ask the landowner')").count() == 1 and page.locator("#btn-copy-ask").count() == 1, "ask-the-landowner block on unknown spots")
@@ -274,13 +277,15 @@ with sync_playwright() as p:
         la, lo = pt_of(name, rule)
         page.goto(BASE + f"?lat={la}&long={lo}", wait_until="networkidle")
         ok(verdict(page).startswith(want), f"{name}: '{verdict(page)}'")
+        ok(page.locator(".celebrate").count() == 0, f"{name}: no celebration")
     page.goto(BASE + "?lat=37.71400&long=-122.50200", wait_until="networkidle")
-    ok(not verdict(page).startswith("No. The landowner") and "Fort Funston" in page.locator("#sheet h2").inner_text(), f"Fort Funston designated area wins over GGNRA: '{verdict(page)}'")
+    ok(not verdict(page).startswith("No.") and "Fort Funston" in page.locator("#sheet h2").inner_text(), f"Fort Funston designated area wins over GGNRA: '{verdict(page)}'")
+    ok(page.locator(".vcard.celebrate").count() == 1, "Fort Funston (verified yes) celebrates")
     sj = next((la, lo, rid) for n, la, lo, rid, place in idx if rid.startswith("auto-") and "city-of" in rid)
     page.goto(BASE + f"?lat={sj[0]}&long={sj[1]}", wait_until="networkidle")
     owner = page.evaluate("rid => MAP.rules[rid].landowner", sj[2])
-    ok(verdict(page).startswith("Unknown") and owner in page.locator("#sheet .muted").first.inner_text(), f"unresearched city park ({owner}): Unknown, owner shown")
-    page.goto(BASE + "?lat=35.37300&long=-119.01900", wait_until="networkidle")  # Bakersfield (Kern): outside every region
+    ok(verdict(page).startswith("Not verified") and owner in page.locator("#sheet .muted").first.inner_text(), f"unresearched city park ({owner}): Not verified, owner shown")
+    page.goto(BASE + "?lat=39.52960&long=-119.81380", wait_until="networkidle")  # Reno, Nevada: outside every region (all of CA is covered)
     ok(page.locator("#sheet h2").inner_text().startswith("Outside the "), "outside the covered counties says so")
 
     # Offline: service worker should serve the app after one visit
