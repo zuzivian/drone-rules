@@ -520,11 +520,16 @@ class StatewideTest(unittest.TestCase):
         self.assertEqual(res["y_cpad.geojson"]["status"], "error-optional")    # the prefetched region's never does
 
 
+NEAR_SPOT = {"id": "near-spot-test", "landowner": "Test County Parks", "agency_match": "Test County Parks", "unit_name": "Test field",
+             "takeoff_landing": "Permitted", "overflight": "Not verified", "spot": "yes", "lat": "40.505", "lon": "-121.495",
+             "radius_m": "50", "confidence": "high", "source_url": "https://example.gov/field", "verified_on": "2026-12-04"}
+
+
 class RulesDetailSplitTest(unittest.TestCase):
     """Display text moves to app/rules-detail.json; the index keeps what decides an answer."""
     @classmethod
     def setUpClass(cls):
-        cls.fx = Fixture().build()
+        cls.fx = Fixture(extra_rows=[NEAR_SPOT]).build()
 
     def test_index_has_no_display_text_and_detail_has_it(self):
         C, D = self.fx.compact_rules, self.fx.detail
@@ -632,13 +637,61 @@ class ShippedBuildTest(unittest.TestCase):
 
     def test_statewide_agency_rows_skip_the_bay(self):
         rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
-        for rid in ("nps-norcal", "usfws-norcal", "cdfw-wildlife-areas-norcal", "usace-norcal"):
+        for rid in ("usfws-norcal", "cdfw-wildlife-areas-norcal", "usace-norcal"):
             self.assertEqual(rows[rid]["scope"], "ca-ex-bay", rid)
         self.assertEqual(rows["usbr-general-v2"]["scope"], "ca")
+        self.assertEqual(rows["nps-norcal"]["scope"], "ca", "the Bay has only unit-scoped NPS rows, so NPS is statewide (safety review #8)")
         ex = bm.rule_scope({"id": "x", "scope": "ca-ex-bay"})
         self.assertEqual(len(ex), 49)
         self.assertNotIn("Alameda", ex)
         self.assertIn("Riverside", ex)
+
+
+class SafetyReviewBuildTest(unittest.TestCase):
+    """docs/reviews/safety-2026-12-05.md: build-side findings."""
+    def test_spot_with_unit_match_never_claims_the_whole_unit(self):  # finding 7
+        spot = dict(NEAR_SPOT, id="unit-spot-test", unit_match="Test County Park", confidence="low", lat="40.95", lon="-121.95")
+        ban = {"id": "test-county-ban", "landowner": "Test County", "agency_match": "Test County Parks", "scope": "county:Westco",
+               "takeoff_landing": "Prohibited", "overflight": "Not verified", "confidence": "high", "source_url": "https://example.gov/ban",
+               "verified_on": "2026-12-04", "quote": "No drones."}
+        fx = Fixture(extra_rows=[spot, ban]).build()
+        self.assertEqual(fx.areas["cpad-4"]["rule"], "test-county-ban")
+
+    def test_spot_owner_is_the_cpad_agency_or_nobody(self):
+        self.assertEqual(bm.spot_owner({"landowner": "California State Parks"}), "California Department of Parks and Recreation")
+        self.assertEqual(bm.spot_owner({"landowner": "National Park Service"}), "United States National Park Service")
+        self.assertEqual(bm.spot_owner({"landowner": "x", "agency_match": "Concord, City of"}), "Concord, City of")
+        self.assertEqual(bm.spot_owner({"landowner": "[not stated] (field run by East Bay RC)"}), "")
+        fx = Fixture(extra_rows=[NEAR_SPOT]).build()
+        self.assertEqual(fx.areas["spot-near-spot-test"]["owner"], "Test County Parks")
+        self.assertIn("near-spot-test", fx.map["spots"])
+
+    def test_wilderness_keeps_non_forest_service_parts(self):  # finding 6
+        A, B = box(-121.2, 40.8, -121.1, 40.9), box(-121.1, 40.8, -121.0, 40.9)
+        data = fc([feat({"WILDERNESSNAME": "Split Peak", "_src": 0}, A),
+                   feat({"WILDERNESSNAME": "Split Peak Wilderness", "AGENCY": "FS", "_src": 1}, A),
+                   feat({"WILDERNESSNAME": "Split Peak Wilderness", "AGENCY": "BLM", "_src": 1}, B)])
+        saved = bm.load_raw
+        bm.load_raw = lambda name, need_all=True: data if name == "w" else saved(name, need_all)
+        try:
+            out = bm.wilderness_features({"raw": {"wilderness": "w"}}, [])
+        finally:
+            bm.load_raw = saved
+        self.assertEqual(len(out), 2, [(o[0], o[1]) for o in out])
+        self.assertEqual(sorted(o[1] for o in out), ["", "BLM"])
+
+    def test_safety_review_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.assertEqual(rows["usace-norcal"]["takeoff_landing"], "Prohibited")  # 12: same 'is prohibited' quote as usace-general
+        self.assertEqual(rows["usace-norcal"]["quote"].strip()[:60], rows["usace-general"]["quote"].strip()[:60])
+        self.assertEqual(rows["sd-city-parks"]["takeoff_landing"], "Not verified")  # 13: gliders only
+        self.assertEqual(rows["midpen-district"]["scope"], "county:Santa Clara|San Mateo|Santa Cruz")  # 9
+        self.assertNotEqual(rows["osa-coyote-valley"]["spot"], "yes")  # 1/10: agency-wide, not a 2 km circle
+        self.assertEqual(rows["nps-samo-paramount-ranch"]["radius_m"], "0")  # 14
+        self.assertLessEqual(int(rows["sp-seacliff"]["radius_m"]), 60)  # 15
+        sizes = json.loads((REPO / "data" / "weekly" / "sizes.json").read_text())
+        for ag in ("United States National Park Service", "Midpeninsula Regional Open Space District"):
+            self.assertNotIn(ag, sizes["agency_rows_leave_auto"])
 
 
 class VesselWatersTest(unittest.TestCase):

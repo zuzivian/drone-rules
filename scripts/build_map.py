@@ -17,6 +17,7 @@ Usage: python3 -I scripts/build_map.py [--region bay|norcal]
 Exits non-zero if a size budget in data/regions.json is exceeded, so the weekly job does not deploy.
 """
 import csv
+from collections import Counter
 import gzip
 import json
 import math
@@ -182,6 +183,21 @@ def size_tol(rings):
     return 0.00004 if diag < 0.1 else 0.0001 if diag < 0.5 else 0.00015
 
 
+# A launch-site circle can only override land of its own landowner (RouteCore.decide compares area owners), so the spot's
+# owner is written as the CPAD agency name. A private or unstated club field gets "" and never overrides anyone's land.
+SPOT_OWNER = {"National Park Service": "United States National Park Service",
+              "California State Parks": "California Department of Parks and Recreation",
+              "Santa Clara Valley Open Space Authority": "Santa Clara Valley Open Space Authority",
+              "County of Santa Clara": "Santa Clara County Parks and Recreation Dept., County of",
+              "Santa Clara County Parks (field run by SCCMAS)": "Santa Clara County Parks and Recreation Dept., County of",
+              "City of Concord": "Concord, City of", "City of Sunnyvale": "Sunnyvale, City of"}
+
+
+def spot_owner(r):
+    ag = [a.strip() for a in (r.get("agency_match") or "").split("|") if a.strip() and a.strip() != "*"]
+    return ag[0] if ag else SPOT_OWNER.get((r.get("landowner") or "").strip(), "")
+
+
 def area_rec(id, name, rule, outer, inner, src, kind="park", owner="", access="", city=""):
     tol = size_tol(outer)
     return {"id": id, "name": name, "rule": rule, "kind": kind, "owner": owner, "access": access, "city": city,
@@ -343,8 +359,10 @@ def wilderness_features(reg, cpad_feats):
     for f in (data or {}).get("features", []):
         q = {k.lower(): v for k, v in (f.get("properties") or {}).items()}
         nm = norm(next((str(q[k]) for k in ("wildernessname", "wilderness_name", "name", "wildname", "nwps_name") if q.get(k)), ""))
-        if q.get("_src", 0) != first_src.get(nm, 0):
-            continue  # the same Wilderness from a second layer
+        if q.get("_src", 0) != first_src.get(nm, 0) and str(q.get("agency") or "FS").upper() in ("FS", "USFS", "FOREST SERVICE"):
+            continue  # the Forest Service part again, from the second layer (the first, USFS EDW, already has it)
+        # A second-layer piece managed by BLM / NPS / FWS is kept: the Forest Service layer holds only the FS-managed part of a
+        # shared Wilderness, so dropping these lost the federal No on e.g. the BLM parts of Domeland and Santa Rosa.
         p, g = {k.lower(): v for k, v in (f.get("properties") or {}).items()}, f.get("geometry")
         if not g:
             continue
@@ -652,8 +670,8 @@ def main(argv=None):
     by_unit_any = {}  # agency_match "*": the unit's rule applies to every holding with that UNIT_NAME, whoever holds it
                       # (CPAD splits a state park unit across fee owners: Forest Service, State Lands, DWR ...)
     for r in rows:
-        if r.get("spot") == "yes" and not r.get("unit_match"):
-            continue  # a designated spot covers its own circle only, never a whole agency's land
+        if r.get("spot") == "yes":
+            continue  # a designated spot covers its own circle only, never a whole unit or agency's land (even with unit_match)
         units = [u.strip() for u in r.get("unit_match", "").split("|") if u.strip()]
         scope = rule_scope(r)
         for ag in filter(None, (x.strip() for x in r.get("agency_match", "").split("|"))):
@@ -821,7 +839,7 @@ def main(argv=None):
             if not touches_cov([ring]):
                 continue  # a spot outside this region's coverage (e.g. a Bay field in a socal-only build)
             areas.append(area_rec(f"spot-{r['id']}", r["unit_name"], r["id"], [ring], [],
-                                  f"{r['radius_m']} m around the designated area (approximate)", kind="launch_site", owner=r["landowner"]))
+                                  f"{r['radius_m']} m around the designated area (approximate)", kind="launch_site", owner=spot_owner(r)))
 
     rules.update({a["id"]: a for a in auto.values()})
     rules.update(derived)
@@ -986,7 +1004,8 @@ def main(argv=None):
     search = merge_split_units(search)
     search_files = write_search(search, reg, budgets)
 
-    spots = [r["id"] for r in rows if r.get("spot") == "yes"]
+    # Only spots whose designated area is actually mapped (a drawn circle) are offered as places to fly.
+    spots = sorted({a["rule"] for a in areas if a["kind"] == "launch_site"})
     used = {a["rule"] for a in areas} | set(spots)
     used = sorted(used | {rules[k]["derived_from"] for k in used if rules[k].get("derived_from")})  # copies need their base
     detail = {}  # rule id -> display text, shipped in app/rules-detail.json (loaded with the first tiles)
@@ -1030,6 +1049,9 @@ def main(argv=None):
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
         "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
         "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "nlcs_holdings": nlcs_holdings, "warnings": warnings,
+        # Holdings that fell to the automatic Not verified answer although their agency has a researched agency-wide row
+        # elsewhere (the row's scope stops short, e.g. an empty scope = the Bay, or ca-ex-bay with only unit rows in the Bay).
+        "agency_rows_leave_auto": dict(sorted(Counter(a["owner"] for a in areas if a["rule"].startswith("auto-") and a["owner"] in by_agency).items())),
     }
     sizes |= coverage_stats(cpad_feats, rules, areas, auto)
     print(json.dumps(sizes))
