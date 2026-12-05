@@ -7,7 +7,7 @@ based on `norcal-wave1-brief.md`): `agency_match: "*"` for State Parks unit or d
 scopes, and `-vN` ids for replacements.
 
 **Output.** `data/research/socal_wave2.jsonl`, plus a short summary listing rows by status, blocked pages and unconfirmed CPAD
-names. 15 targets, about 20–30 rows.
+names. 15 targets, about 20–30 rows. Nonprofit and private land is out of scope, as in NorCal; the one exception is Catalina (target 6).
 
 **Sources.** Same rules as wave 1:
 - Every row needs a primary `source_url` (or `quote_url`), even a Not verified row.
@@ -58,23 +58,27 @@ scope means the Bay counties.
    - Wave 1's `sd-city-parks` covers only motorless model gliders. Does the SDMC regulate powered UAS anywhere in parks
      (ch. 6 art. 3) or at Public Utilities reservoirs?
    - Mission Bay has its own rules: check them.
-8. **The Wildlands Conservancy** (Kern, San Bernardino and Riverside): Wind Wolves, Pioneertown Mountains, Whitewater, Mission
-   Creek and Oak Glen preserves. Preserve rules on drones.
-9. **The Nature Conservancy, SoCal preserves** (Santa Barbara, Kern and SLO): Jack and Laura Dangermond Preserve and others in
-   CPAD under TNC. Preserve visitor rules on drones.
-10. **Mojave Desert Land Trust** (San Bernardino, Imperial and Kern). Visitor or land-use rules on drones.
-11. **Metropolitan Water District of Southern California**: Desert Land Ranch, and the Norton and Henderson parcels (Riverside),
+8. **Metropolitan Water District of Southern California**: Desert Land Ranch, and the Norton and Henderson parcels (Riverside),
     plus the LA-area reservoir sites in CPAD. Public-access rules, if any. Fenced or closed land without a drone rule is Not
     verified.
-12. **Santa Monica Mountains Conservancy** (Los Angeles and Ventura). It's a separate agency from MRCA (wave 1). Does SMMC have
+9. **Santa Monica Mountains Conservancy** (Los Angeles and Ventura). It's a separate agency from MRCA (wave 1). Does SMMC have
     its own park rules on drones, or adopt MRCA's (Ordinance No. 1-2004 or its current text)?
-13. **City of Santa Clarita open space** (Los Angeles, about 8,000 acres). Municipal code or open-space rules on drones or model
+10. **City of Santa Clarita open space** (Los Angeles, about 8,000 acres). Municipal code or open-space rules on drones or model
     aircraft.
-14. **Glendale, Burbank and Pasadena parks** (Los Angeles), for example Deukmejian Wilderness Park, Brand Park, Wildwood Canyon
+11. **Glendale, Burbank and Pasadena parks** (Los Angeles), for example Deukmejian Wilderness Park, Brand Park, Wildwood Canyon
     and Hahamongna/Arroyo Seco. Each city's municipal code section on drones or model aircraft in parks. One row per city.
-15. **Three land trusts:** Friends of the Desert Mountains (Riverside), Transition Habitat Conservancy (San Bernardino and Los
-    Angeles) and Center for Natural Lands Management (Kern, San Diego and Riverside). Visitor rules on drones. One row each;
-    Not verified where there's no rule.
+12. **California Department of Water Resources, SoCal lands** (Los Angeles, San Luis Obispo and San Bernardino; State Water
+    Project land outside the State Parks SRAs, for example around Pyramid Lake, Castaic and the California Aqueduct).
+    - DWR public-use rules (23 CCR) on aircraft, UAS or model aircraft.
+    - One agency row, scope `socal`.
+13. **Riverside, County of** (county-held land outside the Regional Park and Open Space District, which wave 1 covered).
+    - County ordinance on drones or model aircraft on county property.
+    - One agency row, scope `county:Riverside`.
+14. **Puente Hills Habitat Preservation Authority** (Los Angeles). Preserve rules or ordinance on drones.
+15. **Claremont, Escondido, Irvine and Long Beach parks and open space**, for example Claremont Hills Wilderness Park, Daley
+    Ranch and Lake Dixon (Escondido), Irvine Open Space Preserve, and the Long Beach parks and beaches.
+    - Each city's municipal code section on drones or model aircraft in parks.
+    - One row per city.
 
 **Also note in the summary (no rows needed):** the CPAD name for Castle Mountains National Monument (wave 1 could not find it
 under NPS), and the units each closure order covers in targets 1–2.
