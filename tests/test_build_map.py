@@ -487,6 +487,16 @@ class StatewideTest(unittest.TestCase):
         self.assertIs(bm.clip_ring(ring, (-9, -9, 9, 9)), ring)   # fully inside: unchanged
         self.assertEqual(bm.clip_ring(ring, (10, 10, 11, 11)), [])
 
+    def test_spot_outside_the_region_gets_no_circle_and_missing_osm_airports_is_a_warning(self):
+        far = {"id": "far-spot-test", "landowner": "Somebody", "unit_name": "Far field", "takeoff_landing": "Permitted", "overflight": "Not verified",
+               "spot": "yes", "lat": "34.0", "lon": "-118.0", "radius_m": "200", "confidence": "high", "source_url": "https://example.gov/f",
+               "verified_on": "2026-12-04"}
+        fx = Fixture(extra_rows=[far])
+        (fx.dir / "data" / "raw" / "airports.json.gz").unlink()
+        fx.build()
+        self.assertNotIn("spot-far-spot-test", fx.areas)
+        self.assertTrue(any("airports.json.gz" in w and "no OSM airport outlines" in w for w in fx.sizes["warnings"]))
+
     def test_prefetch_sources_never_hold_the_active_regions_deploy(self):
         spec = importlib.util.spec_from_file_location("weekly_p", REPO / "scripts" / "weekly.py")
         wk = importlib.util.module_from_spec(spec)
