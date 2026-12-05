@@ -36,6 +36,8 @@ def scope_of(r, regions):
         return set(regions["bay"]["counties"])
     if s == "norcal-ex-bay":
         return set(regions["norcal"]["counties"]) - set(regions["bay"]["counties"])
+    if s == "ca-ex-bay":
+        return set(regions["ca"]["counties"]) - set(regions["bay"]["counties"])
     if s == "statewide":
         return None
     if s in regions:

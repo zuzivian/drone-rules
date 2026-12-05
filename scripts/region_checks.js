@@ -7,8 +7,16 @@ const fs = require("fs"), path = require("path");
 
 const BASE = process.argv[2] || "http://localhost:8765/";
 const OUT = process.argv[3] || "shots";
-// New-region checks first (Northern California); the Bay controls must keep their answers.
+// Region checks: SoCal (statewide activation) first, then Northern California; the Bay controls must keep their answers.
+// "region" checks only apply when that region (or the statewide "ca" that contains it) is the active one.
 const CHECKS = [
+  { id:"joshua-tree", name:"Joshua Tree National Park (Riverside)", lat:33.9813, lon:-116.42982, region:"ca", expectRegion:"No." },
+  { id:"paramount", name:"Paramount Ranch North Racetrack Loop: designated drone area (Los Angeles)", lat:34.1155, lon:-118.75614, region:"ca", expectRegion:"Yes", expectText:"Electric or non-motorized" },
+  { id:"sbnf", name:"San Bernardino National Forest, outside Wilderness", lat:34.175048, lon:-117.556544, region:"ca", expectRegion:"Yes", expectText:"forest closure orders" },
+  { id:"san-gorgonio", name:"San Gorgonio Wilderness (Wilderness overlay)", lat:34.116382, lon:-116.867706, region:"ca", expectRegion:"No." },
+  { id:"omelveny", name:"O'Melveny Park (City of Los Angeles)", lat:34.30966, lon:-118.52501, region:"ca", expectRegion:"No." },
+  { id:"catalina", name:"Santa Catalina Island Conservancy land", lat:33.454425, lon:-118.561296, region:"ca", expectRegion:"Only with permission" },
+  { id:"vessel", name:"Border Field shoreline (military-vessel caution, 12 nm band)", lat:32.55, lon:-117.12, region:"ca", expectText:"Military vessels" },
   { id:"tahoe", name:"Lake Tahoe, Desolation Wilderness edge (El Dorado)", lat:38.9530, lon:-120.1650, region:"norcal", expectRegion:"No." },
   { id:"redding", name:"Redding, Sacramento River Trail (Shasta)", lat:40.5920, lon:-122.3940, region:"norcal" },
   { id:"bigsur", name:"Big Sur, Pfeiffer Big Sur State Park (Monterey)", lat:36.2510, lon:-121.7860, region:"norcal", expectRegion:"No." },
@@ -18,7 +26,8 @@ const CHECKS = [
   { id:"redwood", name:"Redwood National Park (far north, Del Norte)", lat:41.75358, lon:-124.10532, region:"norcal", expectRegion:"No." },
   { id:"tilden", name:"Tilden Regional Park (Bay control)", lat:37.8950, lon:-122.2450, expect:"No." },
   { id:"cedar-roughs", name:"Cedar Roughs Wilderness (Bay, Wilderness overlay)", lat:38.5720, lon:-122.2625, expect:"No." },
-  { id:"kern", name:"Bakersfield (outside every region)", lat:35.3730, lon:-119.0190, expectH2:"Outside the " },
+  { id:"kern", name:"Bakersfield (SoCal; outside the NorCal-only beta)", lat:35.3730, lon:-119.0190, region:"ca" },
+  { id:"reno", name:"Reno, Nevada (outside every region)", lat:39.5296, lon:-119.8138, expectH2:"Outside the " },
 ];
 
 (async () => {
@@ -44,7 +53,10 @@ const CHECKS = [
       if (c.expect) ok = v.startsWith(c.expect);
       if (c.expectH2) ok = h2.startsWith(c.expectH2);
       // In the region: covered (not "Outside"), and where research gives an answer, that answer; elsewhere any non-"Outside".
-      if (c.region && region === c.region) ok = !h2.startsWith("Outside") && (!c.expectRegion || v.startsWith(c.expectRegion));
+      const inRegion = c.region && (region === c.region || (region === "ca" && ["norcal", "socal"].includes(c.region)));
+      if (inRegion) ok = !h2.startsWith("Outside") && (!c.expectRegion || v.startsWith(c.expectRegion));
+      // Text that must appear in the sheet (a condition, or a caution such as the military-vessel band); region checks only.
+      if (c.expectText && inRegion) ok = ok && (await page.locator("#sheet").innerText()).includes(c.expectText);
       results.push({ vp:vp.tag, id:c.id, name:c.name, region, h2, verdict:v, ok });
       await page.screenshot({ path:path.join(OUT, `${c.id}-${vp.tag}.png`) });
     }
