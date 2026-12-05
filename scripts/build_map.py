@@ -832,6 +832,17 @@ def main(argv=None):
         if not touches_cov(outer, margin=0.05):
             continue
         site = p["FAA_ID"].split("-DOD-")[-1].replace("-", " ")
+        if is_vessel_waters(p):
+            # The West Coast 12 nm band (USN/USCG) protects military vessels; its own record says operators needing to
+            # approach a military vessel must coordinate. Shown as a caution, not a blanket "No" over all coastal water.
+            cautions.append({"id": p["FAA_ID"], "name": "Military vessels: FAA national security restriction offshore", "severity": "caution",
+                             "detail": "Over waters from the shore out to 12 nautical miles, an FAA national security restriction (14 CFR 99.7, US Navy and "
+                                       "Coast Guard) protects military vessels. Don't fly near a military vessel. Per the FAA record, operators who need to "
+                                       "approach one for overriding reasons of public interest or necessity must coordinate and get advance authorization "
+                                       "from FAA System Operations Security.",
+                             "source_url": "https://www.faa.gov/uas/getting_started/where_can_i_fly/airspace_restrictions",
+                             "outer": [simplify(r, 0.0001) for r in outer], "inner": [simplify(r, 0.0001) for r in inner]})
+            continue
         cautions.append({"id": p["FAA_ID"], "name": f"FAA national security restriction: {site}", "severity": "no",
                          "detail": f"Drone flight is prohibited from the {p['Floor'].lower()} to {p['Ceiling']} (FAA National Security UAS Flight Restriction, 14 CFR 99.7). Applies to everyone, all the time.",
                          "source_url": "https://www.faa.gov/uas/getting_started/where_can_i_fly/airspace_restrictions",
@@ -1092,6 +1103,11 @@ def region_copy(reg, stats=None):
         s2 = re.sub(r"(<title>Can I launch here\? ).*?( drone rules map)", lambda m: m.group(1) + reg["label"] + m.group(2), s2)
         if s2 != s:
             p.write_text(s2)
+
+
+def is_vessel_waters(p):
+    """The NSUFR record for military vessels in US territorial waters ('Airspace over waters from US shore to line (12NM)')."""
+    return "territorial waters" in str(p.get("FAA_ID", "")).lower() or str(p.get("Airspace", "")).lower().startswith("airspace over waters")
 
 
 def ring_bbox(r):
