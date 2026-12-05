@@ -934,3 +934,96 @@ test("U41 tile v2 decodes to the same areas as the Python decoder; v1 tiles pass
   const v1 = { areas:[{ id:"x", rule:"r", outer:[[[0, 0], [1, 0], [1, 1], [0, 0]]], inner:[] }], faa:[] };
   assert.equal(RC.decodeTile(v1), v1);
 });
+
+// ---------- safety review 2026-12-05 (docs/reviews/safety-2026-12-05.md): one regression per finding, at its repro point ----------
+const DEC5 = new Date("2026-12-05T20:00:00Z");
+function answerAt(lat, lon, t = DEC5) {
+  const { areas } = loadTiles(RC.requiredTiles(R([lat, lon], []), MAP.meta));
+  const hits = areas.filter(a => G.inArea([lon, lat], a));
+  const top = hits.length ? RC.decide(hits, MAP.rules, t, t) : null;
+  return { hits, top, rule:top ? top.rule : "", st:top ? RC.statusOf(MAP.rules[top.rule], t, t) : "Not verified" };
+}
+
+test("SR1/SR10 a launch site never overrides another landowner's stricter land (OSA Coyote Valley over City of San Jose)", () => {
+  for (const [lat, lon] of [[37.21339, -121.74654], [37.20320, -121.73677]]) {
+    const a = answerAt(lat, lon);
+    assert.equal(a.st, "Prohibited", `${lat},${lon}: ${a.rule}`);
+    assert.ok(!a.hits.some(h => h.kind === "launch_site" && h.rule === "osa-coyote-valley"), "OSA is an agency row, not a 2 km circle");
+  }
+  // Unit level: a Permit-needed site from owner A plus a Prohibited park from owner B -> the park.
+  const rules = { site:{ takeoff_landing:"Permit needed", confidence:"high", verified_on:"2026-12-01" }, park:{ takeoff_landing:"Prohibited", confidence:"high", verified_on:"2026-12-01" } };
+  const sq = [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]];
+  const site = { id:"s", kind:"launch_site", rule:"site", owner:"A", outer:sq, inner:[] }, park = { id:"p", kind:"park", rule:"park", owner:"B", outer:sq, inner:[] };
+  assert.equal(RC.decide([site, park], rules, DEC5, DEC5).id, "p");
+  assert.equal(RC.decide([site, { ...park, owner:"A" }], rules, DEC5, DEC5).id, "s", "inside its own landowner's land the site is the exception");
+  assert.equal(RC.decide([{ ...site, owner:"" }, { ...park, owner:"" }], rules, DEC5, DEC5).id, "p", "an unstated owner never overrides");
+});
+
+test("SR2 an expired spot never hides the stricter area underneath (Fort Funston after 180 days)", () => {
+  assert.equal(answerAt(37.71615, -122.50503, DEC5).st, "Permitted", "still the designated exception while current");
+  const later = answerAt(37.71615, -122.50503, new Date("2027-05-10T20:00:00Z"));
+  assert.equal(later.st, "Prohibited", later.rule);
+});
+
+test("SR3 route mode: a Permitted rule's condition makes the launch conditional and is shown", () => {
+  const route = R([36.25779, -121.79671], [[36.25829, -121.79671, 100]]);
+  const res = RC.analyze(route, dataFor(route, { tfr:{ ok:true, fetchedAt:DEC5, area:[-125, 32, -114, 42] } }), opts({ now:DEC5, t:DEC5 }));
+  const row = rowOf(res, "launch");
+  assert.equal(res.launch.r.id, "usfs-socal");
+  assert.equal(row.level, "cond");
+  assert.match(row.body, /closure orders/);
+});
+
+test("SR5/SR16 statusOf: empty or misspelt status, blank confidence and malformed dates are Not verified", () => {
+  const ok = { takeoff_landing:"Permitted", confidence:"high", verified_on:"2026-12-01" };
+  assert.equal(RC.statusOf(ok, DEC5, DEC5), "Permitted");
+  for (const r of [{ ...ok, takeoff_landing:"" }, { ...ok, takeoff_landing:"Permited" }, { ...ok, takeoff_landing:"permitted" },
+                   { ...ok, confidence:"" }, { ...ok, confidence:undefined }, { ...ok, verified_on:"10/29/2020" }, { ...ok, verified_on:"2026-11-5" }])
+    assert.equal(RC.statusOf(r, DEC5, DEC5), "Not verified", JSON.stringify(r));
+  assert.equal(RC.statusOf({ ...ok, takeoff_landing:"Prohibited", confidence:"" }, DEC5, DEC5), "Prohibited", "a ban never weakens");
+  const app = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  assert.match(app, /const statusOf = r => RouteCore\.statusOf\(r\);/, "point mode uses the guarded statusOf");
+  assert.match(app, /const decide = hits => RouteCore\.decide\(hits, MAP\.rules\);/);
+});
+
+test("SR6 BLM-managed parts of shared Wildernesses keep the federal No (Domeland, Santa Rosa, Kiavah, Inyo Mountains)", () => {
+  for (const [lat, lon] of [[35.90011, -118.06691], [33.51041, -116.23796], [35.65317, -118.25170], [36.74623, -117.94239]]) {
+    const a = answerAt(lat, lon);
+    assert.equal(a.st, "Prohibited", `${lat},${lon}: ${a.rule}`);
+    assert.ok(a.hits.some(h => h.kind === "wilderness"), `${lat},${lon} has a Wilderness area`);
+  }
+});
+
+test("SR7 a spot row's unit_match never claims the whole unit (Hillcrest Community Park follows Concord's ban)", () => {
+  for (const [lat, lon] of [[37.99713, -122.04547], [37.99819, -122.04804]]) {
+    const a = answerAt(lat, lon);
+    assert.equal(a.rule, "concord-parks"); assert.equal(a.st, "Prohibited");
+  }
+});
+
+test("SR8/SR9 NPS pieces in the Bay and Midpen preserves in Santa Cruz County no longer fall to auto Not verified", () => {
+  for (const [lat, lon] of [[37.80498, -122.45589], [37.82658, -122.42286], [37.80592, -122.42871], [37.79108, -122.48405], [37.62055, -122.49594]]) {
+    const a = answerAt(lat, lon);
+    assert.ok(!a.rule.startsWith("auto-"), `${lat},${lon}: ${a.rule}`); assert.equal(a.st, "Prohibited", `${lat},${lon}`);
+  }
+  for (const [lat, lon] of [[37.26374, -122.14579], [37.16484, -122.01967], [37.08925, -121.85935]]) {
+    const a = answerAt(lat, lon);
+    assert.ok(/^midpen-/.test(a.rule), `${lat},${lon}: ${a.rule}`); assert.equal(a.st, "Prohibited");
+  }
+});
+
+test("SR11/SR14/SR15 spot circles stay on their designated field (EBRC vs Brushy Peak, Paramount address, Seacliff)", () => {
+  assert.equal(answerAt(37.72340, -121.70555).st, "Prohibited", "Brushy Peak (EBRPD) is not the club's land");
+  assert.equal(answerAt(37.72313, -121.704019).rule, "ebrc-livermore", "the field itself still answers");
+  for (const [lat, lon] of [[34.1155, -118.75614], [34.11325, -118.75614], [34.1140, -118.75614], [34.1160, -118.7580]])
+    assert.equal(answerAt(lat, lon).st, "Prohibited", `Paramount ${lat},${lon}: no circle until the loop is located`);
+  assert.equal(answerAt(36.96854, -121.90720).st, "Prohibited", "170 m from the Seacliff field is the park's ban");
+  assert.equal(answerAt(36.9680, -121.9090).st, "Permitted", "the Seacliff field itself");
+  assert.ok(!MAP.spots.includes("nps-samo-paramount-ranch") && !MAP.spots.includes("osa-coyote-valley"), "only mapped fields are offered as places to fly");
+});
+
+test("SR12/SR13 usace-norcal is Prohibited like the Bay row; sd-city-parks (gliders only) is Not verified", () => {
+  for (const [lat, lon] of [[34.13025, -117.94716], [34.03243, -118.05849]]) assert.equal(answerAt(lat, lon).st, "Prohibited", `${lat},${lon}`);
+  assert.equal(RC.statusOf(MAP.rules["usace-norcal"], DEC5, DEC5), RC.statusOf(MAP.rules["usace-general"], DEC5, DEC5));
+  assert.equal(answerAt(32.7842, -117.0483).st, "Not verified");
+});

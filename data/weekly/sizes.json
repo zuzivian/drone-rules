@@ -2,10 +2,10 @@
  "region": "ca",
  "counties": 58,
  "cpad_holdings": 162773,
- "areas": 163032,
+ "areas": 163045,
  "agencies": 1262,
- "unresearched_agencies": 1107,
- "wilderness_areas": 161,
+ "unresearched_agencies": 1103,
+ "wilderness_areas": 176,
  "osm_airports": 51,
  "osm_airports_file": [
   "osm_bay_airports.json",
@@ -18,16 +18,16 @@
  "cautions": 195,
  "coverage": "union",
  "managed_by_inference": {
-  "Prohibited": 751,
-  "Permit needed": 758
+  "Prohibited": 754,
+  "Permit needed": 791
  },
  "tiles": 1342,
- "tiles_total_kb": 64770,
+ "tiles_total_kb": 64916,
  "tile_max_kb": 615,
- "shapes": 91,
- "shapes_total_kb": 3315,
+ "shapes": 95,
+ "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 764,
+ "index_kb": 753,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -40,17 +40,38 @@
   "search/southcoast.json",
   "search/valley.json"
  ],
- "search_entries": 17048,
+ "search_entries": 17045,
  "areas_by_status": {
-  "Not verified": 89024,
-  "Prohibited": 29100,
-  "Permit needed": 12996,
-  "Permitted": 31912
+  "Not verified": 88987,
+  "Prohibited": 29600,
+  "Permit needed": 12548,
+  "Permitted": 31910
  },
  "nlcs_holdings": 14,
  "warnings": [],
+ "agency_rows_leave_auto": {
+  "California Department of Forestry and Fire Protection": 20,
+  "California Department of Water Resources": 67,
+  "California State Lands Commission": 34,
+  "Fresno, County of": 2,
+  "Long Beach, City of": 1,
+  "Los Angeles - Department of Water and Power, City of": 63,
+  "Monterey County Water Resources Agency": 2,
+  "Monterey, County of": 29,
+  "National Audubon Society": 61,
+  "Orange, County of": 2,
+  "Peninsula Open Space Trust": 30,
+  "Placer, County of": 1,
+  "San Bernardino, County of": 1,
+  "San Francisco - Public Utilities Commission, City and County of": 32,
+  "San Francisco, City and County of": 1,
+  "Santa Clara County Parks and Recreation Dept., County of": 1,
+  "Santa Clara, City of": 2,
+  "United States Forest Service": 5,
+  "University of California": 57
+ },
  "cpad_acres": 50092894,
  "acres_with_researched_rule_pct": 97.2,
  "acres_with_definite_cited_rule_pct": 64.1,
- "agencies_with_researched_rule": 246
+ "agencies_with_researched_rule": 248
 }

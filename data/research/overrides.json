@@ -296,11 +296,11 @@
    "set": {
     "unit_match": "",
     "spot": "yes",
-    "radius_m": "250",
+    "radius_m": "0",
     "unit_name": "Paramount Ranch North Racetrack Loop (designated drone area, electric or non-motorized only)",
     "condition": "Electric or non-motorized drones only, and only in the designated North Racetrack Loop area."
    },
-   "why": "a designated area inside Paramount Ranch, not the whole unit: as unit_match it would have made all of Paramount Ranch Permitted over the park-wide Santa Monica Mountains NRA prohibition. Kept as a spot circle (250 m, coordinates approximate per the row's flags) with the compendium's electric-only condition"
+   "why": "a designated area inside Paramount Ranch, not the whole unit: as unit_match it would have made all of Paramount Ranch Permitted over the park-wide Santa Monica Mountains NRA prohibition. Kept as a spot circle (250 m, coordinates approximate per the row's flags) with the compendium's electric-only condition. Safety review 2026-12-05: no circle until the loop's coordinates are sourced (the row's lat/lon is the street address, so a circle there marked NPS-prohibited land as Yes)"
   },
   "sp-channel-coast": {
    "drop": true,
@@ -312,7 +312,7 @@
   },
   "sd-city-reservoirs": {
    "drop": true,
-   "why": "same two units as sd-city-parks (Barrett and El Capitan Reservoir Open Space); the stricter answer stays (sd-city-parks, Permit needed), as elsewhere in this project"
+   "why": "same two units as sd-city-parks (Barrett and El Capitan Reservoir Open Space), and since the safety review both rows say Not verified; one row per unit"
   },
   "county-los-angeles-beaches": {
    "set": {
@@ -369,7 +369,13 @@
   "sd-mission-bay-rc-field": {
    "drop": true,
    "why": "a club-operated field (Silent Electric Flyers, AMA membership) under a City special use permit: it belongs as a spot row, but the row has no coordinates, and as unit_match it would have made all of Mission Bay Park Permit needed. Re-add as a spot when coordinates are sourced"
+  },
+  "sd-city-parks": {
+   "set": {
+    "takeoff_landing": "Not verified"
+   },
+   "why": "safety review 2026-12-05: the cited SDMC section covers motorless model gliders only and the row's own flags say powered drones are not addressed, so no status for drones is supported"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer. Statewide activation (2026-12-05): nps-norcal, usfws-norcal, cdfw-wildlife-areas-norcal and usace-norcal re-scoped norcal-ex-bay -> ca-ex-bay (their regulations are statewide or national; Bay rows keep the Bay); usbr-general-v2 norcal -> ca (no other Reclamation row exists). Forest Service and BLM stay regional (usfs-norcal / usfs-socal, blm-general / blm-socal)."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer. Statewide activation (2026-12-05): nps-norcal, usfws-norcal, cdfw-wildlife-areas-norcal and usace-norcal re-scoped norcal-ex-bay -> ca-ex-bay (their regulations are statewide or national; Bay rows keep the Bay); usbr-general-v2 norcal -> ca (no other Reclamation row exists). Forest Service and BLM stay regional (usfs-norcal / usfs-socal, blm-general / blm-socal). Safety review (2026-12-05, docs/reviews/safety-2026-12-05.md): usace-norcal Permit needed -> Prohibited (same 36 CFR 327.4 'is prohibited' quote as usace-general); nps-norcal ca-ex-bay -> ca (the Bay has only unit-scoped NPS rows, so GGNRA pieces with their own CPAD unit name fell to auto Not verified); midpen-district scope '' -> county:Santa Clara|San Mateo|Santa Cruz (its Santa Cruz County preserves fell to auto); osa-coyote-valley is an agency-wide row, no longer a 2 km spot circle (it said 'Permit needed' on other owners' land); sp-seacliff radius 200 -> 60 m (one field at the south end of the day-use lot); nps-samo-paramount-ranch radius -> 0."
 }
