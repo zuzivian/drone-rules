@@ -445,6 +445,22 @@ class AboutStatsTest(unittest.TestCase):
         self.assertEqual(got["wilderness"], str(fx.sizes["wilderness_areas"]))
 
 
+class VesselWatersTest(unittest.TestCase):
+    def test_territorial_waters_record_is_a_caution_not_a_blanket_no(self):
+        fx = Fixture()
+        raw = fx.dir / "data" / "raw" / "nsufr.geojson"
+        d = json.loads(raw.read_text())
+        d["features"].append(feat({"FAA_ID": "20190517-DOD-N/A-US Territorial Waters Boundaries-42", "Floor": "Surface", "Ceiling": "400' AGL",
+                                   "Airspace": "Airspace over waters from US shore to line (12NM)"}, box(-121.95, 40.0, -121.9, 40.05)))
+        raw.write_text(json.dumps(d))
+        fx.build()
+        by = {c["id"]: c for c in fx.map["cautions"]}
+        w = by["20190517-DOD-N/A-US Territorial Waters Boundaries-42"]
+        self.assertEqual(w["severity"], "caution")
+        self.assertIn("military vessel", w["detail"])
+        self.assertEqual(by["X-DOD-TEST-SITE"]["severity"], "no", "other national security areas stay a federal No")
+
+
 class FreshnessTest(unittest.TestCase):
     """weekly.py freshness(): when each definite answer lapses to Not verified, matching app/route-core.js."""
     @classmethod
