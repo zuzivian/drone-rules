@@ -131,12 +131,18 @@ function ensureShapes(ids) {
     return loadedShapes.get(id);
   }));
 }
+// Rule display text (quotes, caveats, permit steps, cites) lives in rules-detail.json, merged into MAP.rules the first
+// time any tiles load. Every answer waits for tiles, so the text is always there before it is shown.
+let detailLoad = null;
+const ensureDetails = () => detailLoad || (detailLoad = getJson("rules-detail.json")
+  .then(D => { for (const k in D) if (MAP.rules[k]) Object.assign(MAP.rules[k], D[k]); })
+  .catch(() => { detailLoad = null; }));
 function ensureTiles(keys) {
-  return Promise.all(keys.map(k => {
+  return Promise.all([ensureDetails(), ...keys.map(k => {
     if (!loadedTiles.has(k)) loadedTiles.set(k, getJson(`tiles/${k}.json`).then(RouteCore.decodeTile).then(t => ensureShapes(t.shapes || []).then(() => addTile(t)))
       .catch(() => { loadedTiles.delete(k); }));
     return loadedTiles.get(k);
-  }));
+  })]);
 }
 const ensureAround = (lat, lon, m) => ensureTiles(tilesIn(lon - m / M_LON, lat - m / M_LAT, lon + m / M_LON, lat + m / M_LAT));
 // Draw what's in view (zoomed out past 11 the map shows places to fly only, to keep phones fast).
@@ -507,7 +513,7 @@ function openFinder(keepView) {
     <p class="fine">We only list a place once we've read a rule that allows drones there. Own or manage land pilots could use? <a href="#" id="btn-offer">Offer a launch spot</a>.</p>`;
   $("#sheet").scrollTop = 0;
   const gen = ++finderGen;
-  publicLandNear(origin).then(list => { if (gen === finderGen) renderLand(list, origin); });
+  Promise.all([publicLandNear(origin), ensureDetails()]).then(([list]) => { if (gen === finderGen) renderLand(list, origin); });
   if (!keepView && list.length) map.fitBounds(L.latLngBounds([[origin.lat, origin.lon], ...list.slice(0, 3).map(s => [s.lat, s.lon])]).pad(0.15), { animate:false });
   log("finder", { how:finderFilter });
 }

@@ -575,6 +575,28 @@ def nlcs_rule(nlcs_areas, by_unit, agency, outer):
     return None
 
 
+# Index vs detail. The index (map-data.js, first load) keeps what decides an answer: status, confidence, dates, source,
+# closures, owner. Display text a person reads after tapping goes to app/rules-detail.json, which the app loads together
+# with the first tiles (every answer waits for tiles anyway). Spot rows keep their text: the intro list shows them at once.
+DETAIL_FIELDS = ("flags", "overflight_note", "quote", "permit_path", "contact", "jurisdiction_type", "section_cite")
+DROP_FIELDS = ("unit_match", "agency_match", "source_hash", "pilot_reports", "scope", "quote_url", "region", "flags_pre")  # never read by the app
+
+
+def index_rules(rules, used, detail):
+    out = {}
+    for k in used:
+        r, ent = rules[k], compact_rule(rules[k], rules)
+        if r.get("auto") == "yes":
+            ent = {f: v for f, v in ent.items() if f != "id"}  # the key is the id; the loader puts it back
+        elif r.get("spot") != "yes" and k != "airport-property":
+            d = {f: r[f] for f in DETAIL_FIELDS if r.get(f)}
+            if d:
+                detail[k] = d
+            ent = {f: v for f, v in ent.items() if f not in DETAIL_FIELDS and f not in DROP_FIELDS}
+        out[k] = ent
+    return out
+
+
 DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "jurisdiction_type", "overflight", "overflight_note")
 DERIVED_CLEAR = ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot")
 
@@ -604,10 +626,10 @@ AUTO_EXPAND = ("(function(){var R0=window.MAP.rules,C=['auto_checked_on','auto_s
                "for(var j in R0){var x=R0[j];if(!x.derived_from||!R0[x.derived_from])continue;var b=R0[x.derived_from],y={};for(var f0 in b)y[f0]=b[f0];"
                "for(var f1 in x)y[f1]=x[f1];C.forEach(function(c){y[c]='';});y.radius_m='0';"
                "if(y.overflight!=='Prohibited'&&y.overflight!=='Permit needed')y.overflight='Not verified';"
-               "y.flags=((x.flags_pre||'')+' '+(b.flags||'')).trim();delete y.flags_pre;R0[j]=y;}"
+               "var fl=((x.flags_pre||'')+' '+(b.flags||'')).trim();if(fl)y.flags=fl;delete y.flags_pre;R0[j]=y;}"
                "var d={takeoff_landing:'Not verified',overflight:'Not verified',overflight_note:'',permit_path:'Ask the landowner.',"
                "contact:'',source_url:'',section_cite:'',quote:'',verified_on:'',confidence:'low',flags:\"We haven't researched this landowner's drone rule yet.\","
-               "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){for(var f in d)"
+               "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){R[k].id=R[k].id||k;for(var f in d)"
                "{if(!(f in R[k]))R[k][f]=d[f];}if(!R[k].unit_name)R[k].unit_name=R[k].landowner+' land';}}"
                # FAA airport points: the 1 km stand-in circle (24 points) and its bbox are built here, not shipped.
                "(window.MAP.uncontrolled_airports||[]).forEach(function(a){if(!a.pt||a.outer)return;var la=a.pt[1],lo=a.pt[0],"
@@ -894,7 +916,8 @@ def main(argv=None):
                                        "approach one for overriding reasons of public interest or necessity must coordinate and get advance authorization "
                                        "from FAA System Operations Security.",
                              "source_url": "https://www.faa.gov/uas/getting_started/where_can_i_fly/airspace_restrictions",
-                             "outer": [simplify(r, 0.0001) for r in outer], "inner": [simplify(r, 0.0001) for r in inner]})
+                             # an advisory, not a "No": ~200 m precision is plenty, and it saves ~90 KB of the index statewide
+                             "outer": [simplify(r, VESSEL_TOL) for r in outer], "inner": [simplify(r, VESSEL_TOL) for r in inner]})
             continue
         cautions.append({"id": p["FAA_ID"], "name": f"FAA national security restriction: {site}", "severity": "no",
                          "detail": f"Drone flight is prohibited from the {p['Floor'].lower()} to {p['Ceiling']} (FAA National Security UAS Flight Restriction, 14 CFR 99.7). Applies to everyone, all the time.",
@@ -964,9 +987,10 @@ def main(argv=None):
     spots = [r["id"] for r in rows if r.get("spot") == "yes"]
     used = {a["rule"] for a in areas} | set(spots)
     used = sorted(used | {rules[k]["derived_from"] for k in used if rules[k].get("derived_from")})  # copies need their base
+    detail = {}  # rule id -> display text, shipped in app/rules-detail.json (loaded with the first tiles)
     tfr_area = [round(bbox[0] - 0.3, 2), round(bbox[1] - 0.3, 2), round(bbox[2] + 0.3, 2), round(bbox[3] + 0.3, 2)]
     out = {
-        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: compact_rule(rules[k], rules) for k in used}, "spots": spots,
+        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": index_rules(rules, used, detail), "spots": spots,
         "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
         "history": {k: v for k, v in rule_history().items() if k in used},
         "counties": coverage,
@@ -977,6 +1001,7 @@ def main(argv=None):
                  "agency_rules": agency_rules_meta(by_agency, rules, reg)},
     }
     (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND)
+    (ROOT / "app" / "rules-detail.json").write_text(json.dumps(detail, separators=(",", ":"), ensure_ascii=False))
     # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
     (ROOT / "api" / "_area.json").write_text(json.dumps(tfr_area) + "\n")
     region_copy(reg, page_stats(cpad_feats, rules, areas, auto, reg))
@@ -1186,6 +1211,9 @@ def clip_ring(ring, box):
         pts = out
     pts = [[round(x, 6), round(y, 6)] for x, y in pts]
     return pts + pts[:1] if pts else []
+
+
+VESSEL_TOL = 0.002  # degrees
 
 
 def is_vessel_waters(p):
