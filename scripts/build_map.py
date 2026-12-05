@@ -196,14 +196,51 @@ def region(name=None):
     return dict(REGIONS["regions"][name], id=name)
 
 
-def load_raw(name):
-    """data/raw/<name>, gunzipped if it ends in .gz. None if the region has no such input."""
+def raw_exists(name):
+    """A raw input is there: one file, or (composite region) at least one of its files."""
+    names = name if isinstance(name, list) else [name] if name else []
+    return any((RAW / n).exists() for n in names)
+
+
+def load_raw(name, need_all=True):
+    """data/raw/<name>, gunzipped if it ends in .gz. None if the region has no such input. A list (composite region, e.g.
+    ca = norcal + socal) loads every file and merges them: features / OSM elements de-duplicated (the same FAA cell or
+    Wilderness can sit in both parts), dicts (county populations) combined. need_all=False skips missing files."""
     if not name:
         return None
+    if isinstance(name, list):
+        parts = [load_raw(n) for n in name if need_all or (RAW / n).exists()]
+        if not parts:
+            raise SystemExit(f"missing data/raw/{name}: run python3 -I scripts/weekly.py fetch (region {REGIONS['active']})")
+        return merge_raw(parts)
     path = RAW / name
     if not path.exists():
         raise SystemExit(f"missing data/raw/{name}: run python3 -I scripts/weekly.py fetch (region {REGIONS['active']})")
     return json.loads(gzip.decompress(path.read_bytes()) if name.endswith(".gz") else path.read_bytes())
+
+
+def merge_raw(parts):
+    if all("elements" in p for p in parts):
+        seen, els = set(), []
+        for p in parts:
+            for el in p["elements"]:
+                if (el["type"], el["id"]) not in seen:
+                    seen.add((el["type"], el["id"]))
+                    els.append(el)
+        return {"elements": els}
+    if all("features" in p for p in parts):
+        seen, feats = set(), []
+        for p in parts:
+            for f in p["features"]:
+                k = json.dumps(f, sort_keys=True, separators=(",", ":"))
+                if k not in seen:
+                    seen.add(k)
+                    feats.append(f)
+        return {"type": "FeatureCollection", "features": feats}
+    out = {}
+    for p in parts:
+        out.update(p)
+    return out
 
 
 def rule_scope(r):
@@ -513,11 +550,11 @@ def nlcs_index(raw, warnings):
     name = raw.get("nlcs")
     if not name:
         return []
-    if not (RAW / name).exists():
+    if not raw_exists(name):
         warnings.append(f"data/raw/{name} missing: BLM areas without a CPAD unit (Alabama Hills) keep the agency-wide BLM rule")
         return []
     out = []
-    for f in load_raw(name)["features"]:
+    for f in load_raw(name, need_all=False)["features"]:
         unit = NLCS_UNITS.get((f.get("properties") or {}).get("NLCS_NAME"))
         if unit and f.get("geometry"):
             outer, _ = geojson_rings(f["geometry"])
@@ -536,6 +573,28 @@ def nlcs_rule(nlcs_areas, by_unit, agency, outer):
         if rid and tuple(interior_point(ring)) in ix and sum(tuple(p) in ix for p in pts) >= NLCS_INSIDE * len(pts):
             return rid
     return None
+
+
+# Index vs detail. The index (map-data.js, first load) keeps what decides an answer: status, confidence, dates, source,
+# closures, owner. Display text a person reads after tapping goes to app/rules-detail.json, which the app loads together
+# with the first tiles (every answer waits for tiles anyway). Spot rows keep their text: the intro list shows them at once.
+DETAIL_FIELDS = ("flags", "overflight_note", "quote", "permit_path", "contact", "jurisdiction_type", "section_cite")
+DROP_FIELDS = ("unit_match", "agency_match", "source_hash", "pilot_reports", "scope", "quote_url", "region", "flags_pre")  # never read by the app
+
+
+def index_rules(rules, used, detail):
+    out = {}
+    for k in used:
+        r, ent = rules[k], compact_rule(rules[k], rules)
+        if r.get("auto") == "yes":
+            ent = {f: v for f, v in ent.items() if f != "id"}  # the key is the id; the loader puts it back
+        elif r.get("spot") != "yes" and k != "airport-property":
+            d = {f: r[f] for f in DETAIL_FIELDS if r.get(f)}
+            if d:
+                detail[k] = d
+            ent = {f: v for f, v in ent.items() if f not in DETAIL_FIELDS and f not in DROP_FIELDS}
+        out[k] = ent
+    return out
 
 
 DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "jurisdiction_type", "overflight", "overflight_note")
@@ -567,10 +626,10 @@ AUTO_EXPAND = ("(function(){var R0=window.MAP.rules,C=['auto_checked_on','auto_s
                "for(var j in R0){var x=R0[j];if(!x.derived_from||!R0[x.derived_from])continue;var b=R0[x.derived_from],y={};for(var f0 in b)y[f0]=b[f0];"
                "for(var f1 in x)y[f1]=x[f1];C.forEach(function(c){y[c]='';});y.radius_m='0';"
                "if(y.overflight!=='Prohibited'&&y.overflight!=='Permit needed')y.overflight='Not verified';"
-               "y.flags=((x.flags_pre||'')+' '+(b.flags||'')).trim();delete y.flags_pre;R0[j]=y;}"
+               "var fl=((x.flags_pre||'')+' '+(b.flags||'')).trim();if(fl)y.flags=fl;delete y.flags_pre;R0[j]=y;}"
                "var d={takeoff_landing:'Not verified',overflight:'Not verified',overflight_note:'',permit_path:'Ask the landowner.',"
                "contact:'',source_url:'',section_cite:'',quote:'',verified_on:'',confidence:'low',flags:\"We haven't researched this landowner's drone rule yet.\","
-               "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){for(var f in d)"
+               "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){R[k].id=R[k].id||k;for(var f in d)"
                "{if(!(f in R[k]))R[k][f]=d[f];}if(!R[k].unit_name)R[k].unit_name=R[k].landowner+' land';}}"
                # FAA airport points: the 1 km stand-in circle (24 points) and its bbox are built here, not shipped.
                "(window.MAP.uncontrolled_airports||[]).forEach(function(a){if(!a.pt||a.outer)return;var la=a.pt[1],lo=a.pt[0],"
@@ -714,8 +773,12 @@ def main(argv=None):
     # Airports within ~5 km of the coverage too: their property is drawn, and an uncontrolled one still gets its advisory
     # for spots just inside the line.
     # OSM airport outlines: the region's own file, else its fallback (e.g. the Bay file while the NorCal Overpass fetch fails).
-    apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and (RAW / n).exists()), raw.get("airports"))
-    airports = [el for el in load_raw(apt_file)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    apt_file = next((n for n in (raw.get("airports"), raw.get("airports_fallback")) if n and raw_exists(n)), raw.get("airports"))
+    if raw_exists(apt_file):
+        airports = [el for el in load_raw(apt_file, need_all=False)["elements"] if osm_rings(el)[0] and touches_cov(osm_rings(el)[0], margin=0.05)]
+    else:  # Overpass often fails from CI; FAA airport points (below) still give the uncontrolled-airport advisory
+        airports = []
+        nlcs_warnings.append(f"missing data/raw/{apt_file}: no OSM airport outlines (airport property not drawn)")
     for el in airports:
         outer, inner = osm_rings(el)
         name = el.get("tags", {}).get("name", "Airport")
@@ -752,7 +815,10 @@ def main(argv=None):
     for r in rows:
         # Low-confidence spots never get a circle: it would override a verified rule underneath (e.g. Midpen at Rancho San Antonio).
         if r.get("spot") == "yes" and int(r.get("radius_m") or 0) > 0 and r["takeoff_landing"] in ("Permitted", "Permit needed") and r.get("confidence") != "low":
-            areas.append(area_rec(f"spot-{r['id']}", r["unit_name"], r["id"], [circle(float(r["lat"]), float(r["lon"]), int(r["radius_m"]))], [],
+            ring = circle(float(r["lat"]), float(r["lon"]), int(r["radius_m"]))
+            if not touches_cov([ring]):
+                continue  # a spot outside this region's coverage (e.g. a Bay field in a socal-only build)
+            areas.append(area_rec(f"spot-{r['id']}", r["unit_name"], r["id"], [ring], [],
                                   f"{r['radius_m']} m around the designated area (approximate)", kind="launch_site", owner=r["landowner"]))
 
     rules.update({a["id"]: a for a in auto.values()})
@@ -794,13 +860,15 @@ def main(argv=None):
     # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
     faa_pts, warnings = 0, list(nlcs_warnings)
     faa_apt = raw.get("faa_airports")
-    if faa_apt and not (RAW / faa_apt).exists():
+    if faa_apt and not raw_exists(faa_apt):
         # Non-fatal: one flaky upstream must not block the tiles. Without it, non-towered airports outside the OSM airport
         # file get no advisory, so the region must not be made active until this file exists (see sizes.json warnings).
         warnings.append(f"missing data/raw/{faa_apt}: no uncontrolled-airport advisory outside {apt_file}")
         print("WARNING:", warnings[-1], file=sys.stderr)
         faa_apt = None
-    for f in (load_raw(faa_apt) or {}).get("features", []) if faa_apt else []:
+    if faa_apt and isinstance(faa_apt, list) and not all((RAW / n).exists() for n in faa_apt):
+        warnings.append(f"missing some of data/raw/{faa_apt}: no uncontrolled-airport advisory from the missing part")
+    for f in (load_raw(faa_apt, need_all=False) or {}).get("features", []) if faa_apt else []:
         p = {k.upper(): v for k, v in (f.get("properties") or {}).items()}
         g = f.get("geometry") or {}
         if g.get("type") != "Point":
@@ -831,6 +899,13 @@ def main(argv=None):
         outer, inner = geojson_rings(f["geometry"])
         if not touches_cov(outer, margin=0.05):
             continue
+        # Clip to the coverage box (+ CLIP_MARGIN): e.g. the West Coast 12 nm territorial-waters area runs to Washington.
+        # Edges inside the box are untouched, so the restriction is exact wherever the app can answer.
+        clip_box = (bbox[0] - CLIP_MARGIN, bbox[1] - CLIP_MARGIN, bbox[2] + CLIP_MARGIN, bbox[3] + CLIP_MARGIN)
+        outer = [c for c in (clip_ring(r, clip_box) for r in outer) if len(c) >= 4]
+        inner = [c for c in (clip_ring(r, clip_box) for r in inner) if len(c) >= 4]
+        if not outer:
+            continue
         site = p["FAA_ID"].split("-DOD-")[-1].replace("-", " ")
         if is_vessel_waters(p):
             # The West Coast 12 nm band (USN/USCG) protects military vessels; its own record says operators needing to
@@ -841,7 +916,8 @@ def main(argv=None):
                                        "approach one for overriding reasons of public interest or necessity must coordinate and get advance authorization "
                                        "from FAA System Operations Security.",
                              "source_url": "https://www.faa.gov/uas/getting_started/where_can_i_fly/airspace_restrictions",
-                             "outer": [simplify(r, 0.0001) for r in outer], "inner": [simplify(r, 0.0001) for r in inner]})
+                             # an advisory, not a "No": ~200 m precision is plenty, and it saves ~90 KB of the index statewide
+                             "outer": [simplify(r, VESSEL_TOL) for r in outer], "inner": [simplify(r, VESSEL_TOL) for r in inner]})
             continue
         cautions.append({"id": p["FAA_ID"], "name": f"FAA national security restriction: {site}", "severity": "no",
                          "detail": f"Drone flight is prohibited from the {p['Floor'].lower()} to {p['Ceiling']} (FAA National Security UAS Flight Restriction, 14 CFR 99.7). Applies to everyone, all the time.",
@@ -911,9 +987,10 @@ def main(argv=None):
     spots = [r["id"] for r in rows if r.get("spot") == "yes"]
     used = {a["rule"] for a in areas} | set(spots)
     used = sorted(used | {rules[k]["derived_from"] for k in used if rules[k].get("derived_from")})  # copies need their base
+    detail = {}  # rule id -> display text, shipped in app/rules-detail.json (loaded with the first tiles)
     tfr_area = [round(bbox[0] - 0.3, 2), round(bbox[1] - 0.3, 2), round(bbox[2] + 0.3, 2), round(bbox[3] + 0.3, 2)]
     out = {
-        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": {k: compact_rule(rules[k], rules) for k in used}, "spots": spots,
+        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": index_rules(rules, used, detail), "spots": spots,
         "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
         "history": {k: v for k, v in rule_history().items() if k in used},
         "counties": coverage,
@@ -924,6 +1001,7 @@ def main(argv=None):
                  "agency_rules": agency_rules_meta(by_agency, rules, reg)},
     }
     (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND)
+    (ROOT / "app" / "rules-detail.json").write_text(json.dumps(detail, separators=(",", ":"), ensure_ascii=False))
     # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
     (ROOT / "api" / "_area.json").write_text(json.dumps(tfr_area) + "\n")
     region_copy(reg, page_stats(cpad_feats, rules, areas, auto, reg))
@@ -962,10 +1040,10 @@ def main(argv=None):
 
 def check_budgets(sizes, meta_tiles, shape_sizes, b):
     over = []
-    if sizes["tile_max_kb"] > b["tile_max_kb"]:
+    if max(meta_tiles.values(), default=0) / 1024 > b["tile_max_kb"]:  # exact size, not the rounded figure in sizes.json
         big = max(meta_tiles, key=meta_tiles.get)
         over.append(f"largest tile {big} is {sizes['tile_max_kb']} KB > {b['tile_max_kb']} KB")
-    if sizes["shape_max_kb"] > b["shape_max_kb"]:
+    if max(shape_sizes.values(), default=0) / 1024 > b["shape_max_kb"]:
         over.append(f"largest shape {max(shape_sizes, key=shape_sizes.get)} is {sizes['shape_max_kb']} KB > {b['shape_max_kb']} KB")
     if (sizes["tiles_total_kb"] + sizes["shapes_total_kb"]) / 1024 > b["tiles_total_mb"]:
         over.append(f"tiles + shapes total {(sizes['tiles_total_kb'] + sizes['shapes_total_kb']) / 1024:.1f} MB > {b['tiles_total_mb']} MB")
@@ -1103,6 +1181,39 @@ def region_copy(reg, stats=None):
         s2 = re.sub(r"(<title>Can I launch here\? ).*?( drone rules map)", lambda m: m.group(1) + reg["label"] + m.group(2), s2)
         if s2 != s:
             p.write_text(s2)
+
+
+CLIP_MARGIN = 0.05  # degrees (~5 km) beyond the coverage box
+
+
+def clip_ring(ring, box):
+    """Sutherland-Hodgman clip of a closed ring [[lon, lat], ...] to box (w, s, e, n). Vertices inside are kept exactly."""
+    w, s, e, n = box
+    pts = ring[:-1] if len(ring) > 1 and ring[0] == ring[-1] else list(ring)
+    edges = [(lambda p: p[0] >= w, lambda a, b: (w, a[1] + (b[1] - a[1]) * (w - a[0]) / (b[0] - a[0]))),
+             (lambda p: p[0] <= e, lambda a, b: (e, a[1] + (b[1] - a[1]) * (e - a[0]) / (b[0] - a[0]))),
+             (lambda p: p[1] >= s, lambda a, b: (a[0] + (b[0] - a[0]) * (s - a[1]) / (b[1] - a[1]), s)),
+             (lambda p: p[1] <= n, lambda a, b: (a[0] + (b[0] - a[0]) * (n - a[1]) / (b[1] - a[1]), n))]
+    if all(w <= x <= e and s <= y <= n for x, y in pts):
+        return ring
+    for inside, cross in edges:
+        if not pts:
+            break
+        out, prev = [], pts[-1]
+        for cur in pts:
+            if inside(cur):
+                if not inside(prev):
+                    out.append(cross(prev, cur))
+                out.append(cur)
+            elif inside(prev):
+                out.append(cross(prev, cur))
+            prev = cur
+        pts = out
+    pts = [[round(x, 6), round(y, 6)] for x, y in pts]
+    return pts + pts[:1] if pts else []
+
+
+VESSEL_TOL = 0.002  # degrees
 
 
 def is_vessel_waters(p):
