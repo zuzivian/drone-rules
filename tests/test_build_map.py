@@ -561,9 +561,25 @@ class SocalWave1Test(unittest.TestCase):
     def test_usfs_socal_only_the_forests_its_source_names(self):
         r = self.rows["usfs-socal"]
         units = {u.strip() for u in r["unit_match"].split("|")}
-        self.assertEqual(units, {"San Bernardino National Forest", "Cleveland National Forest", "Los Padres National Forest"})
-        self.assertNotIn("Angeles", r["unit_match"])
+        # Wave 1 named three forests; wave 2 found no UAS forest order for Angeles or Sequoia, so they join (one row, not copies).
+        self.assertEqual(units, {"San Bernardino National Forest", "Cleveland National Forest", "Los Padres National Forest",
+                                 "Angeles National Forest", "Sequoia National Forest"})
         self.assertIn("closure orders", r["condition"])
+        self.assertNotIn("usfs-angeles", self.rows)
+        self.assertNotIn("usfs-sequoia-kern", self.rows)
+
+    def test_definite_answers_have_a_real_source_url(self):
+        # No source, no row: a relay-shortened document id is not a link, so those rows stay Not verified.
+        bad = [rid for rid, r in self.rows.items() if r["takeoff_landing"] in ("Prohibited", "Permit needed", "Permitted")
+               and not re.match(r"https?://", r["source_url"] or r["quote_url"] or "")]
+        self.assertEqual(bad, [])
+        for rid in ("mwd-dvl-skinner", "mwd-socal", "glendale-parks"):
+            self.assertEqual(self.rows[rid]["takeoff_landing"], "Not verified", rid)
+            self.assertTrue(self.rows[rid]["flags"].startswith("Document link redacted in relay; re-fetch."), rid)
+
+    def test_wave2_review(self):
+        self.assertNotIn("sd-mission-bay-rc-field", self.rows)  # a club field needs coordinates, not all of Mission Bay Park
+        self.assertEqual(self.rows["county-riverside-filming"]["takeoff_landing"], "Not verified")  # filming permits only
 
     def test_dropped_rows_stay_out(self):
         # Eaton closure has no boundary (would have made all of Angeles NF Prohibited); '*' rows with no units name no land;
@@ -586,7 +602,7 @@ class SocalWave1Test(unittest.TestCase):
 
     def test_socal_agency_rows_are_not_bay_scoped(self):
         # An empty scope means the nine Bay counties, so a SoCal agency-wide row needs an explicit scope.
-        ids = [json.loads(l)["id"] for f in ("socal_wave1.jsonl", "socal_wave1b.jsonl")
+        ids = [json.loads(l)["id"] for f in ("socal_wave1.jsonl", "socal_wave1b.jsonl", "socal_wave2.jsonl")
                for l in (REPO / "data" / "research" / f).read_text().splitlines() if l.strip()]
         bad = [i for i in ids if i in self.rows and not self.rows[i]["unit_match"] and self.rows[i]["spot"] != "yes"
                and self.rows[i]["scope"] in ("", "bay")]
