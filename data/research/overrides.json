@@ -283,10 +283,10 @@
   },
   "usfs-socal": {
    "set": {
-    "unit_match": "San Bernardino National Forest | Cleveland National Forest | Los Padres National Forest",
+    "unit_match": "San Bernardino National Forest | Cleveland National Forest | Los Padres National Forest | Angeles National Forest | Sequoia National Forest",
     "condition": "Check current forest closure orders before you go."
    },
-   "why": "the row's flags name San Bernardino, Cleveland and Los Padres only, so it is limited to those three forests (CPAD UNIT_NAMEs). Angeles NF and the Kern part of Sequoia NF stay Not verified until a source covers them (wave 2). Standing caution: SoCal forests have frequent fire closure orders"
+   "why": "the row's flags name San Bernardino, Cleveland and Los Padres only, so it is limited to those three forests (CPAD UNIT_NAMEs). Angeles NF and the Kern part of Sequoia NF stay Not verified until a source covers them (wave 2). Standing caution: SoCal forests have frequent fire closure orders. Wave 2 (2026-12-05): Angeles and Sequoia added (no UAS forest orders found; same national page), replacing the duplicate rows usfs-angeles and usfs-sequoia-kern"
   },
   "usfs-angeles-eaton-fire": {
    "drop": true,
@@ -331,6 +331,47 @@
     "scope": "county:Los Angeles"
    },
    "why": "agency-wide row with an empty scope (= the Bay counties); the city's land is in Los Angeles County"
+  },
+  "usfs-angeles": {
+   "drop": true,
+   "why": "same national Recreational Drone Tips quote as usfs-socal; Angeles National Forest is added to usfs-socal's unit list instead (wave 2 found no Angeles UAS forest order), so it carries the same closure-order condition and Wilderness still overrides"
+  },
+  "usfs-sequoia-kern": {
+   "drop": true,
+   "why": "as usfs-angeles: Sequoia National Forest added to usfs-socal's unit list (no Sequoia UAS forest order found)"
+  },
+  "mwd-dvl-skinner": {
+   "set": {
+    "takeoff_landing": "Not verified",
+    "source_url": "https://www.mwdh2o.com/",
+    "flags_prefix": "Document link redacted in relay; re-fetch. Until then this row is Not verified (no source, no row: an unlinked document can't carry a Prohibited or Permit needed answer). "
+   },
+   "why": "source is not a URL (the relay shortened the board-document id): kept Not verified with MWD's home page as the source until the document is re-fetched"
+  },
+  "mwd-socal": {
+   "set": {
+    "source_url": "https://www.mwdh2o.com/",
+    "flags_prefix": "Document link redacted in relay; re-fetch. Until then this row is Not verified (no source, no row: an unlinked document can't carry a Prohibited or Permit needed answer). "
+   },
+   "why": "source is not a URL (relay-shortened document id); already Not verified"
+  },
+  "glendale-parks": {
+   "set": {
+    "takeoff_landing": "Not verified",
+    "source_url": "https://www.glendaleca.gov/",
+    "flags_prefix": "Document link redacted in relay; re-fetch. Until then this row is Not verified (no source, no row: an unlinked document can't carry a Prohibited or Permit needed answer). "
+   },
+   "why": "source is not a URL (relay-shortened document id): Not verified with the city's home page as the source until re-fetched"
+  },
+  "county-riverside-filming": {
+   "set": {
+    "takeoff_landing": "Not verified"
+   },
+   "why": "the cited ordinance and form cover commercial filming permits only; there is no recreational drone rule for county property, so Not verified (as sp-santa-cruz-district-v2: a filming or special-event process is not a rule for recreational use)"
+  },
+  "sd-mission-bay-rc-field": {
+   "drop": true,
+   "why": "a club-operated field (Silent Electric Flyers, AMA membership) under a City special use permit: it belongs as a spot row, but the row has no coordinates, and as unit_match it would have made all of Mission Bay Park Permit needed. Re-add as a spot when coordinates are sourced"
   }
  },
  "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer."

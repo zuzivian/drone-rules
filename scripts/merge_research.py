@@ -38,7 +38,7 @@ def main():
     known_ag = {f["properties"]["AGNCY_NAME"] for f in agencies}
     known_unit = {(f["properties"]["AGNCY_NAME"], f["properties"]["UNIT_NAME"]) for f in agencies}
     # Reviewer corrections, kept apart so the research JSONL stays verbatim: per row id, null/{"drop": true} (skip the row),
-    # "drop_units" (remove units another row already covers), "rename_units" (research name -> exact CPAD UNIT_NAME), "set".
+    # "drop_units" (remove units another row already covers), "rename_units" (research name -> exact CPAD UNIT_NAME), "set" (a "flags_prefix" key goes in front of flags).
     op = ROOT / "data" / "research" / "overrides.json"
     overrides = json.loads(op.read_text()).get("rows", {}) if op.exists() else {}
     added, skipped, problems = 0, 0, []
@@ -64,6 +64,8 @@ def main():
                 for old, new in o.get("rename_units", {}).items():
                     r["unit_match"] = " | ".join(new if u.strip() == old else u.strip() for u in (r.get("unit_match") or "").split("|") if u.strip())
                 r.update(o.get("set", {}))
+                if "flags_prefix" in r:  # reviewer note put in front of the researcher's flags (the JSONL stays verbatim)
+                    r["flags"] = r.pop("flags_prefix") + (r.get("flags") or "")
             if not rid or rid in have:
                 skipped += 1
                 continue
