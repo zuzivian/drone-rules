@@ -487,8 +487,8 @@ test("U23 codec round-trip and rejection", () => {
     base.replace("route=1~", "route=2~"), "", "route=garbage", base + "&t=notadate", base + "&w=45",
   ];
   bad.forEach((s, i) => assert.equal(RC.decode(s), null, `bad[${i}]: ${s.slice(0, 80)}`));
-  assert.equal(RC.decode(RC.encode(R([35.0, -119.0], [[35.001, -119.0, 100]])), { bbox }), null); // south of every region
-  assert.ok(RC.decode(RC.encode(R([35.0, -119.0], [[35.001, -119.0, 100]]))), "bbox only applies when given");
+  assert.equal(RC.decode(RC.encode(R([33.45, -112.07], [[33.451, -112.07, 100]])), { bbox }), null); // Phoenix: outside every region
+  assert.ok(RC.decode(RC.encode(R([33.45, -112.07], [[33.451, -112.07, 100]]))), "bbox only applies when given");
   const r3 = R([37.44400, -122.16100], [[37.44600, -122.16300, 150], [37.44700, -122.16000, 200]]);
   const strip = x => { const { key, opts:_o, ...rest } = x; return rest; };
   assert.deepEqual(strip(RC.analyze(RC.decode(RC.encode(r3)).route, dataFor(r3), opts())), strip(RC.analyze(r3, dataFor(r3), opts())));
@@ -798,10 +798,10 @@ test("U39 FAA airport points expand to a 1 km stand-in on load and still give th
   assert.fail("no FAA-point airport without a grid cell nearby to test");
 });
 
-test("U40 wave 2: one Reclamation row for NorCal, still Not verified for takeoff; Gold Fields 'permit' only where verified", () => {
+test("U40 wave 2: one Reclamation row (statewide since activation), still Not verified for takeoff; Gold Fields 'permit' only where verified", () => {
   const v2 = SHEET["usbr-general-v2"];
   assert.ok(v2 && !SHEET["usbr-general"] && !SHEET["usbr-norcal"], "usbr-general-v2 replaces both older rows");
-  assert.equal(v2.scope, "norcal");
+  assert.equal(v2.scope, "ca"); // statewide activation: the only Reclamation row, so all 58 counties
   assert.equal(v2.takeoff_landing, "Not verified");
   assert.equal(RC.statusOf(v2, RECENT, RECENT), "Not verified");
   // (Wave 3 retired sp-gold-fields-district and sp-sierra-district for their -v2 rows: see U43.)

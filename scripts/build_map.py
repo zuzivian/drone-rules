@@ -250,13 +250,15 @@ def rule_scope(r):
         return frozenset(REGIONS["regions"]["bay"]["counties"])
     if s == "norcal-ex-bay":  # the Northern California counties outside the Bay (where Bay-scoped rows already exist)
         return frozenset(REGIONS["regions"]["norcal"]["counties"]) - frozenset(REGIONS["regions"]["bay"]["counties"])
+    if s == "ca-ex-bay":  # all 58 counties outside the Bay (a statewide agency row where Bay-scoped rows already exist)
+        return frozenset(REGIONS["regions"]["ca"]["counties"]) - frozenset(REGIONS["regions"]["bay"]["counties"])
     if s == "statewide":
         return None
     if s in REGIONS["regions"]:
         return frozenset(REGIONS["regions"][s]["counties"])
     if s.startswith("county:"):
         return frozenset(c.strip() for c in s[7:].split("|") if c.strip())
-    raise SystemExit(f"rules.csv {r['id']}: bad scope {s!r} (use bay, norcal, norcal-ex-bay, statewide or county:A|B)")
+    raise SystemExit(f"rules.csv {r['id']}: bad scope {s!r} (use bay, norcal, norcal-ex-bay, ca, ca-ex-bay, statewide or county:A|B)")
 
 
 def agency_rule(entries, county):
