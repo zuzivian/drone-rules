@@ -94,6 +94,11 @@
   }
   const lastChecked = r => [r.verified_on, r.auto_status === "match" ? r.auto_checked_on : ""].filter(Boolean).sort().pop() || "";
   const refDate = (t, now) => new Date(Math.max(+toDate(now), +toDate(t)));
+  // A check date counts only as a full ISO date (YYYY-MM-DD; "2026-12" would parse as Dec 1) that isn't in the future by the
+  // device clock (a mistyped future date would otherwise stay "fresh" for years).
+  const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  const isoPast = d => ISO_DAY.test(d) && !isNaN(new Date(d + "T00:00:00")) && +new Date(d + "T00:00:00") <= Date.now() + 864e5;
+  const datesOk = r => isoPast(r.verified_on || "") && (r.auto_status !== "match" || !r.auto_checked_on || isoPast(r.auto_checked_on));
   function statusOf(r, t = new Date(), now = new Date()) {
     if (!r) return "Not verified";
     const s = r.takeoff_landing;
@@ -102,7 +107,7 @@
     // Only a confident (high/medium), dated, current rule can say yes or permit; a blank confidence or a malformed date
     // (NaN age) is treated as unverified, never as "never expires".
     const age = daysSinceAt(lastChecked(r), refDate(t, now));
-    if (!CONFIDENT.has(r.confidence) || !Number.isFinite(age) || age > EXPIRE_DAYS) return "Not verified";
+    if (!CONFIDENT.has(r.confidence) || !datesOk(r) || !Number.isFinite(age) || age > EXPIRE_DAYS) return "Not verified";
     if (seasonallyClosed(r, toDate(t))) return "Prohibited";
     return s;
   }
@@ -110,7 +115,7 @@
     if (!r) return "Not verified";
     const s = r.overflight;
     if (!Object.prototype.hasOwnProperty.call(OVRANK, s)) return "Not verified";
-    if (s === "Not restricted") { const age = daysSinceAt(lastChecked(r), refDate(t, now)); if (!CONFIDENT.has(r.confidence) || !Number.isFinite(age) || age > EXPIRE_DAYS) return "Not verified"; }
+    if (s === "Not restricted") { const age = daysSinceAt(lastChecked(r), refDate(t, now)); if (!CONFIDENT.has(r.confidence) || !datesOk(r) || !Number.isFinite(age) || age > EXPIRE_DAYS) return "Not verified"; }
     return s;
   }
 
