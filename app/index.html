@@ -38,18 +38,21 @@
   <button id="btn-locate" title="Use my location" aria-label="Use my location">◎</button>
   <button id="btn-air" title="Show FAA airspace grid" aria-label="Toggle FAA airspace grid">✈︎</button>
   <button id="btn-over" title="Show where you can't fly over" aria-label="Toggle fly-over limits" class="txt">Over</button>
-  <button id="btn-legend" title="Legend" aria-label="Legend">?</button>
+  <button id="btn-sun" title="High-sun mode: brighter cards and stronger map patterns for glare" aria-label="High-sun mode" aria-pressed="false" class="txt">Sun</button>
 </div>
 
-<div class="legend" id="legend" hidden>
-  <div><span class="sw" style="background:var(--bad)"></span>Prohibited (includes airport property)</div>
-  <div><span class="sw" style="background:var(--permit)"></span>Permit or membership needed</div>
-  <div><span class="sw" style="background:var(--ok)"></span>Allowed by landowner</div>
-  <div><span class="sw dashed"></span>Not verified (not known to be allowed)</div>
-  <div><span class="sw" style="background:#7a271a33;border:1px solid #b42318"></span>FAA 0 ft airspace near an airport: no flying without special FAA authorization</div>
-  <div><span class="sw" style="background:#fdb02255;border:1px solid #dc6803"></span>FAA grid (✈︎): LAANC ceiling in ft</div>
-  <div><span class="pin-dot"></span>Place you can fly (with conditions)</div>
-  <div><span class="sw" style="border:2px dotted #6927da"></span>Over: rule also bans flying over it</div>
+<button type="button" class="legend-chip" id="legend" aria-controls="layers" aria-expanded="false" title="Map key">
+  <span class="mp no"></span>NO <span class="mp cond"></span>PERMIT <span class="mp unk"></span>NOT VERIFIED <span class="mp yes"></span>YES
+</button>
+<div class="legend" id="layers" hidden>
+  <div><span class="sw mp no"></span>Prohibited, hatched (includes airport property)</div>
+  <div><span class="sw mp cond"></span>Permit or membership needed, banded</div>
+  <div><span class="sw mp unk"></span>Dotted. Treat as a no: we haven't verified the rule</div>
+  <div><span class="sw mp yes"></span>Solid. The only solid colour on the map: the landowner allows it</div>
+  <div><span class="sw air0"></span>FAA 0 ft airspace near an airport: no flying without special FAA authorization</div>
+  <div><span class="sw air"></span>FAA grid (✈︎): LAANC ceiling in ft</div>
+  <div><span class="spot-pin yes mini"></span>Place you can fly (pine: open, ochre: permit or membership)</div>
+  <div><span class="sw over"></span>Over: rule also bans flying over it</div>
 </div>
 
 <section class="sheet" id="sheet" aria-live="polite">

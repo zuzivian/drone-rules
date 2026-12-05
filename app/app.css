@@ -17,7 +17,7 @@ html[data-sun] { --card:#FFFFFF; --paper-2:#F3EDE0; }
 * { box-sizing:border-box; }
 html, body { margin:0; height:100%; font:var(--fs-body); background:var(--paper); color:var(--ink); -webkit-text-size-adjust:100%; }
 #map { position:fixed; inset:0; }
-.basemap { filter:grayscale(.85) sepia(.12) brightness(1.03) contrast(.92); }
+.basemap { filter:grayscale(1) sepia(.18) brightness(1.03) contrast(.92); }
 
 /* top bar */
 .top { position:fixed; top:0; left:0; right:0; z-index:1000; padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;
@@ -42,12 +42,10 @@ html, body { margin:0; height:100%; font:var(--fs-body); background:var(--paper)
 .fab { position:fixed; left:10px; z-index:999; display:flex; flex-direction:column; gap:8px; top:calc(env(safe-area-inset-top) + 112px); }
 .fab button { width:46px; height:46px; border-radius:8px; border:0; background:var(--card); box-shadow:var(--float); font-size:20px; cursor:pointer; color:var(--ink); }
 .fab button.on { background:var(--board); color:var(--white); }
-.legend { position:fixed; left:64px; top:calc(env(safe-area-inset-top) + 112px); z-index:999; background:var(--card); border-radius:8px;
-  padding:8px 10px; font-size:12px; box-shadow:var(--float); max-width:230px; }
+.legend { position:fixed; left:64px; top:calc(env(safe-area-inset-top) + 112px); z-index:1002; background:var(--card); border-radius:8px;
+  padding:8px 10px; font:12px/1.35 var(--sans); box-shadow:var(--float); max-width:230px; }
 .legend div { display:flex; align-items:center; gap:6px; margin:3px 0; }
 .sw { width:14px; height:14px; border-radius:4px; display:inline-block; flex:none; }
-.sw.dashed { background:var(--card); border:2px dashed var(--unk); }
-.pin-dot { width:14px; height:14px; border-radius:50%; background:var(--board); border:2px solid var(--white); box-shadow:0 0 0 1px var(--board); flex:none; }
 
 /* bottom sheet */
 .sheet { position:fixed; left:0; right:0; bottom:0; z-index:1001; background:var(--card); border-radius:10px 10px 0 0;
@@ -88,7 +86,18 @@ blockquote { margin:6px 0; padding:6px 10px; border-left:3px solid var(--rule); 
 
 /* map labels */
 .ceil { background:none; border:0; color:var(--ink); font:700 11px/1 var(--sans); text-align:center; text-shadow:0 0 3px var(--white), 0 0 3px var(--white); }
-.spot-pin { width:22px; height:22px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); border:2px solid var(--white); box-shadow:var(--float); }
+.spot-pin { width:30px; height:30px; border-radius:50%; border:3px solid var(--paper); box-shadow:var(--float); background:var(--yes); display:grid; place-items:center; }
+.spot-pin.cond { background:var(--cond); } .spot-pin svg { width:16px; height:16px; fill:none; stroke:var(--white); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.spot-pin.mini { width:16px; height:16px; border-width:2px; flex:none; }
+/* legend chip + mini plates: same textures as the map */
+.legend-chip { position:fixed; z-index:999; right:10px; top:calc(env(safe-area-inset-top) + 164px); display:flex; align-items:center; gap:4px; padding:5px 8px;
+  border:1px solid var(--rule); border-radius:6px; background:var(--card); color:var(--ink); box-shadow:var(--float); font:800 10px/1 var(--sign); letter-spacing:.08em; cursor:pointer; }
+@media (min-width:760px) { .legend-chip { right:auto; left:64px; top:auto; bottom:24px; } }
+.mp { display:inline-block; width:12px; height:12px; border-radius:2px; flex:none; }
+.mp.no { background:repeating-linear-gradient(45deg, var(--no) 0 2px, var(--map-0) 2px 5px); } .mp.cond { background:repeating-linear-gradient(0deg, var(--cond) 0 3px, var(--map-0) 3px 6px); }
+.mp.unk { background:radial-gradient(var(--unk) 1.2px, var(--map-0) 1.6px) 0 0 / 4px 4px; outline:1px dashed var(--unk); } .mp.yes { background:var(--yes); }
+.sw.air0 { background:var(--ceil-0); opacity:.5; } .sw.air { background:var(--ceil-300); opacity:.6; } .sw.over { border:2px dotted var(--nsufr); }
+#btn-locate { font-size:16px !important; }
 
 /* report dialog */
 dialog { background:var(--paper); color:var(--ink); border:0; border-radius:10px; padding:16px; width:min(420px, 94vw); box-shadow:var(--float);
@@ -118,7 +127,7 @@ dialog textarea, dialog input[type=text] { width:100%; font:inherit; font-size:1
 .quick { grid-column:1 / -1; display:flex; gap:8px; }
 .quick button { flex:1; font:inherit; font-size:14px; font-weight:600; padding:9px; border-radius:10px; border:0; background:#F6EFE126; color:var(--white); min-height:40px; }
 .quick #btn-finder { background:var(--yes); }
-.fab { top:calc(env(safe-area-inset-top) + 164px); } .legend { top:calc(env(safe-area-inset-top) + 164px); }
+.fab { top:calc(env(safe-area-inset-top) + 164px); } .legend { top:calc(env(safe-area-inset-top) + 198px); }
 .fab button.txt { font-size:12px; font-weight:700; }
 .perm { display:flex; gap:8px; align-items:center; font-size:14px; padding:8px 10px; border:1px dashed var(--rule); border-radius:10px; margin:0 0 8px; }
 .perm input { width:20px; height:20px; }
@@ -174,7 +183,7 @@ path.leg-drag { stroke:var(--board); stroke-dasharray:6 6; }
 @media print { .route-svg { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
 .btns #btn-share { flex:0 0 auto; }
 
-/* ---------- the sign: verdict card (BRIEF §6). Paper card, 3 px state border, posts, texture spine, stamped plate. ---------- */
+/* the sign: verdict card (BRIEF §6) */
 .vcard { --st:var(--unk); position:relative; margin:18px 0 10px; padding:12px 12px 0 24px; background:var(--card); border:3px solid var(--st); border-radius:8px; color:var(--ink); }
 .vcard.v-no { --st:var(--no); } .vcard.v-cond { --st:var(--cond); } .vcard.v-unk { --st:var(--unk); } .vcard.v-yes { --st:var(--yes); }
 .vcard::before, .vcard::after { content:""; position:absolute; top:-14px; width:4px; height:11px; background:var(--board); }
