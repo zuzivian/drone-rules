@@ -38,13 +38,13 @@ test("S4 a Permitted rule's condition (e.g. electric drones only) is shown with 
   assert.equal((app.match(/s\.r\.condition \|\| s\.r\.overflight_note/g) || []).length, 2, "spot list and finder");
 });
 
-// app.css budget: 18 KB (Nov brief §5.8), raised to 22 KB raw for the Trailhead Warm sign card (+1 KB gzip), approved 2026-12-05.
-test("S5 Trailhead Warm tokens: no colour literals in app.js/route.js, no web fonts, app.css within 22 KB", () => {
+// app.css budget: 18 KB (Nov brief §5.8); 22 KB for the sign card (slice 2); 26 KB for slice 4 (brand, place cards, celebration), approved 2026-12-05.
+test("S5 Trailhead Warm tokens: no colour literals in app.js/route.js, no web fonts, app.css within 26 KB", () => {
   for (const f of ["app.js", "route.js"])
     assert.deepEqual(fs.readFileSync(path.join(ROOT, "app", f), "utf8").match(/#[0-9a-fA-F]{3,6}\b/g) || [], [], `${f}: read colours with tok()`);
   const css = fs.readFileSync(path.join(ROOT, "app", "app.css"), "utf8");
   assert.ok(!/@font-face|@import|fonts\.googleapis/.test(css), "system fonts only");
-  assert.ok(css.length <= 22 * 1024, `app.css ${css.length} B`);
+  assert.ok(css.length <= 26 * 1024, `app.css ${css.length} B`);
   for (const t of ["--paper", "--ink", "--board", "--no", "--cond", "--unk", "--yes", "--sans", "--sign", "--serif", "--mono"]) assert.ok(css.includes(`${t}:`), t);
   assert.ok(!/--bad|--ok\b|--permit\b/.test(css), "old state tokens removed");
 });

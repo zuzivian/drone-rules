@@ -391,7 +391,7 @@ The full quote, permit path, history and boundary source stay in "Rule details a
 | Metric | Budget |
 |---|---|
 | Scripts on `index.html` | Drop `data.js` (−251 KB raw). Nothing on the map page reads `window.PLACES`. |
-| `app.css` | ≤ 22 KB raw (was 18 KB; raised 2026-12-05 for the Trailhead Warm sign card, +1 KB gzip; see redesign slice 2 PR) |
+| `app.css` | ≤ 26 KB raw (was 18 KB; 22 KB for the Trailhead Warm sign card in slice 2, 26 KB for slice 4: brand, place cards, celebration; whole redesign kept under +10 KB gzip first load vs pre-slice-1) |
 | Web fonts | None |
 | Third-party origins | Unchanged: OSM tiles, Nominatim and Open-Meteo, exactly as in the CSP. The Vercel analytics script is same-origin. |
 | Pattern creation | Once at startup, 4 patterns, < 2 ms |
