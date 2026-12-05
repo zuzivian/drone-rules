@@ -194,6 +194,29 @@
   "sp-gold-fields-south-yuba": {
    "drop": true,
    "why": "superseded by sp-sierra-district-v2 (wave 3): South Yuba River SP is a Sierra District unit, and Order 683-25-005 bans launch/land in every Sierra District unit (Prohibited, stricter than the unit page's 'not permitted unless a special permit is granted')"
+  },
+  "sp-sonoma-mendocino-coast-district-v3": {
+   "drop_units": [
+    "Sonoma Coast State Park",
+    "Armstrong Redwoods State Natural Reserve"
+   ],
+   "rename_units": {
+    "Point Cabrillo Light Station State Historic Park": "Point Cabrillo Light Station"
+   },
+   "why": "replaces sp-sonoma-mendocino-coast-district-v2 (retired); same CPAD rename as v2; Sonoma Coast and Armstrong Redwoods stay on the Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer, Prohibited)"
+  },
+  "sp-sierra-district-v3": {
+   "rename_units": {
+    "Ed Z'berg Sugar Pine Point State Park": "Ed Z'Berg Sugar Pine Point State Park",
+    "Plumas Eureka State Park": "Plumas-Eureka State Park"
+   },
+   "why": "replaces sp-sierra-district-v2 (retired); same CPAD renames as v2"
+  },
+  "sp-deer-creek-hills": {
+   "set": {
+    "agency_match": "*"
+   },
+   "why": "CPAD lists the unit 'Deer Creek Hills' under California Department of Parks and Recreation and Mother Lode Land Trust, not Sacramento Valley Conservancy (the operator per the row); '*' matches every holder of the unit. Not verified, so no answer changes"
   }
  },
  "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule."
