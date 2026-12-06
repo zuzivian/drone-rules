@@ -245,3 +245,6 @@ path.leg-drag { stroke:var(--board); stroke-dasharray:6 6; }
 }
 @keyframes lift { from { transform:none; } 45% { transform:translateY(-9px); } to { transform:translateY(-6px); } }
 @keyframes spark { from { opacity:1; transform:none; } to { opacity:0; transform:translate(var(--dx), -18px); } }
+/* High sun, measured (ambient contrast at 10 klx shade): secondary text and the agency strip go to ink on white, like the headline */
+html[data-sun] .vcard .word, html[data-sun] .vcard .own, html[data-sun] .v-src dt, html[data-sun] .sheet .muted { color:var(--ink); }
+html[data-sun] .v-src { background:var(--card); border-top:2px solid var(--ink); } html[data-sun] .vcard { border-width:4px; } html[data-sun] .plate svg { stroke-width:7.5; }
