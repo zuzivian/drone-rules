@@ -4,7 +4,7 @@
  "cpad_holdings": 162773,
  "areas": 163045,
  "agencies": 1262,
- "unresearched_agencies": 1103,
+ "unresearched_agencies": 1080,
  "wilderness_areas": 176,
  "osm_airports": 51,
  "osm_airports_file": [
@@ -18,8 +18,8 @@
  "cautions": 195,
  "coverage": "union",
  "managed_by_inference": {
-  "Prohibited": 754,
-  "Permit needed": 791
+  "Prohibited": 793,
+  "Permit needed": 949
  },
  "tiles": 1342,
  "tiles_total_kb": 64916,
@@ -27,7 +27,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 753,
+ "index_kb": 774,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -42,15 +42,15 @@
  ],
  "search_entries": 17045,
  "areas_by_status": {
-  "Not verified": 88987,
-  "Prohibited": 29600,
-  "Permit needed": 12548,
-  "Permitted": 31910
+  "Not verified": 86638,
+  "Prohibited": 30961,
+  "Permit needed": 13345,
+  "Permitted": 32101
  },
  "nlcs_holdings": 14,
  "warnings": [],
  "agency_rows_leave_auto": {
-  "California Department of Forestry and Fire Protection": 20,
+  "California Department of Forestry and Fire Protection": 8,
   "California Department of Water Resources": 67,
   "California State Lands Commission": 34,
   "Fresno, County of": 2,
@@ -67,11 +67,11 @@
   "San Francisco, City and County of": 1,
   "Santa Clara County Parks and Recreation Dept., County of": 1,
   "Santa Clara, City of": 2,
-  "United States Forest Service": 5,
+  "United States Forest Service": 1,
   "University of California": 57
  },
  "cpad_acres": 50092894,
- "acres_with_researched_rule_pct": 97.2,
- "acres_with_definite_cited_rule_pct": 64.1,
- "agencies_with_researched_rule": 248
+ "acres_with_researched_rule_pct": 97.4,
+ "acres_with_definite_cited_rule_pct": 64.2,
+ "agencies_with_researched_rule": 277
 }
