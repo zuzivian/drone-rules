@@ -896,7 +896,13 @@ test("U44 managing-agency copies expand to the full base rule, are never a yes, 
     assert.equal(r.source_url, b.source_url); assert.equal(r.quote, b.quote); assert.equal(r.verified_on, b.verified_on);
     assert.ok(!("flags_pre" in r) && r.flags.endsWith(b.flags || ""), r.id);
     assert.match(r.jurisdiction_type, /Rule of the managing agency \(.+\), applied because it operates this land/);
-    if (r.owner_rule && r.owner_status === "Permit needed") {
+    if (r.owner_rule && r.owner_status === "Permitted") {
+      // Strict most-restrictive (2026-12-06): an operator's order-based ban over an owner's Permitted, naming both sources.
+      assert.equal(SHEET[r.owner_rule].takeoff_landing, "Permitted", r.id);
+      assert.equal(r.takeoff_landing, "Prohibited", r.id); assert.ok(r.owner_cite, `${r.id}: owner's source named`);
+      assert.match(r.jurisdiction_type, /^Owner's own rule: allowed\. /);
+      assert.ok(!/FAQ|brochure|citing|not (loaded|read|given)/i.test(b.section_cite), `${r.id}: operator's ban is order-based`);
+    } else if (r.owner_rule && r.owner_status === "Permit needed") {
       // SoCal wave 3: over an owner's Permit needed, only the manager's (cited) ban applies: strictly stricter.
       assert.equal(SHEET[r.owner_rule].takeoff_landing, "Permit needed", r.id);
       assert.equal(r.takeoff_landing, "Prohibited", `${r.id}: only a ban overrides an owner's Permit needed`);

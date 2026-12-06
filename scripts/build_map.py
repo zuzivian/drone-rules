@@ -532,11 +532,11 @@ def managed_rule(rules, derived, mr, manager, owner, owner_rule=None):
     researched rule when that rule is Not verified (the copy says so; id gets -nv) or Permit needed while the manager prohibits
     (id gets -pn)."""
     own_st = rules[owner_rule]["takeoff_landing"] if owner_rule else ""
-    own_txt = "permit needed" if own_st == "Permit needed" else "not verified"
-    did = f"mgr-{mr['id']}-{slug(owner)}"[:87] + (("-pn" if own_st == "Permit needed" else "-nv") if owner_rule else "")
+    own_txt = {"Permit needed": "permit needed", "Permitted": "allowed"}.get(own_st, "not verified")
+    did = f"mgr-{mr['id']}-{slug(owner)}"[:87] + ({"Permit needed": "-pn", "Permitted": "-p"}.get(own_st, "-nv") if owner_rule else "")
     if did not in derived:
         d = dict(mr)
-        why = ((f"{owner}'s own rule ({owner_rule}) says permit needed, but the managing agency bans it; " if own_st == "Permit needed"
+        why = ((f"{owner}'s own rule ({owner_rule}) says {own_txt}, but the managing agency bans it; " if own_st in ("Permit needed", "Permitted")
                 else f"{owner}'s own rule ({owner_rule}) is researched but not verified; ") if owner_rule else
                f"This is {manager}'s rule, not a researched rule of {owner}. ")
         d.update({"id": did, "landowner": owner, "managed_by": manager, "derived_from": mr["id"],
@@ -546,8 +546,10 @@ def managed_rule(rules, derived, mr, manager, owner, owner_rule=None):
                       f"{manager}'s rule applies here. " if owner_rule else "") + (mr.get("flags") or "")).strip()})
         if owner_rule:
             d["owner_rule"] = owner_rule
-            if own_st == "Permit needed":
+            if own_st in ("Permit needed", "Permitted"):
                 d["owner_status"] = own_st
+                own_r = rules[owner_rule]
+                d["owner_cite"] = own_r.get("section_cite") or own_r.get("source_url") or owner_rule
         for k in ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot"):
             d[k] = "" if k != "pilot_reports" else ""
         d["radius_m"] = "0"
@@ -623,7 +625,7 @@ def index_rules(rules, used, detail):
     return out
 
 
-DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "owner_status", "jurisdiction_type", "overflight", "overflight_note")
+DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "owner_status", "owner_cite", "jurisdiction_type", "overflight", "overflight_note")
 DERIVED_CLEAR = ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot")
 
 
@@ -787,7 +789,7 @@ def main(argv=None):
             mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
             if mrid and rules[mrid].get("takeoff_landing") in MANAGER_OK and rules[mrid].get("source_url"):
                 rid = managed_rule(rules, derived, rules[mrid], mgr, ag)
-        elif rules[rid].get("takeoff_landing") in ("Not verified", "Permit needed") and rules[rid].get("spot") != "yes":
+        elif rules[rid].get("takeoff_landing") in ("Not verified", "Permit needed", "Permitted") and rules[rid].get("spot") != "yes":
             # Owner researched, but its own rule is Not verified: an order-based, cited Prohibited / Permit needed rule of the
             # agency that manages this land applies instead. Owner says Permit needed: only a stricter (Prohibited) order-based
             # rule of the managing agency applies, so a weaker owner answer never hides the manager's ban (most restrictive wins).
@@ -795,8 +797,11 @@ def main(argv=None):
             mgr = (p.get("MNG_AGNCY") or "").strip()
             mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
             # (For the Permit-needed case a cited ban is enough, as for unresearched owners: it can only make the answer stricter.)
+            # Owner says Permitted: a cited, order-based ban of the operator still wins (most restrictive wins), labeled as such;
+            # never the reverse. Designated spots (spot=yes, own coordinates) keep their launch-site logic and are skipped above.
             ok_st = MANAGER_OK if own == "Not verified" else ("Prohibited",)
-            if mrid and rules[mrid].get("takeoff_landing") in ok_st and (order_based(rules[mrid]) if own == "Not verified" else rules[mrid].get("source_url")):
+            cite_ok = rules[mrid].get("source_url") if mrid and own == "Permit needed" else (mrid and order_based(rules[mrid]))
+            if mrid and rules[mrid].get("takeoff_landing") in ok_st and cite_ok:
                 rid = managed_rule(rules, derived, rules[mrid], mgr, ag, owner_rule=rid)
         if not rid:
             ar = auto.setdefault(ag, auto_rule(ag, p.get("AGNCY_LEV")))

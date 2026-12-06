@@ -58,3 +58,9 @@ test("S6 slice 3: legend chip, Sun toggle (aria-pressed, storage in try/catch), 
   for (const st of ["Prohibited", "Permit needed", "Not verified"]) assert.ok(app.includes(`"${st}": mk(`), `${st} has a texture`);
   assert.match(app, /st === "Permitted" \? \{ fillOpacity:\.35, fillPattern:null \}/, "solid pine only for Permitted");
 });
+
+test("S7 an operator's ban over an owner's Permitted names both sources and never reads as the owner's ban", () => {
+  const app = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  assert.match(app, /\{ "Permit needed":"permit needed", "Permitted":"allowed" \}\[r\.owner_status\]/);
+  assert.match(app, /The owner's own rule allows it \(\$\{esc\(r\.owner_cite\)\}\), but \$\{esc\(r\.managed_by\)\}, which operates this land, bans it \(\$\{esc\(r\.section_cite\)\}\)/);
+});
