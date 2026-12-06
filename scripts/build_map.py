@@ -566,6 +566,31 @@ def managed_rule(rules, derived, mr, manager, owner, owner_rule=None):
     return did
 
 
+def over_rule(rules, derived, rid, mr, manager):
+    """Overflight is most-restrictive-wins too. When the owner's own rule wins on takeoff but has no fly-over answer
+    (Not verified), and the agency that manages the land has an order-based (order_based) Prohibited / Permit needed overflight rule,
+    the area gets a copy of the owner's rule (id <rule>-ovr-<manager>) carrying the manager's overflight answer. Takeoff and
+    landing, wording and sources stay the owner's. A manager's "Not restricted" is never passed on."""
+    own = rules[rid]
+    if (own.get("overflight") or "Not verified") != "Not verified" or not OVER_RANK.get(mr.get("overflight"), 0):
+        return rid
+    if not order_based(mr):  # cited, confident, and an order, regulation or code section (not a FAQ, web page or film form)
+        return rid
+    did = f"{rid}-ovr-{slug(manager)}"[:100]
+    if did not in derived:
+        d = dict(own)
+        cite = mr.get("section_cite") or mr["id"]
+        d.update({"id": did, "derived_from": rid, "over_from": mr["id"], "over_by": manager, "overflight": mr["overflight"],
+                  "overflight_note": f"{manager} manages this land; its rule ({cite}) covers flying over it. {mr.get('overflight_note') or ''}".strip(),
+                  "flags": f"Flying over: {own.get('landowner')}'s own rule has no fly-over answer; {manager}, which manages this land, "
+                           f"has a stricter cited one ({mr['id']}), so it applies. {own.get('flags') or ''}".strip()})
+        for k in DERIVED_CLEAR:
+            d[k] = ""
+        d["radius_m"] = "0"
+        derived[did] = d
+    return did
+
+
 # BLM areas that CPAD has no unit for (e.g. Alabama Hills): NLCS_NAME in the BLM NLCS layer (weekly.py NLCS_NAMES) -> the
 # unit name a rules.csv row uses. A BLM holding mostly inside that boundary takes that row's rule.
 NLCS_UNITS = {"Alabama Hills National Scenic Area": "Alabama Hills Recreation Area"}
@@ -625,7 +650,7 @@ def index_rules(rules, used, detail):
     return out
 
 
-DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "owner_status", "owner_cite", "jurisdiction_type", "overflight", "overflight_note")
+DERIVED_KEEP = ("id", "landowner", "managed_by", "derived_from", "owner_rule", "owner_status", "owner_cite", "jurisdiction_type", "overflight", "overflight_note", "over_from", "over_by")
 DERIVED_CLEAR = ("auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports", "lat", "lon", "spot")
 
 
@@ -803,6 +828,12 @@ def main(argv=None):
             cite_ok = rules[mrid].get("source_url") if mrid and own == "Permit needed" else (mrid and order_based(rules[mrid]))
             if mrid and rules[mrid].get("takeoff_landing") in ok_st and cite_ok:
                 rid = managed_rule(rules, derived, rules[mrid], mgr, ag, owner_rule=rid)
+        if rid and rid not in derived and rules[rid].get("spot") != "yes":
+            # The owner's rule won on takeoff: a stricter, cited fly-over rule of the managing agency still applies to overflight.
+            mgr = (p.get("MNG_AGNCY") or "").strip()
+            mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
+            if mrid:
+                rid = over_rule(rules, derived, rid, rules[mrid], mgr)
         if not rid:
             ar = auto.setdefault(ag, auto_rule(ag, p.get("AGNCY_LEV")))
             rid = ar["id"]
@@ -1090,7 +1121,7 @@ def main(argv=None):
         "wilderness_areas": sum(1 for a in areas if a["kind"] == "wilderness"), "osm_airports": len(airports), "osm_airports_file": apt_file,
         "uncontrolled_airports": len(uncontrolled_apts), "uncontrolled_from_faa_points": faa_pts, "faa_cells": len(grid), "cautions": len(cautions),
         "coverage": "union" if union else "per-county",
-        "managed_by_inference": {st: sum(1 for a in areas if a["rule"] in derived and rules[a["rule"]]["takeoff_landing"] == st) for st in MANAGER_OK}, "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
+        "managed_by_inference": {st: sum(1 for a in areas if a["rule"] in derived and not rules[a["rule"]].get("over_from") and rules[a["rule"]]["takeoff_landing"] == st) for st in MANAGER_OK}, "overflight_from_manager": sum(1 for a in areas if rules.get(a["rule"], {}).get("over_from")), "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
         "shape_max_kb": round(max(shape_sizes.values(), default=0) / 1024), "index_kb": round(index_kb),
         "search": search_files, "search_entries": len(search), "areas_by_status": by_status, "nlcs_holdings": nlcs_holdings, "warnings": warnings,
