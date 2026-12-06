@@ -27,7 +27,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 774,
+ "index_kb": 777,
  "search": [
   "search/bay.json",
   "search/central.json",
