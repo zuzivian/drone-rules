@@ -274,7 +274,7 @@ function verdict(st, r, cell, cautions, ctx = {}) {
     pilot === "rec" ? "Too close to the airport: LAANC can't approve here. Recreational flyers would need an FAA-recognized fixed site or other FAA authorization."
                     : "Too close to the airport: LAANC can't approve here. Part 107 needs a DroneZone airspace authorization (often weeks)."];
   // Managing-agency copies say whose rule it is; if the owner's own researched rule is Not verified, they say that first.
-  const ownNv = r && r.owner_rule ? "Owner's own rule: not verified; " : "";
+  const ownNv = r && r.owner_rule ? `Owner's own rule: ${r.owner_status === "Permit needed" ? "permit needed" : "not verified"}; ` : "";
   if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. ${ownNv}the managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`.replace(/^No\. t/, "No. T")
     : "No. Don't take off or land here.", `${esc((ctx.top && ctx.top.owner) || (r && r.landowner) || "The landowner")} doesn't allow drone takeoff or landing here. The nearest yes is below.`];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");

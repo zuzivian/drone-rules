@@ -375,8 +375,12 @@ class ManagerOverNotVerifiedTest(unittest.TestCase):
     def test_faq_based_manager_rule_does_not_override(self):
         self.assertEqual(self.fx.areas["cpad-12"]["rule"], "nv-owner")
 
-    def test_definite_owner_answers_are_never_overridden(self):
-        self.assertEqual(self.fx.areas["cpad-13"]["rule"], "pn-owner")
+    def test_manager_ban_beats_owner_permit_but_never_a_yes_owner_is_loosened(self):
+        # SoCal wave 3 (no-loosening rule): over an owner's Permit needed, the manager's cited ban applies (stricter).
+        r = self.rule(13)
+        self.assertEqual((r["takeoff_landing"], r["owner_status"], r["owner_rule"]), ("Prohibited", "Permit needed", "pn-owner"))
+        self.assertTrue(r["jurisdiction_type"].startswith("Owner's own rule: permit needed. Rule of the managing agency"))
+        # A Permitted owner answer is still never overridden by inference (only rules are compared, not guessed).
         self.assertEqual(self.fx.areas["cpad-14"]["rule"], "yes-owner")
 
     def test_index_stores_only_what_differs(self):
@@ -711,6 +715,34 @@ class RuleRowCheckTest(unittest.TestCase):
                    {"verified_on": "2027-01-01"}, {"verified_on": "2026-02-30"}, {"confidence": ""}, {"confidence": "certain"}):
             with self.assertRaises(SystemExit, msg=kw):
                 bm.check_rule_rows([self.row(**kw)], today)
+
+
+class SocalWave3Test(unittest.TestCase):
+    """SoCal wave 3 reviewer rulings (Sinny, 2026-12-06): an uncertain answer never moves toward allowed."""
+    def setUp(self):
+        self.rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+
+    def test_rulings(self):
+        self.assertNotIn("usfs-r5", self.rows)  # would loosen Forest Service holdings on auto; two rows stay
+        self.assertIn("usfs-norcal", self.rows); self.assertIn("usfs-socal", self.rows)
+        self.assertEqual(self.rows["city-poway-parks"]["takeoff_landing"], "Not verified")  # emergency-period ban only
+        self.assertNotIn("usfs-day-canyon-preserve", self.rows)  # disputed owner, unlinked source
+        self.assertEqual(self.rows["blm-socal-v2"]["takeoff_landing"], "Not verified"); self.assertNotIn("blm-socal", self.rows)
+        self.assertEqual(self.rows["sp-san-timoteo-canyon"]["takeoff_landing"], "Prohibited")
+        self.assertIn("950-26-002", self.rows["sp-san-timoteo-canyon"]["section_cite"])
+        for rid in ("blm-el-mirage", "blm-imperial-sand-dunes"):  # model-aircraft mention / sub-area ban: not definite
+            self.assertEqual(self.rows[rid]["takeoff_landing"], "Not verified", rid)
+        for rid in ("rancho-simi-rpd", "city-chino-hills-parks"):  # conditional permissions: named units + condition
+            self.assertTrue(self.rows[rid]["unit_match"] and self.rows[rid]["condition"], rid)
+
+    def test_manager_ban_beats_owner_permit(self):
+        fx_rules = {"own": {"id": "own", "takeoff_landing": "Permit needed", "overflight": "Not verified"},
+                    "ban": {"id": "ban", "takeoff_landing": "Prohibited", "overflight": "Prohibited", "flags": "", "source_url": "https://x.gov"}}
+        derived = {}
+        did = bm.managed_rule(fx_rules, derived, fx_rules["ban"], "Manager", "Owner", owner_rule="own")
+        self.assertTrue(did.endswith("-pn"))
+        self.assertEqual((derived[did]["takeoff_landing"], derived[did]["owner_status"]), ("Prohibited", "Permit needed"))
+        self.assertIn("Owner's own rule: permit needed", derived[did]["jurisdiction_type"])
 
 
 class VesselWatersTest(unittest.TestCase):
