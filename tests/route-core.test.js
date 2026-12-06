@@ -896,7 +896,12 @@ test("U44 managing-agency copies expand to the full base rule, are never a yes, 
     assert.equal(r.source_url, b.source_url); assert.equal(r.quote, b.quote); assert.equal(r.verified_on, b.verified_on);
     assert.ok(!("flags_pre" in r) && r.flags.endsWith(b.flags || ""), r.id);
     assert.match(r.jurisdiction_type, /Rule of the managing agency \(.+\), applied because it operates this land/);
-    if (r.owner_rule) {
+    if (r.owner_rule && r.owner_status === "Permit needed") {
+      // SoCal wave 3: over an owner's Permit needed, only the manager's (cited) ban applies: strictly stricter.
+      assert.equal(SHEET[r.owner_rule].takeoff_landing, "Permit needed", r.id);
+      assert.equal(r.takeoff_landing, "Prohibited", `${r.id}: only a ban overrides an owner's Permit needed`);
+      assert.match(r.jurisdiction_type, /^Owner's own rule: permit needed\. /);
+    } else if (r.owner_rule) {
       assert.equal(SHEET[r.owner_rule].takeoff_landing, "Not verified", `${r.id}: only over an owner's Not verified`);
       assert.match(r.jurisdiction_type, /^Owner's own rule: not verified\. /);
       assert.ok(!/FAQ|brochure|citing|not (loaded|read|given)/i.test(b.section_cite), `${r.id}: manager rule is order-based`);
@@ -1036,4 +1041,33 @@ test("SR5b check dates: a partial ISO date or a future date never counts as fres
     assert.equal(RC.statusOf({ ...ok, verified_on:v }, today, today), "Not verified", v);
   assert.equal(RC.statusOf({ ...ok, auto_status:"match", auto_checked_on:iso(new Date(+today + 30 * 864e5)) }, today, today), "Not verified", "future auto check");
   assert.equal(RC.overStatusOf({ overflight:"Not restricted", confidence:"high", verified_on:"2026-12" }, today, today), "Not verified");
+});
+
+test("SW3 SoCal wave 3 reviewer cases: usfs-r5 left out, Poway emergency ban not a flat No, Day Canyon disputed -> Not verified", () => {
+  // 1. usfs-r5 (agency-wide Permitted statewide) would have loosened the Forest Service holdings still on auto: not merged.
+  assert.ok(!MAP.rules["usfs-r5"], "usfs-r5 dropped"); assert.ok(MAP.rules["usfs-socal"] && MAP.rules["usfs-norcal"], "the two forest rows stay");
+  assert.equal(answerAt(34.175048, -117.556544).rule, "usfs-socal", "San Bernardino NF unchanged, closure condition kept");
+  // 2. Poway: the drone ban applies only in designated quadrants during an emergency response -> Not verified, never a yes.
+  const pw = answerAt(32.953945714285716, -117.08066714285714);
+  assert.equal(pw.rule, "city-poway-parks"); assert.equal(pw.st, "Not verified");
+  assert.match(MAP.rules["city-poway-parks"].flags, /emergency response/);
+  // 3. Day Canyon Preserve: ownership disputed, no verified rule either side -> Not verified (no row; automatic answer).
+  const dc = answerAt(34.18226, -117.53403800000001);
+  assert.equal(dc.st, "Not verified"); assert.ok(!MAP.rules["usfs-day-canyon-preserve"]);
+});
+
+test("SW3 a managing agency's cited ban beats the owner's weaker Permit needed (LA County Flood Control land run by County Parks)", () => {
+  const a = answerAt(33.962896, -118.4547135);
+  assert.match(a.rule, /^mgr-county-los-angeles-parks-los-angeles-county-flood-control-district-pn$/);
+  assert.equal(a.st, "Prohibited");
+  const r = MAP.rules[a.rule];
+  assert.equal(r.owner_status, "Permit needed"); assert.equal(r.owner_rule, "la-county-flood-control");
+});
+
+test("SW3 conditional permissions stay on the units their ordinance names (Rancho Simi open space, Chino Hills parks)", () => {
+  const rs = answerAt(34.2958675, -118.81441);
+  assert.equal(rs.rule, "rancho-simi-rpd"); assert.equal(rs.st, "Permitted"); assert.match(MAP.rules["rancho-simi-rpd"].condition, /open space/);
+  for (const u of ["Chino Hills Community Park", "Grand Avenue Park", "Veterans Park", "English Springs Park", "McCoy Equestrian Center", "Chino Hills Open Space"])
+    assert.ok(!SHEET["city-chino-hills-parks"].unit_match.split("|").map(s => s.trim()).includes(u), u);
+  assert.equal(RC.statusOf(MAP.rules["blm-socal-v2"], DEC5, DEC5), "Not verified"); assert.ok(!MAP.rules["blm-socal"]);
 });
