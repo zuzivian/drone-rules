@@ -21,13 +21,14 @@
   "Prohibited": 797,
   "Permit needed": 964
  },
+ "overflight_from_manager": 55,
  "tiles": 1342,
  "tiles_total_kb": 64916,
  "tile_max_kb": 615,
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 795,
+ "index_kb": 800,
  "search": [
   "search/bay.json",
   "search/central.json",
