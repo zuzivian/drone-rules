@@ -885,8 +885,32 @@ test("U46 wave 5: one live version per district row; special-event text is not a
   assert.equal(SHEET["sp-bay-area-district"].unit_match.trim(), "Sonoma State Historic Park");
 });
 
+test("U45 overflight is most-restrictive too: an owner's winning rule with no fly-over answer takes the manager's order-based one", () => {
+  const O = Object.values(MAP.rules).filter(r => r.over_from);
+  assert.ok(O.length > 0);
+  for (const r of O) {
+    const b = MAP.rules[r.derived_from], m = SHEET[r.over_from];
+    assert.ok(b && m, r.id);
+    assert.ok(!r.managed_by, `${r.id}: not worded as a managing agency's takeoff rule`);
+    // Takeoff, sources and dates are the owner's; only flying over changes, and only from Not verified to stricter.
+    for (const k of ["takeoff_landing", "source_url", "quote", "section_cite", "verified_on", "confidence", "landowner"]) assert.equal(r[k], b[k], `${r.id} ${k}`);
+    assert.equal(RC.statusOf(r, NOW, NOW), RC.statusOf(b, NOW, NOW), r.id);
+    assert.equal(b.overflight, "Not verified", r.id);
+    assert.ok(["Prohibited", "Permit needed"].includes(r.overflight), r.id);
+    assert.equal(r.overflight, m.overflight, r.id);
+    assert.ok(m.source_url && ["high", "medium"].includes(m.confidence), `${r.id}: manager rule cited and confident`);
+    assert.ok(!/FAQ|brochure|citing|not (loaded|read|given)|web page/i.test(m.section_cite), `${r.id}: manager rule is order-based`);
+    assert.ok(r.flags.startsWith("Flying over:"), r.id);
+  }
+  // Goleta Slough Ecological Reserve: the city's ban on takeoff, CDFW's permit rule (14 CCR 550(aa)) for flying over.
+  const g = MAP.rules["city-santa-barbara-parks-ovr-california-department-of-fish-and-wildlife"];
+  assert.ok(g, "Goleta copy shipped");
+  assert.equal(RC.statusOf(g, NOW, NOW), "Prohibited");
+  assert.equal(RC.overStatusOf(g, NOW, NOW), "Permit needed");
+});
+
 test("U44 managing-agency copies expand to the full base rule, are never a yes, and say when the owner's rule is not verified", () => {
-  const D = Object.values(MAP.rules).filter(r => r.derived_from);
+  const D = Object.values(MAP.rules).filter(r => r.derived_from && !r.over_from);  // overflight-only copies: U45
   assert.ok(D.length > 0);
   for (const r of D) {
     const b = MAP.rules[r.derived_from];

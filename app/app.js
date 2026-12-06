@@ -275,10 +275,10 @@ function verdict(st, r, cell, cautions, ctx = {}) {
                     : "Too close to the airport: LAANC can't approve here. Part 107 needs a DroneZone airspace authorization (often weeks)."];
   // Managing-agency copies say whose rule it is; if the owner's own researched rule is Not verified, they say that first.
   const ownNv = r && r.owner_rule ? `Owner's own rule: ${{ "Permit needed":"permit needed", "Permitted":"allowed" }[r.owner_status] || "not verified"}; ` : "";
-  if (st === "Prohibited") return ["v-no", r && r.derived_from ? `No. ${ownNv}the managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`.replace(/^No\. t/, "No. T")
+  if (st === "Prohibited") return ["v-no", r && r.managed_by ? `No. ${ownNv}the managing agency (${esc(r.managed_by)}) prohibits takeoff and landing here.`.replace(/^No\. t/, "No. T")
     : "No. Don't take off or land here.",
     // A managing agency's ban: say whose rule it is; when the owner's own rule allows it, name both sources (the stricter one wins).
-    r && r.derived_from ? (r.owner_status === "Permitted" ? `The owner's own rule allows it (${esc(r.owner_cite)}), but ${esc(r.managed_by)}, which operates this land, bans it (${esc(r.section_cite)}). The stricter rule applies. The nearest yes is below.`
+    r && r.managed_by ? (r.owner_status === "Permitted" ? `The owner's own rule allows it (${esc(r.owner_cite)}), but ${esc(r.managed_by)}, which operates this land, bans it (${esc(r.section_cite)}). The stricter rule applies. The nearest yes is below.`
       : `${esc(r.managed_by)} operates this land and its rule applies. The nearest yes is below.`)
     : `${esc((ctx.top && ctx.top.owner) || (r && r.landowner) || "The landowner")} doesn't allow drone takeoff or landing here. The nearest yes is below.`];
   const perm = ctx.permission && (st === "Not verified" || st === "Permit needed");
@@ -288,7 +288,7 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   const airTxt = cell ? `with LAANC up to ${cell.ceil} ft` : "up to 400 ft";
   const ev = cautions.length ? ` Not during ${esc(cautions.map(c => c.when).join("; "))}.` : "";
   if (perm) return [night ? "v-cond" : "v-yes", `Yes with the landowner's permission, ${airTxt}.`, "Based on your permission, not a rule we verified. Carry it in writing." + ev + night];
-  const mgrReq = r && r.derived_from ? `${ownNv}the managing agency (${esc(r.managed_by)}) requires permission. `.replace(/^t/, "T") : "";
+  const mgrReq = r && r.managed_by ? `${ownNv}the managing agency (${esc(r.managed_by)}) requires permission. `.replace(/^t/, "T") : "";
   if (st === "Permit needed") return ["v-cond", `Only with permission, then ${airTxt}.`, mgrReq + esc(req) + ev + night];
   // A Permitted rule can carry a short caveat (e.g. electric drones only, or check forest closure orders): shown first.
   const cond = r && r.condition ? esc(r.condition) + " " : "";
@@ -608,7 +608,7 @@ function spotStatus(lat, lon) {
 async function publicLandNear(origin) {
   await loadIndex();
   const spotIds = new Set(MAP.spots), seen = new Set();
-  const ok = rid => { const r = MAP.rules[rid]; return r && r.auto !== "yes" && !spotIds.has(rid) && !r.derived_from
+  const ok = rid => { const r = MAP.rules[rid]; return r && r.auto !== "yes" && !spotIds.has(rid) && !r.managed_by
       && ["Permitted", "Permit needed"].includes(statusOf(r)); };
   // Named units from the index, plus every area already loaded on the map (big units such as a national forest have
   // one index point, which can be far away; their loaded pieces near you are closer).
