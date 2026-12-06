@@ -752,6 +752,39 @@ class SocalWave3Test(unittest.TestCase):
         self.assertIn("Owner's own rule: permit needed", derived[did]["jurisdiction_type"])
 
 
+class SocalWave4Test(unittest.TestCase):
+    """SoCal wave 4 reviewer rulings (Sinny, 2026-12-06)."""
+    def setUp(self):
+        self.rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+
+    def test_rulings(self):
+        r = self.rows
+        # Chino Hills v2 (agency-wide Permitted, aggregator source) would loosen v1: v1 stays, limited to named units.
+        self.assertNotIn("city-chino-hills-parks-v2", r)
+        self.assertNotIn("Chino Hills Open Space", r["city-chino-hills-parks"]["unit_match"])
+        self.assertNotIn("English Springs Park", r["city-chino-hills-parks"]["unit_match"])
+        # RPV v2 supersedes v1 with the code text, same answer.
+        self.assertNotIn("city-rancho-palos-verdes-parks", r)
+        self.assertEqual(r["city-rancho-palos-verdes-parks-v2"]["takeoff_landing"], "Prohibited")
+        # Minny's corrections: Ripley is under the Tehachapi/Great Basin order, and Heber Dunes is Ocotillo Wells District (no order found).
+        self.assertIn("900-17-001", r["sp-ripley-desert-woodland-sp"]["section_cite"])
+        self.assertEqual(r["sp-heber-dunes-svra"]["takeoff_landing"], "Not verified")
+        # A row resting on the scrubbed State Clearinghouse number, with no linked rule, is never definite.
+        self.assertEqual(r["lcwa"]["takeoff_landing"], "Not verified")
+        # Partial-unit rules are limited to their units; an unconfirmed host stays low confidence (shown as Not verified).
+        self.assertEqual(r["city-laguna-beach-parks"]["unit_match"], "Heisler Park | Main Beach Park | Treasure Island Beach")
+        self.assertEqual(r["city-laguna-beach-parks"]["confidence"], "low")
+        self.assertEqual(r["olivenhain-mwd"]["unit_match"], "Elfin Forest Recreational Reserve")
+        # Scopes use the county's exact name (an unmatched scope silently maps nothing).
+        counties = set(json.loads((REPO / "data" / "regions.json").read_text())["regions"]["ca"]["counties"])
+        for row in r.values():
+            sc = row.get("scope") or ""
+            if sc.startswith("county:"):
+                self.assertLessEqual(set(sc[7:].split("|")), counties, row["id"])
+        # A designated-area or film-form source is never a definite yes.
+        self.assertEqual(r["city-malibu-parks"]["takeoff_landing"], "Not verified")
+
+
 class VesselWatersTest(unittest.TestCase):
     def test_territorial_waters_record_is_a_caution_not_a_blanket_no(self):
         fx = Fixture()

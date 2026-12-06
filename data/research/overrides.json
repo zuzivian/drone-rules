@@ -418,7 +418,100 @@
     "condition": "Keep it in sight, 25 ft from people and 500 ft from City-permitted events. Not at Community Park, Grand Avenue Park, Veterans Park, English Springs Park or McCoy Equestrian Center."
    },
    "why": "§12.40.110(A) permits drones at city parks except the listed ones, so the row is limited to the city's park units minus the exceptions (English Springs Park also excluded, the stricter reading of the staff-report discrepancy) and the Chino Hills Open Space, which the parks section doesn't cover"
+  },
+  "city-chino-hills-parks-v2": {
+   "drop": true,
+   "why": "Sinny ruling (2026-12-06): ship v2 only if same as or stricter than v1. As written, v2 is agency-wide Permitted (empty unit_match), so it would say Permitted on Chino Hills Open Space (2,906 acres, which the research itself says §12.32.110 closes to drones) and on the six excluded parks and facilities. That loosens v1, which lists only the permitted park units. v2's quote also comes from a secondary aggregator (cityrulelookup), not a primary host. v1 kept; flagged to Sinny."
+  },
+  "city-laguna-beach-parks": {
+   "set": {
+    "unit_match": "Heisler Park | Main Beach Park | Treasure Island Beach",
+    "confidence": "low",
+    "flags_prefix": "REVIEWER (2026-12-06): limited to the named CPAD units the rule lists (Heisler Park, Main Beach Park, Treasure Island Beach; 'City Beaches' and Crescent Bay Park have no matching CPAD unit). Confidence set to low (shown as Not verified) because the quote is on express.adobe.com, which can't be confirmed as a city host, and the §7.80.040 code text itself was not read. Raise it after the code text is read on an official host. ",
+    "scope": "county:Orange"
+   },
+   "why": "partial-unit rule plus an unconfirmed host; an uncertain answer never moves toward allowed; scope spelled as the county name (county:orange -> county:Orange)"
+  },
+  "olivenhain-mwd": {
+   "set": {
+    "unit_match": "Elfin Forest Recreational Reserve",
+    "flags_prefix": "REVIEWER (2026-12-06): limited to the Elfin Forest Recreational Reserve, the only unit the FAQ covers; the dam and aqueduct land keep the auto Not verified answer. ",
+    "scope": "county:San Diego"
+   },
+   "why": "the rule covers the Reserve only; scope spelled as the county name (county:san-diego -> county:San Diego)"
+  },
+  "lcwa": {
+   "set": {
+    "agency_match": "Los Cerritos Wetland Authority"
+   },
+   "why": "exact CPAD AGNCY_NAME (singular 'Wetland')"
+  },
+  "sp-tomo-kahni-shp": {
+   "set": {
+    "source_url": "https://demo2.parks.ca.gov/pages/618/files/DS%20Closure%20Order%20-%20UAS%20Districtwide%20-%20Tehachapi%20District.pdf"
+   },
+   "why": "source_url: spaces percent-encoded (same document)"
+  },
+  "sp-ripley-desert-woodland-sp": {
+   "set": {
+    "source_url": "https://demo2.parks.ca.gov/pages/618/files/DS%20Closure%20Order%20-%20UAS%20Districtwide%20-%20Tehachapi%20District.pdf"
+   },
+   "why": "source_url: spaces percent-encoded (same document)"
+  },
+  "sp-san-elijo-sb": {
+   "set": {
+    "source_url": "https://www.parks.ca.gov/pages/662/files/2026%20SDCD%20Posted%20Order%20-%20San%20Elijo%20SB%20-%20ADA.pdf"
+   },
+   "why": "source_url: spaces percent-encoded (same document)"
+  },
+  "city-san-juan-capistrano-parks": {
+   "set": {
+    "scope": "county:Orange"
+   },
+   "why": "scope spelled as the county name (county:orange -> county:Orange)"
+  },
+  "city-anaheim-parks": {
+   "set": {
+    "scope": "county:Orange"
+   },
+   "why": "scope spelled as the county name (county:orange -> county:Orange)"
+  },
+  "city-fullerton-parks": {
+   "set": {
+    "scope": "county:Orange"
+   },
+   "why": "scope spelled as the county name (county:orange -> county:Orange)"
+  },
+  "city-huntington-beach-parks": {
+   "set": {
+    "scope": "county:Orange"
+   },
+   "why": "scope spelled as the county name (county:orange -> county:Orange)"
+  },
+  "city-carlsbad-parks": {
+   "set": {
+    "scope": "county:San Diego"
+   },
+   "why": "scope spelled as the county name (county:san-diego -> county:San Diego)"
+  },
+  "city-san-marcos-parks": {
+   "set": {
+    "scope": "county:San Diego"
+   },
+   "why": "scope spelled as the county name (county:san-diego -> county:San Diego)"
+  },
+  "ramona-mwd": {
+   "set": {
+    "scope": "county:San Diego"
+   },
+   "why": "scope spelled as the county name (county:san-diego -> county:San Diego)"
+  },
+  "yuima-mwd": {
+   "set": {
+    "scope": "county:San Diego"
+   },
+   "why": "scope spelled as the county name (county:san-diego -> county:San Diego)"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer. Statewide activation (2026-12-05): nps-norcal, usfws-norcal, cdfw-wildlife-areas-norcal and usace-norcal re-scoped norcal-ex-bay -> ca-ex-bay (their regulations are statewide or national; Bay rows keep the Bay); usbr-general-v2 norcal -> ca (no other Reclamation row exists). Forest Service and BLM stay regional (usfs-norcal / usfs-socal, blm-general / blm-socal). Safety review (2026-12-05, docs/reviews/safety-2026-12-05.md): usace-norcal Permit needed -> Prohibited (same 36 CFR 327.4 'is prohibited' quote as usace-general); nps-norcal ca-ex-bay -> ca (the Bay has only unit-scoped NPS rows, so GGNRA pieces with their own CPAD unit name fell to auto Not verified); midpen-district scope '' -> county:Santa Clara|San Mateo|Santa Cruz (its Santa Cruz County preserves fell to auto); osa-coyote-valley is an agency-wide row, no longer a 2 km spot circle (it said 'Permit needed' on other owners' land); sp-seacliff radius 200 -> 60 m (one field at the south end of the day-use lot); nps-samo-paramount-ranch radius -> 0. SoCal wave 3 (2026-12-06): blm-socal removed, superseded by blm-socal-v2 (still Not verified)."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer. Statewide activation (2026-12-05): nps-norcal, usfws-norcal, cdfw-wildlife-areas-norcal and usace-norcal re-scoped norcal-ex-bay -> ca-ex-bay (their regulations are statewide or national; Bay rows keep the Bay); usbr-general-v2 norcal -> ca (no other Reclamation row exists). Forest Service and BLM stay regional (usfs-norcal / usfs-socal, blm-general / blm-socal). Safety review (2026-12-05, docs/reviews/safety-2026-12-05.md): usace-norcal Permit needed -> Prohibited (same 36 CFR 327.4 'is prohibited' quote as usace-general); nps-norcal ca-ex-bay -> ca (the Bay has only unit-scoped NPS rows, so GGNRA pieces with their own CPAD unit name fell to auto Not verified); midpen-district scope '' -> county:Santa Clara|San Mateo|Santa Cruz (its Santa Cruz County preserves fell to auto); osa-coyote-valley is an agency-wide row, no longer a 2 km spot circle (it said 'Permit needed' on other owners' land); sp-seacliff radius 200 -> 60 m (one field at the south end of the day-use lot); nps-samo-paramount-ranch radius -> 0. SoCal wave 3 (2026-12-06): blm-socal removed, superseded by blm-socal-v2 (still Not verified). SoCal wave 4 (2026-12-06): city-rancho-palos-verdes-parks removed, superseded by city-rancho-palos-verdes-parks-v2 (same Prohibited answer, now quoting RPVMC 12.16.040 itself). city-chino-hills-parks kept (v2 dropped, see rows)."
 }
