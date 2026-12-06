@@ -785,6 +785,62 @@ class SocalWave4Test(unittest.TestCase):
         self.assertEqual(r["city-malibu-parks"]["takeoff_landing"], "Not verified")
 
 
+class OverflightMostRestrictiveTest(unittest.TestCase):
+    """Overflight is most-restrictive-wins (Sinny, 2026-12-06): when the owner's rule wins on takeoff but has no fly-over
+    answer, the managing agency's order-based Prohibited / Permit needed overflight rule applies to flying over."""
+    OWN = {"id": "own", "landowner": "Owner City", "takeoff_landing": "Prohibited", "overflight": "Not verified", "flags": "own flags",
+           "source_url": "https://owner.gov/code", "verified_on": "2026-12-06", "confidence": "medium", "section_cite": "OMC §1"}
+    MGR = {"id": "mgr", "landowner": "Manager Dept", "takeoff_landing": "Permit needed", "overflight": "Permit needed",
+           "overflight_note": "Permit covers flying over.", "source_url": "https://mgr.gov/reg", "verified_on": "2026-12-06",
+           "confidence": "high", "section_cite": "14 CCR 550(aa)"}
+
+    def run_case(self, own=None, mgr=None):
+        rules = {"own": dict(self.OWN, **(own or {})), "mgr": dict(self.MGR, **(mgr or {}))}
+        derived = {}
+        return bm.over_rule(rules, derived, "own", rules["mgr"], "Manager Dept"), derived
+
+    def test_manager_overflight_fills_the_owners_gap(self):
+        did, derived = self.run_case()
+        self.assertEqual(did, "own-ovr-manager-dept")
+        d = derived[did]
+        self.assertEqual((d["takeoff_landing"], d["overflight"]), ("Prohibited", "Permit needed"))  # takeoff stays the owner's
+        self.assertEqual((d["derived_from"], d["over_from"], d["over_by"]), ("own", "mgr", "Manager Dept"))
+        self.assertNotIn("managed_by", d)  # the app's "managing agency prohibits" wording is for takeoff copies only
+        self.assertIn("14 CCR 550(aa)", d["overflight_note"])
+        self.assertTrue(d["flags"].startswith("Flying over:"))
+
+    def test_never_weaker_never_weak_sources(self):
+        for own, mgr in (({"overflight": "Prohibited"}, None),        # owner already has a fly-over answer
+                         ({"overflight": "Not restricted"}, None),    # owner's own answer is kept, never overwritten
+                         (None, {"overflight": "Not restricted"}),    # a manager "yes" is never passed on
+                         (None, {"overflight": "Not verified"}),
+                         (None, {"section_cite": "Film permit page; Park Code not loaded"}),  # not order-based
+                         (None, {"confidence": "low"})):
+            did, derived = self.run_case(own, mgr)
+            self.assertEqual((did, derived), ("own", {}), (own, mgr))
+
+    def test_goleta_slough_shipped(self):
+        """Goleta Slough Ecological Reserve: City of Santa Barbara owns it (Prohibited takeoff, no fly-over rule) and CDFW
+        manages it (14 CCR 550(aa): Permit needed for flying over). The shipped map says both."""
+        line = next(l for l in (REPO / "app" / "map-data.js").read_text().splitlines() if l.startswith("window.MAP = "))
+        meta = json.loads(line[len("window.MAP = "):].rstrip().rstrip(";"))
+        sizes = json.loads((REPO / "data" / "weekly" / "sizes.json").read_text())
+        self.assertGreater(sizes["overflight_from_manager"], 0)
+        found = {}
+        for f in (REPO / "app" / "tiles").glob("*.json"):
+            for a in bm.decode_tile(json.loads(f.read_text()))["areas"]:
+                if a["id"] in ("cpad-20", "cpad-831"):
+                    found[a["id"]] = a
+        self.assertEqual(set(found), {"cpad-20", "cpad-831"})
+        for a in found.values():
+            self.assertEqual(a["name"], "Goleta Slough Ecological Reserve")
+            r = meta["rules"][a["rule"]]  # the index stores a copy's own fields; its base rule holds the rest
+            base = meta["rules"][r["derived_from"]]
+            self.assertEqual(r["derived_from"], "city-santa-barbara-parks")
+            self.assertEqual(base["takeoff_landing"], "Prohibited")
+            self.assertEqual((r["overflight"], r["over_from"]), ("Permit needed", "cdfw-wildlife-areas-norcal"))
+
+
 class VesselWatersTest(unittest.TestCase):
     def test_territorial_waters_record_is_a_caution_not_a_blanket_no(self):
         fx = Fixture()
