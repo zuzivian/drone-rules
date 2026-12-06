@@ -64,3 +64,9 @@ test("S7 an operator's ban over an owner's Permitted names both sources and neve
   assert.match(app, /\{ "Permit needed":"permit needed", "Permitted":"allowed" \}\[r\.owner_status\]/);
   assert.match(app, /The owner's own rule allows it \(\$\{esc\(r\.owner_cite\)\}\), but \$\{esc\(r\.managed_by\)\}, which operates this land, bans it \(\$\{esc\(r\.section_cite\)\}\)/);
 });
+
+test("S8 High sun: secondary card text and the agency strip are ink on white (measured outdoor legibility)", () => {
+  const css = fs.readFileSync(path.join(ROOT, "app", "app.css"), "utf8");
+  assert.match(css, /html\[data-sun\] \.vcard \.word, html\[data-sun\] \.vcard \.own, html\[data-sun\] \.v-src dt, html\[data-sun\] \.sheet \.muted \{ color:var\(--ink\); \}/);
+  assert.match(css, /html\[data-sun\] \.v-src \{ background:var\(--card\);/);
+});
