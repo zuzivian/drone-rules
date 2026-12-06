@@ -358,7 +358,8 @@ class ManagerOverNotVerifiedTest(unittest.TestCase):
         d["features"] += [h(11, "Unclear Water District", "Order Parks Dept", -121.3),   # extension applies
                           h(12, "Unclear Water District", "Faq Parks Dept", -121.25),    # manager rule not order-based: stays
                           h(13, "Permit Water District", "Order Parks Dept", -121.2),    # definite owner answer: never overridden
-                          h(14, "Open Water District", "Order Parks Dept", -121.15)]     # Permitted owner answer: never overridden
+                          h(14, "Open Water District", "Order Parks Dept", -121.15),     # Permitted owner + operator's order-based ban: ban wins
+                          h(15, "Open Water District", "Faq Parks Dept", -121.1)]        # ... but not a FAQ-based ban
         raw.write_bytes(gzip.compress(json.dumps(d).encode(), mtime=0))
         cls.fx = fx.build()
         cls.rule = lambda self, hid: self.fx.map["rules"][self.fx.areas[f"cpad-{hid}"]["rule"]]
@@ -374,14 +375,20 @@ class ManagerOverNotVerifiedTest(unittest.TestCase):
 
     def test_faq_based_manager_rule_does_not_override(self):
         self.assertEqual(self.fx.areas["cpad-12"]["rule"], "nv-owner")
+        self.assertEqual(self.fx.areas["cpad-15"]["rule"], "yes-owner", "a Permitted owner answer yields only to an order-based ban")
 
     def test_manager_ban_beats_owner_permit_but_never_a_yes_owner_is_loosened(self):
         # SoCal wave 3 (no-loosening rule): over an owner's Permit needed, the manager's cited ban applies (stricter).
         r = self.rule(13)
         self.assertEqual((r["takeoff_landing"], r["owner_status"], r["owner_rule"]), ("Prohibited", "Permit needed", "pn-owner"))
         self.assertTrue(r["jurisdiction_type"].startswith("Owner's own rule: permit needed. Rule of the managing agency"))
-        # A Permitted owner answer is still never overridden by inference (only rules are compared, not guessed).
-        self.assertEqual(self.fx.areas["cpad-14"]["rule"], "yes-owner")
+        # Strict "most restrictive wins" (Sinny, 2026-12-06): the operator's cited, order-based ban also beats an owner's
+        # Permitted, as a labeled copy that names both sources. Never the reverse.
+        y = self.rule(14)
+        self.assertEqual((y["takeoff_landing"], y["owner_status"], y["owner_rule"]), ("Prohibited", "Permitted", "yes-owner"))
+        self.assertTrue(y["id"].endswith("-p"))
+        self.assertEqual(y["owner_cite"], "Water District Code Sec. 3")
+        self.assertTrue(y["jurisdiction_type"].startswith("Owner's own rule: allowed. Rule of the managing agency (Order Parks Dept)"))
 
     def test_index_stores_only_what_differs(self):
         c = self.fx.compact_rules[self.fx.areas["cpad-11"]["rule"]]
