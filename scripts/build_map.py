@@ -35,7 +35,7 @@ WILDERNESS_RULE = "wilderness"
 tile_key = lambda x, y: f"{math.floor((x + 180) / TILE)}_{math.floor((y + 90) / TILE)}"
 
 CITY_RULE = {
-    "Palo Alto": "pa-city-parks", "Menlo Park": "mp-city-parks", "Mountain View": "mv-city-parks",
+    "Palo Alto": "pa-city-parks", "Menlo Park": "mp-city-parks-v2", "Mountain View": "mv-city-parks",
     "Los Altos": "los-altos-parks", "Los Altos Hills": "lah-parks", "Atherton": "atherton-parks",
     "East Palo Alto": "epa-parks", "Portola Valley": "pv-parks", "Woodside": "woodside-parks", "Redwood City": "redwood-city-parks",
 }
