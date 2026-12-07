@@ -785,6 +785,24 @@ class SocalWave4Test(unittest.TestCase):
         self.assertEqual(r["city-malibu-parks"]["takeoff_landing"], "Not verified")
 
 
+class FreshnessWave1Test(unittest.TestCase):
+    """Freshness re-check wave 1 (2026-12-07): unchanged rows re-dated, changed rows replaced by -v2."""
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        checks = [json.loads(l) for l in open(REPO / "research" / "freshness_1_checks.jsonl")]
+        self.assertEqual(len(checks), 51)
+        for c in checks:
+            if c["result"] == "unchanged":
+                self.assertEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])
+            else:
+                self.assertNotIn(c["id"], rows, c["id"])
+                self.assertIn(c["replacement_id"], rows, c["id"])
+        cc = rows["scc-parks-coyote-creek-model-airfield-v2"]  # corrected point, inside Coyote Creek Parkway (CPAD)
+        self.assertEqual((cc["lat"], cc["lon"], cc["spot"]), ("37.1731", "-121.6817", "yes"))
+        self.assertEqual(rows["scc-parks-rancho-san-antonio-model-airfield-v2"]["confidence"], "low")  # approximate, spills off the park
+        self.assertEqual(rows["sp-tomales-bay-v2"]["takeoff_landing"], "Prohibited")
+
+
 class OverflightMostRestrictiveTest(unittest.TestCase):
     """Overflight is most-restrictive-wins (Sinny, 2026-12-06): when the owner's rule wins on takeoff but has no fly-over
     answer, the managing agency's order-based Prohibited / Permit needed overflight rule applies to flying over."""
