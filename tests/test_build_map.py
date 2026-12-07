@@ -785,6 +785,45 @@ class SocalWave4Test(unittest.TestCase):
         self.assertEqual(r["city-malibu-parks"]["takeoff_landing"], "Not verified")
 
 
+class SocalSitesTest(unittest.TestCase):
+    """SoCal designated flying sites, waves 1-2 (Sinny, 2026-12-07)."""
+    def setUp(self):
+        self.rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.over = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+
+    def test_held_and_unmapped_fields_ship_no_row(self):
+        # Corps land: only a Permit needed spot, and only with a current lease plus an adopted Corps document naming the field.
+        # None qualified, so these stay held. Fields without agency-sourced coordinates get no row (never a unit-wide yes).
+        for rid in ("la-city-apollo-xi-field", "la-city-apollo-xi-field-v2", "county-san-bernardino-parks-prado-airpark-field",
+                    "county-san-bernardino-parks-prado-airpark-field-v2", "county-la-santa-fe-dam-field", "county-la-whittier-narrows-field",
+                    "sd-mission-bay-rc-field-v2", "long-beach-el-dorado-east-field"):
+            self.assertNotIn(rid, self.rows, rid)
+            self.assertTrue(self.over[rid]["drop"] and self.over[rid]["why"], rid)
+        for row in self.rows.values():  # a spot on Corps land would need its own Corps authorization: none ships
+            if row["spot"] == "yes":
+                self.assertNotEqual(row["agency_match"], "United States Army Corps of Engineers", row["id"])
+
+    def test_bob_swenson_is_a_county_permit_spot(self):
+        r = self.rows["county-orange-parks-bob-swenson-field"]
+        self.assertEqual((r["spot"], r["takeoff_landing"], r["agency_match"]), ("yes", "Permit needed", "Orange, County of"))
+        self.assertTrue(r["lat"] and r["lon"] and 0 < int(r["radius_m"]) <= 120)
+        self.assertEqual(bm.spot_owner(r), "Orange, County of")
+        meta = next(l for l in (REPO / "app" / "map-data.js").read_text().splitlines() if l.startswith("window.MAP = "))
+        self.assertIn("county-orange-parks-bob-swenson-field", json.loads(meta[len("window.MAP = "):].rstrip().rstrip(";"))["spots"])
+
+    def test_city_rows(self):
+        r = self.rows
+        self.assertEqual(r["city-ontario-parks"]["takeoff_landing"], "Not verified")  # no ban isn't permission; 5-mile airport rule
+        self.assertIn("7-1.1004(a)", r["city-ontario-parks"]["flags"]); self.assertEqual(r["city-ontario-parks"]["condition"], "")
+        self.assertNotIn("city-walnut-parks", r)
+        self.assertIn("(D)(12)", r["city-walnut-parks-v2"]["section_cite"])
+        for rid in ("city-walnut-parks-v2", "city-rancho-cucamonga-parks", "city-san-bernardino-parks", "city-oxnard-parks"):
+            self.assertEqual(r[rid]["takeoff_landing"], "Prohibited", rid)
+        for rid in ("city-fontana-parks", "city-moreno-valley-parks", "city-corona-parks", "city-temecula-parks", "city-pomona-parks", "city-ventura-parks"):
+            self.assertEqual(r[rid]["takeoff_landing"], "Not verified", rid)
+            self.assertTrue(r[rid]["agency_match"].endswith(", City of") and not r[rid]["unit_match"], rid)
+
+
 class OverflightMostRestrictiveTest(unittest.TestCase):
     """Overflight is most-restrictive-wins (Sinny, 2026-12-06): when the owner's rule wins on takeoff but has no fly-over
     answer, the managing agency's order-based Prohibited / Permit needed overflight rule applies to flying over."""
