@@ -19,7 +19,7 @@
  "coverage": "union",
  "managed_by_inference": {
   "Prohibited": 832,
-  "Permit needed": 970
+  "Permit needed": 964
  },
  "overflight_from_manager": 55,
  "tiles": 1342,
@@ -28,7 +28,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 814,
+ "index_kb": 816,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -43,9 +43,9 @@
  ],
  "search_entries": 17046,
  "areas_by_status": {
-  "Not verified": 85165,
+  "Not verified": 85171,
   "Prohibited": 32141,
-  "Permit needed": 13640,
+  "Permit needed": 13634,
   "Permitted": 32101
  },
  "nlcs_holdings": 14,

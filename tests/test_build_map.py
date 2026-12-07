@@ -801,6 +801,18 @@ class FreshnessWave1Test(unittest.TestCase):
         self.assertEqual((cc["lat"], cc["lon"], cc["spot"]), ("37.1731", "-121.6817", "yes"))
         self.assertEqual(rows["scc-parks-rancho-san-antonio-model-airfield-v2"]["confidence"], "low")  # approximate, spills off the park
         self.assertEqual(rows["sp-tomales-bay-v2"]["takeoff_landing"], "Prohibited")
+
+    def test_sfpuc_keeps_its_own_answer(self):
+        """Sinny 2026-12-07: SF Park Code (sf-ggp-v2) governs Rec & Park land, not SFPUC watershed, even though CPAD names the
+        whole City and County as manager. A manager copy applies only where the cited rule's own scope covers the land."""
+        why = bm.NO_MANAGER_COPY["sfpuc-watershed-lands"]["sf-ggp-v2"]
+        self.assertIn("Rec & Park", why)
+        self.assertIsNone(bm.manager_rule_for("sfpuc-watershed-lands", "sf-ggp-v2"))
+        self.assertEqual(bm.manager_rule_for("sfpuc-watershed-lands", "other-rule"), "other-rule")
+        self.assertEqual(bm.manager_rule_for("some-owner", "sf-ggp-v2"), "sf-ggp-v2")
+        line = next(l for l in (REPO / "app" / "map-data.js").read_text().splitlines() if l.startswith("window.MAP = "))
+        rules = json.loads(line[len("window.MAP = "):].rstrip().rstrip(";"))["rules"]
+        self.assertFalse([k for k, r in rules.items() if r.get("derived_from") == "sf-ggp-v2" and "public-utilities" in k])
 class SocalSitesTest(unittest.TestCase):
     """SoCal designated flying sites, waves 1-2 (Sinny, 2026-12-07)."""
     def setUp(self):

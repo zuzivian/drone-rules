@@ -506,6 +506,18 @@ def decode_tile(t):
     return out
 
 
+# Reviewer exceptions to managing-agency inference (data/research/overrides.json "no_manager_copy"): {owner rule id:
+# {manager rule id: why}}. A manager copy applies only when the cited rule's own scope covers that manager's land; a
+# city-wide CPAD manager name doesn't make one department's code apply (e.g. SF Park Code on SFPUC watershed).
+_OV = ROOT / "data" / "research" / "overrides.json"
+NO_MANAGER_COPY = json.loads(_OV.read_text()).get("no_manager_copy", {}) if _OV.exists() else {}
+
+
+def manager_rule_for(owner_rid, mrid):
+    """The manager's rule id, unless a reviewer exception says that rule doesn't reach this owner's land."""
+    return None if mrid and owner_rid and mrid in NO_MANAGER_COPY.get(owner_rid, {}) else mrid
+
+
 MANAGER_OK = ("Prohibited", "Permit needed")  # statuses a managing agency's rule may pass on to land it operates
 
 
@@ -821,6 +833,7 @@ def main(argv=None):
             own = rules[rid]["takeoff_landing"]
             mgr = (p.get("MNG_AGNCY") or "").strip()
             mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
+            mrid = manager_rule_for(rid, mrid)
             # (For the Permit-needed case a cited ban is enough, as for unresearched owners: it can only make the answer stricter.)
             # Owner says Permitted: a cited, order-based ban of the operator still wins (most restrictive wins), labeled as such;
             # never the reverse. Designated spots (spot=yes, own coordinates) keep their launch-site logic and are skipped above.
@@ -831,7 +844,7 @@ def main(argv=None):
         if rid and rid not in derived and rules[rid].get("spot") != "yes":
             # The owner's rule won on takeoff: a stricter, cited fly-over rule of the managing agency still applies to overflight.
             mgr = (p.get("MNG_AGNCY") or "").strip()
-            mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
+            mrid = manager_rule_for(rid, (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None)
             if mrid:
                 rid = over_rule(rules, derived, rid, rules[mrid], mgr)
         if not rid:
