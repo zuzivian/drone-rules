@@ -393,12 +393,15 @@ function contactLinks(r, place, lat, lon) {
 const goHtml = (s, here) => `<span class="go"><span class="dist${s.st === "Permitted" ? "" : " cond"}">${mi(s.d)}</span><span class="brg"><i style="transform:rotate(${{ N:0, NE:45, E:90, SE:135, S:180, SW:225, W:270, NW:315 }[bearing([here.lon, here.lat], [s.lon, s.lat])]}deg)"></i>${bearing([here.lon, here.lat], [s.lon, s.lat])}</span><a href="#" data-spot="${esc(s.r.id)}">Show</a><a target="_blank" rel="noopener" data-dir="${esc(s.r.id)}" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}">Directions</a></span>`;
 const srcLine = r => `<span class="srcln">SOURCE ${esc(r.section_cite || "on file")} · CHECKED ${esc(fmtDay(r.verified_on || ""))}</span>`;
 const HILLS = `<svg class="hills" viewBox="0 0 320 56" aria-hidden="true"><path class="h2" d="M0 44 60 22l40 14 50-26 60 30 40-12 70 22v4H0z"/><path class="h1" d="M0 50l50-14 50 10 60-18 70 22 40-8 50 10v4H0z"/><path class="oak" d="M258 46v-9m0 0c-9 0-12-10-4-12 2-7 12-7 14 0 8 2 5 12-4 12"/><path class="poppy" d="M24 52v-6m14 6v-5m12 5v-6"/><circle class="poppy" cx="24" cy="45" r="2"/><circle class="poppy" cx="38" cy="46" r="2"/><circle class="poppy" cx="50" cy="45" r="2"/><path class="chev" d="M150 30l10-8 10 8"/></svg>`;
+// A fly-over copy (<rule>-ovr-<manager>): the owner's rule decides takeoff, the managing agency's stricter rule decides
+// flying over. Every card subline says so, even when the owner's condition takes the line (build_map.over_rule).
+const overBy = r => r && r.over_from ? ` Flying over: ${r.overflight === "Prohibited" ? "prohibited" : "permit needed"} (${r.over_by}).` : "";
 function spotsHtml(here, n = 4) {
   const list = SPOTS.map(s => ({ ...s, d:km(here, s) })).sort((a, b) => a.d - b.d).slice(0, n);
   if (!list.length) return `${HILLS}<p class="muted">Nothing mapped here yet. Ask the landowner before you take off.</p>`;
   return `<ul class="spots">${list.map(s => `<li>
     <span class="nm"><span class="badge b-${dash(s.st)}">${s.st === "Permitted" ? "Open" : "Members / permit"}</span> ${esc(s.r.unit_name)}</span>
-    <span class="req">${esc(s.st === "Permitted" ? (s.r.condition || s.r.overflight_note || "") : firstSentence(s.r.permit_path))}</span>
+    <span class="req">${esc((s.st === "Permitted" ? (s.r.condition || s.r.overflight_note || "") : firstSentence(s.r.permit_path)) + overBy(s.r))}</span>
     ${srcLine(s.r)}${goHtml(s, here)}
   </li>`).join("")}</ul><p class="fine">Distances are straight-line from your spot.</p>`;
 }
@@ -570,7 +573,7 @@ function checkNow(lat, lon, how, acc) {
 
 // ---------- where can I fly? ----------
 let finderFilter = "all", myPos = null;
-const fits = s => s.st === "Permitted" ? `Open to anyone. ${s.r.condition || s.r.overflight_note || ""}` : firstSentence(s.r.permit_path);
+const fits = s => (s.st === "Permitted" ? `Open to anyone. ${s.r.condition || s.r.overflight_note || ""}` : firstSentence(s.r.permit_path)) + overBy(s.r);
 function openFinder(keepView) {
   const origin = myPos || (last ? { lat:last.lat, lon:last.lon } : { lat:map.getCenter().lat, lon:map.getCenter().lng });
   const all = SPOTS.map(s => ({ ...s, d:km(origin, s) })).sort((a, b) => a.d - b.d);
@@ -635,7 +638,7 @@ function renderLand(list, origin) {
   el.classList.remove("muted");
   el.innerHTML = `<ul class="spots">${list.map(c => `<li>
       <span class="nm"><span class="badge b-${dash(c.st)}">${c.st === "Permitted" ? "Allowed" : "Permit needed"}</span> ${esc(c.name)}</span>
-      <span class="req">${esc(c.r.landowner)}${c.place ? " · " + esc(c.place) : ""}. ${esc(c.st === "Permitted" ? `Allowed under ${c.r.section_cite || "the landowner's rule"}.` : firstSentence(c.r.permit_path).replace(/([^.!?])\s*$/, "$1."))}
+      <span class="req">${esc(c.r.landowner)}${c.place ? " · " + esc(c.place) : ""}. ${esc((c.st === "Permitted" ? `Allowed under ${c.r.section_cite || "the landowner's rule"}.` : firstSentence(c.r.permit_path).replace(/([^.!?])\s*$/, "$1.")) + overBy(c.r))}
         Check the exact spot: closures and fire restrictions still apply.</span>
       <span class="go">${mi(c.d)}<a href="#" data-land="${c.lat},${c.lon}">Check spot</a><span class="air">Check airspace (B4UFLY/LAANC) and current TFRs before flying</span><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}">Directions</a></span>
     </li>`).join("")}</ul>`;
