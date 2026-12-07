@@ -885,6 +885,16 @@ test("U46 wave 5: one live version per district row; special-event text is not a
   assert.equal(SHEET["sp-bay-area-district"].unit_match.trim(), "Sonoma State Historic Park");
 });
 
+test("U46 freshness wave 1: a medium-confidence Prohibited row still reads Prohibited (Tomales Bay on the district order)", () => {
+  const t = MAP.rules["sp-tomales-bay-v2"];
+  assert.ok(t && !MAP.rules["sp-tomales-bay"], "v2 replaces v1");
+  assert.equal(t.confidence, "medium");
+  assert.ok(RC.CONFIDENT.has("medium"));
+  assert.equal(RC.statusOf(t, NOW, NOW), "Prohibited");
+  // Overflight downgrades accepted as stricter (Not verified is never a yes): Henry Coe, SF Golden Gate Park.
+  for (const id of ["sp-henry-coe-v2", "sf-ggp-v2"]) assert.equal(RC.overStatusOf(MAP.rules[id], NOW, NOW), "Not verified", id);
+});
+
 test("U45 overflight is most-restrictive too: an owner's winning rule with no fly-over answer takes the manager's order-based one", () => {
   const O = Object.values(MAP.rules).filter(r => r.over_from);
   assert.ok(O.length > 0);
@@ -996,8 +1006,15 @@ test("SR1/SR10 a launch site never overrides another landowner's stricter land (
 
 test("SR2 an expired spot never hides the stricter area underneath (Fort Funston after 180 days)", () => {
   assert.equal(answerAt(37.71615, -122.50503, DEC5).st, "Permitted", "still the designated exception while current");
-  const later = answerAt(37.71615, -122.50503, new Date("2027-05-10T20:00:00Z"));
-  assert.equal(later.st, "Prohibited", later.rule);
+  // The spot and the GGNRA ban were re-verified together (freshness wave 1), so age the spot alone: verified 200 days
+  // before the ban, at a time when the ban is still current, the expired spot must not hide it.
+  const spot = Object.keys(MAP.rules).find(k => /^ggnra-fort-funston/.test(k) && MAP.rules[k].spot === "yes");
+  const saved = { ...MAP.rules[spot] };
+  try {
+    Object.assign(MAP.rules[spot], { verified_on:"2026-05-20", auto_checked_on:"", auto_status:"" });
+    const later = answerAt(37.71615, -122.50503, new Date("2026-12-10T20:00:00Z"));
+    assert.equal(later.st, "Prohibited", later.rule);
+  } finally { MAP.rules[spot] = saved; }
 });
 
 test("SR3 route mode: a Permitted rule's condition makes the launch conditional and is shown", () => {
