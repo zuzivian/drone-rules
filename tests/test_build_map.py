@@ -813,6 +813,38 @@ class FreshnessWave1Test(unittest.TestCase):
         line = next(l for l in (REPO / "app" / "map-data.js").read_text().splitlines() if l.startswith("window.MAP = "))
         rules = json.loads(line[len("window.MAP = "):].rstrip().rstrip(";"))["rules"]
         self.assertFalse([k for k, r in rules.items() if r.get("derived_from") == "sf-ggp-v2" and "public-utilities" in k])
+class FreshnessWave2Test(unittest.TestCase):
+    """Freshness re-check wave 2 (Sinny rulings, 2026-12-07)."""
+    def test_rulings(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        checks = {c["id"]: c for c in map(json.loads, open(REPO / "research" / "freshness_2_checks.jsonl"))}
+        self.assertEqual(len(checks), 61)
+        # Missing evidence is not rescission: the three Bay Area District units stay Prohibited, flagged, not re-dated.
+        for rid in ("sp-bothe-napa-valley", "sp-jack-london", "sp-candlestick-point"):
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["confidence"]), ("Prohibited", "medium"), rid)
+            self.assertIn("re-check spring 2027", r["flags"]); self.assertLess(r["verified_on"], "2026-11-01")
+            self.assertNotIn(rid + "-v2", rows)
+        self.assertEqual(rows["oakland-city-property-v2"]["takeoff_landing"], "Not verified")  # Film Office page only
+        # Palo Alto: a preserve page that states the ban keeps it; film-policy-only bans are Not verified.
+        self.assertEqual(rows["pa-openspace-foothills-v2"]["takeoff_landing"], "Prohibited")
+        for rid in ("pa-openspace-arastradero-v2", "pa-openspace-baylands-v2", "pa-openspace-other-v2"):
+            self.assertEqual(rows[rid]["takeoff_landing"], "Not verified", rid)
+        # Blocked rows are left as they were, for wave 3.
+        for rid in ("morgan-hill-parks", "los-gatos-parks", "lah-byrne"):
+            self.assertEqual(checks[rid]["result"], "blocked"); self.assertLess(rows[rid]["verified_on"], "2026-11-01", rid)
+        # The duplicate Coyote Creek club row is retired; the county-sourced v2 row is the single record.
+        self.assertNotIn("sccmas-coyote-creek", rows); self.assertIn("scc-parks-coyote-creek-model-airfield-v2", rows)
+        for rid, c in checks.items():
+            if c["result"] == "unchanged" and rid != "sccmas-coyote-creek":
+                self.assertEqual(rows[rid]["verified_on"], c["checked_on"], rid)
+            if c["result"] in ("changed", "gone") and rid not in ("sp-bothe-napa-valley", "sp-jack-london", "sp-candlestick-point"):
+                self.assertNotIn(rid, rows); self.assertIn(c["replacement_id"], rows)
+                old_map = (rows[c["replacement_id"]]["agency_match"], rows[c["replacement_id"]]["scope"])
+                self.assertFalse(old_map[0].startswith(("City of", "Town of")), c["replacement_id"])  # CPAD names kept
+        self.assertEqual(bm.CITY_RULE["Menlo Park"], "mp-city-parks-v2")
+
+
 class SocalSitesTest(unittest.TestCase):
     """SoCal designated flying sites, waves 1-2 (Sinny, 2026-12-07)."""
     def setUp(self):
