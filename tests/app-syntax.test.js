@@ -70,3 +70,19 @@ test("S8 High sun: secondary card text and the agency strip are ink on white (me
   assert.match(css, /html\[data-sun\] \.vcard \.word, html\[data-sun\] \.vcard \.own, html\[data-sun\] \.v-src dt, html\[data-sun\] \.sheet \.muted \{ color:var\(--ink\); \}/);
   assert.match(css, /html\[data-sun\] \.v-src \{ background:var\(--card\);/);
 });
+
+test("S9 a fly-over copy's card subline names the manager's stricter fly-over rule, even with an owner condition", () => {
+  const src = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  const def = src.match(/^const overBy = (r => .*);$/m);
+  assert.ok(def, "overBy helper defined");
+  const overBy = new Function(`return ${def[1]}`)();
+  assert.equal(overBy({ over_from:"cdfw", over_by:"California Department of Fish and Wildlife", overflight:"Permit needed" }),
+    " Flying over: permit needed (California Department of Fish and Wildlife).");
+  assert.equal(overBy({ over_from:"usfws", over_by:"USFWS", overflight:"Prohibited" }), " Flying over: prohibited (USFWS).");
+  assert.equal(overBy({ condition:"Electric only." }), "");
+  assert.equal(overBy(undefined), "");
+  // All three card sublines (spot list, finder, nearest public land) append it after the condition or permit text.
+  assert.match(src, /s\.r\.overflight_note \|\| ""\) : firstSentence\(s\.r\.permit_path\)\) \+ overBy\(s\.r\)/);
+  assert.match(src, /const fits = s => \(.*\) \+ overBy\(s\.r\);/);
+  assert.match(src, /firstSentence\(c\.r\.permit_path\)\.replace\([^\n]*\) \+ overBy\(c\.r\)\)/);
+});
