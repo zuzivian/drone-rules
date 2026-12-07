@@ -263,11 +263,14 @@ function burgessRoute() {
   }
   throw new Error("no launch east of Burgess");
 }
-test("U12 Burgess Park fly-over not restricted; permission is per point", () => {
+test("U12 Burgess Park fly-over not verified; permission is per point", () => {
   const route = burgessRoute();
   const res = RC.analyze(route, dataFor(route), opts());
   const bov = rowsOf(res, "overflight").find(r => r.title.includes("Burgess"));
-  assert.equal(bov.level, "yes");
+  // Freshness wave 2: Menlo Park's re-enacted Ch. 8.28 (mp-city-parks-v2) doesn't address overflight, so the city's
+  // fly-over answer is Not verified (was "Not restricted" on a City Attorney statement). Not verified is never a yes.
+  assert.equal(MAP.rules["mp-city-parks-v2"].overflight, "Not verified");
+  assert.equal(bov.level, "cond");
   assert.equal(rowOf(res, "launch").level, "unk");
   // Spec deviation: Burgess Park sits in a PAO 0 ft cell in the current FAA grid (effective 10/29/2026), so the ceiling
   // row is a no and the overall can't become cond. Permission lifts the launch row only; everything else stays at most cond.
@@ -290,9 +293,9 @@ test("U13 fly-over gated by confidence and expiry", () => {
   assert.equal(MAP.rules["blm-general"].takeoff_landing, "Not verified");
   assert.equal(MAP.rules["blm-general"].overflight, "Not verified");
   assert.equal(RC.overStatusOf(MAP.rules["concord-hillcrest-model-airplane-area"], NOW, NOW), "Not verified");
-  const mp = MAP.rules["mp-city-parks"];
+  const mp = MAP.rules["sunnyvale-parks"];  // a confident "Not restricted" fly-over answer (mp-city-parks was, before freshness wave 2)
   assert.equal(RC.overStatusOf(mp, NOW, NOW), "Not restricted");
-  // Expiry counts from the last check (verified_on, or auto_checked_on when the quote still matched): here 2026-10-30.
+  // Expiry counts from the last check (verified_on, or auto_checked_on when the quote still matched).
   const last = [mp.verified_on, mp.auto_status === "match" ? mp.auto_checked_on : ""].filter(Boolean).sort().pop();
   const later = new Date(+new Date(last + "T12:00:00") + 181 * 864e5);
   assert.equal(RC.overStatusOf(mp, later, later), "Not verified");

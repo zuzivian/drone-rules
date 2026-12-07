@@ -2,7 +2,7 @@
  "region": "ca",
  "counties": 58,
  "cpad_holdings": 162773,
- "areas": 163047,
+ "areas": 163046,
  "agencies": 1262,
  "unresearched_agencies": 1039,
  "wilderness_areas": 176,
@@ -28,7 +28,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 816,
+ "index_kb": 811,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -43,9 +43,9 @@
  ],
  "search_entries": 17046,
  "areas_by_status": {
-  "Not verified": 85171,
-  "Prohibited": 32141,
-  "Permit needed": 13634,
+  "Not verified": 85490,
+  "Prohibited": 32126,
+  "Permit needed": 13329,
   "Permitted": 32101
  },
  "nlcs_holdings": 14,
@@ -74,6 +74,6 @@
  },
  "cpad_acres": 50092894,
  "acres_with_researched_rule_pct": 97.5,
- "acres_with_definite_cited_rule_pct": 64.3,
- "agencies_with_researched_rule": 322
+ "acres_with_definite_cited_rule_pct": 64.2,
+ "agencies_with_researched_rule": 323
 }
