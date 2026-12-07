@@ -512,6 +512,118 @@
    },
    "why": "scope spelled as the county name (county:san-diego -> county:San Diego)"
   },
+  "la-city-apollo-xi-field": {
+   "drop": true,
+   "why": "Corps-land rule (Sinny, 2026-12-07; logged in the ops-bus rules.md): a field on USACE land ships only as a Permit needed spot, and only with (a) a current Corps lease or outgrant to the operating agency and (b) an adopted Corps document (master plan, or lease exhibit/amendment) naming the field. Neither was found for Apollo XI (Sepulveda Basin). Also 2.5 mi from Van Nuys under LAMC §56.31, and the only tower authorization found (VNY ATCT LOA) expired June 21, 2021. Known field, not mapped: needs Corps approval + VNY tower authorization."
+  },
+  "la-city-apollo-xi-field-v2": {
+   "drop": true,
+   "why": "Corps-land rule (Sinny, 2026-12-07; logged in the ops-bus rules.md): a field on USACE land ships only as a Permit needed spot, and only with (a) a current Corps lease or outgrant to the operating agency and (b) an adopted Corps document (master plan, or lease exhibit/amendment) naming the field. Wave 2 found no current Corps approval and no current VNY tower authorization under LAMC §56.31. Known field, not mapped: needs Corps approval + VNY tower authorization."
+  },
+  "county-san-bernardino-parks-prado-airpark-field": {
+   "drop": true,
+   "why": "Corps-land rule (Sinny, 2026-12-07; logged in the ops-bus rules.md): a field on USACE land ships only as a Permit needed spot, and only with (a) a current Corps lease or outgrant to the operating agency and (b) an adopted Corps document (master plan, or lease exhibit/amendment) naming the field. Corps-owned (CPAD 2026a); no Corps approval found. Known field, not mapped."
+  },
+  "county-san-bernardino-parks-prado-airpark-field-v2": {
+   "drop": true,
+   "why": "Corps-land rule (Sinny, 2026-12-07; logged in the ops-bus rules.md): a field on USACE land ships only as a Permit needed spot, and only with (a) a current Corps lease or outgrant to the operating agency and (b) an adopted Corps document (master plan, or lease exhibit/amendment) naming the field. The only Corps document naming the airpark is the Aug 2023 DRAFT Master Plan Update; a draft doesn't count. Held unless the lease amendment or an adopted plan names the field."
+  },
+  "county-la-santa-fe-dam-field": {
+   "drop": true,
+   "why": "No agency-sourced coordinates for the field (and Corps land): no spot row. Known field, not mapped."
+  },
+  "county-la-whittier-narrows-field": {
+   "drop": true,
+   "why": "No agency-sourced coordinates for the field (and Corps land): no spot row. Known field, not mapped."
+  },
+  "sd-mission-bay-rc-field-v2": {
+   "drop": true,
+   "why": "Designated field exists (City SUP May 17, 2024); location not yet sourced from a city map. A non-spot row would apply to all of Mission Bay Park, so no row until coordinates are sourced."
+  },
+  "long-beach-el-dorado-east-field": {
+   "drop": true,
+   "why": "Designated field exists (City Model Flying Field Rules); location not yet sourced (city brochure map 403). Never a unit-wide Permitted for El Dorado East Regional Park, so no row until coordinates are sourced."
+  },
+  "county-orange-parks-bob-swenson-field": {
+   "set": {
+    "source_url": "https://ocparks.com/sites/ocparks/files/2024-09/2024.09.13%20Agenda%20OCPC.pdf",
+    "flags_prefix": "REVIEWER (2026-12-07): CPAD 2026a at the point and across the whole 100 m circle is one holding (99682, Black Star Wilderness Park), owned and managed by Orange, County of, so the spot owner matches every area under it. Airspace comes from the app's FAA facility-map layer, not from this note. "
+   },
+   "why": "Sinny ruling: Permit needed spot (county land, own FRIA-polygon coordinates); URL spaces encoded"
+  },
+  "city-ontario-parks": {
+   "set": {
+    "takeoff_landing": "Not verified",
+    "condition": "",
+    "flags_prefix": "REVIEWER (2026-12-07): NOT VERIFIED, not Permitted. Finding no parks-specific ban is not permission, and OMC Sec. 7-1.1004(a) bars takeoff/landing within 5 miles of any airport without air traffic control tower authorization; Ontario International covers most of the city. ",
+    "agency_match": "Ontario, City of",
+    "unit_match": ""
+   },
+   "why": "Sinny ruling: absence of a ban is not permission; city airport rule"
+  },
+  "city-fontana-parks": {
+   "set": {
+    "agency_match": "Fontana, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Fontana, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-moreno-valley-parks": {
+   "set": {
+    "agency_match": "Moreno Valley, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Moreno Valley, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-rancho-cucamonga-parks": {
+   "set": {
+    "agency_match": "Rancho Cucamonga, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Rancho Cucamonga, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-san-bernardino-parks": {
+   "set": {
+    "agency_match": "San Bernardino, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (San Bernardino, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-corona-parks": {
+   "set": {
+    "agency_match": "Corona, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Corona, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-temecula-parks": {
+   "set": {
+    "agency_match": "Temecula, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Temecula, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-pomona-parks": {
+   "set": {
+    "agency_match": "Pomona, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Pomona, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-walnut-parks-v2": {
+   "set": {
+    "agency_match": "Walnut, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Walnut, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
+  "city-ventura-parks": {
+   "set": {
+    "agency_match": "Ventura, City of",
+    "unit_match": ""
+   },
+   "why": "exact CPAD AGNCY_NAME (Ventura, City of); the research unit_match was a description, not a CPAD UNIT_NAME, so the row is agency-wide"
+  },
   "scc-parks-rancho-san-antonio-model-airfield-v2": {
    "set": {
     "confidence": "low",
@@ -520,5 +632,5 @@
    "why": "approximate coordinates; the circle spills off the park"
   }
  },
- "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer. Statewide activation (2026-12-05): nps-norcal, usfws-norcal, cdfw-wildlife-areas-norcal and usace-norcal re-scoped norcal-ex-bay -> ca-ex-bay (their regulations are statewide or national; Bay rows keep the Bay); usbr-general-v2 norcal -> ca (no other Reclamation row exists). Forest Service and BLM stay regional (usfs-norcal / usfs-socal, blm-general / blm-socal). Safety review (2026-12-05, docs/reviews/safety-2026-12-05.md): usace-norcal Permit needed -> Prohibited (same 36 CFR 327.4 'is prohibited' quote as usace-general); nps-norcal ca-ex-bay -> ca (the Bay has only unit-scoped NPS rows, so GGNRA pieces with their own CPAD unit name fell to auto Not verified); midpen-district scope '' -> county:Santa Clara|San Mateo|Santa Cruz (its Santa Cruz County preserves fell to auto); osa-coyote-valley is an agency-wide row, no longer a 2 km spot circle (it said 'Permit needed' on other owners' land); sp-seacliff radius 200 -> 60 m (one field at the south end of the day-use lot); nps-samo-paramount-ranch radius -> 0. SoCal wave 3 (2026-12-06): blm-socal removed, superseded by blm-socal-v2 (still Not verified). SoCal wave 4 (2026-12-06): city-rancho-palos-verdes-parks removed, superseded by city-rancho-palos-verdes-parks-v2 (same Prohibited answer, now quoting RPVMC 12.16.040 itself). city-chino-hills-parks kept (v2 dropped, see rows). Freshness wave 1 (2026-12-07, research/freshness_1_checks.jsonl): verified_on bumped to 2026-12-06 for the 35 rows re-read unchanged (ccwd-los-vaqueros, cdfw-ecological-reserves, cdfw-wildlife-areas, concord-hillcrest-model-airplane-area, ebmud-watershed, ebrpd-coyote-hills, ebrpd-mission-peak, ebrpd-tilden, ggnra-general, midpen-district, midpen-rsa, nps-muir-woods, osa-coyote-valley, pore, santa-clara-county-parks, smc-edgewood, smc-huddart, smc-parks, sonoma-county-other, sp-big-basin, sp-butano, sp-castle-rock, sp-franks-tract, sp-lake-del-valle, sp-marsh-creek, sp-mount-diablo, sp-mt-tam, sp-portola-redwoods, sp-robert-louis-stevenson, sp-samuel-p-taylor, sp-seacliff, sp-sugarloaf-ridge, sp-trione-annadel, usace-general, usfws-don-edwards); the 16 changed rows removed, superseded by their -v2 rows in freshness_1.jsonl."
+ "_doc_sheet_edits": "Edits made directly in data/rules.csv to rows that predate this file: usbr-general downgraded to Not verified (2026-12-04, #10). Wave 2 (2026-12-04): usbr-general and usbr-norcal removed, superseded by usbr-general-v2 (scope norcal). Correction to #10's stated reason: 43 CFR 423.41(b)(1) (the 400 ft rule) is current; only the old model-aircraft paragraph (g) was removed in 2023. Wave 3 (2026-12-04): sp-sierra-district, sp-gold-fields-district, sp-sonoma-mendocino-coast-district and sp-north-coast-redwoods-district removed, superseded by their -v2 rows; sp-gold-fields-south-yuba removed, superseded by sp-sierra-district-v2 (the research row says so). blm-general downgraded to Not verified for takeoff/landing and overflight (2026-12-04): the row had no quote and its Permitted status was inferred from the absence of a prohibition, which this project never treats as a rule. Wave 5 (2026-12-04): sp-sonoma-mendocino-coast-district-v3, sp-north-coast-redwoods-district-v3, sp-diablo-range-district-v2, sp-monterey-district-v3, sp-santa-cruz-district sp-capital-district and city-santa-cruz-parks removed, superseded by their next versions. Santa Cruz order (2026-12-05): sp-santa-cruz-district-v2 removed, superseded by sp-santa-cruz-district-v3 (DSO 715-001-17). SoCal wave 1 (2026-12-05): uc-nature-reserves-norcal-v2 removed, superseded by uc-nature-reserves-norcal-v3 (adds the SoCal NRS units). New optional column 'condition': a short caveat the app shows with a Permitted answer. Statewide activation (2026-12-05): nps-norcal, usfws-norcal, cdfw-wildlife-areas-norcal and usace-norcal re-scoped norcal-ex-bay -> ca-ex-bay (their regulations are statewide or national; Bay rows keep the Bay); usbr-general-v2 norcal -> ca (no other Reclamation row exists). Forest Service and BLM stay regional (usfs-norcal / usfs-socal, blm-general / blm-socal). Safety review (2026-12-05, docs/reviews/safety-2026-12-05.md): usace-norcal Permit needed -> Prohibited (same 36 CFR 327.4 'is prohibited' quote as usace-general); nps-norcal ca-ex-bay -> ca (the Bay has only unit-scoped NPS rows, so GGNRA pieces with their own CPAD unit name fell to auto Not verified); midpen-district scope '' -> county:Santa Clara|San Mateo|Santa Cruz (its Santa Cruz County preserves fell to auto); osa-coyote-valley is an agency-wide row, no longer a 2 km spot circle (it said 'Permit needed' on other owners' land); sp-seacliff radius 200 -> 60 m (one field at the south end of the day-use lot); nps-samo-paramount-ranch radius -> 0. SoCal wave 3 (2026-12-06): blm-socal removed, superseded by blm-socal-v2 (still Not verified). SoCal wave 4 (2026-12-06): city-rancho-palos-verdes-parks removed, superseded by city-rancho-palos-verdes-parks-v2 (same Prohibited answer, now quoting RPVMC 12.16.040 itself). city-chino-hills-parks kept (v2 dropped, see rows). SoCal sites waves 1-2 (2026-12-07): city-walnut-parks removed, superseded by city-walnut-parks-v2 (WMC 3.48.130(D)(12), names drones; still Prohibited). Freshness wave 1 (2026-12-07, research/freshness_1_checks.jsonl): verified_on bumped to 2026-12-06 for the 35 rows re-read unchanged (ccwd-los-vaqueros, cdfw-ecological-reserves, cdfw-wildlife-areas, concord-hillcrest-model-airplane-area, ebmud-watershed, ebrpd-coyote-hills, ebrpd-mission-peak, ebrpd-tilden, ggnra-general, midpen-district, midpen-rsa, nps-muir-woods, osa-coyote-valley, pore, santa-clara-county-parks, smc-edgewood, smc-huddart, smc-parks, sonoma-county-other, sp-big-basin, sp-butano, sp-castle-rock, sp-franks-tract, sp-lake-del-valle, sp-marsh-creek, sp-mount-diablo, sp-mt-tam, sp-portola-redwoods, sp-robert-louis-stevenson, sp-samuel-p-taylor, sp-seacliff, sp-sugarloaf-ridge, sp-trione-annadel, usace-general, usfws-don-edwards); the 16 changed rows removed, superseded by their -v2 rows in freshness_1.jsonl."
 }
