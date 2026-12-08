@@ -31,7 +31,10 @@ def sign_ok(page, where):
     src = page.locator(".v-src").first
     box = src.bounding_box()
     vh = page.viewport_size["height"]
-    ok(box is not None and box["height"] > 0 and box["y"] < vh and re.search(r"\b20\d\d\b", src.inner_text()) is not None,
+    # Every strip row (date first, then source) ends on screen at peek, not just the strip's top edge (2026-12-08).
+    rows = [d.bounding_box() for d in src.locator("dd").all()]
+    ok(box is not None and box["height"] > 0 and len(rows) >= 2 and all(r and r["y"] + r["height"] <= vh for r in rows)
+       and re.search(r"\b20\d\d\b", src.locator("dd").first.inner_text()) is not None,
        f"{where}: agency strip visible with a date")
 
 
@@ -497,7 +500,7 @@ with sync_playwright() as p:
     # R5 federal (Moffett)
     m = rp.evaluate("() => { const c = MAP.cautions.find(c => c.outer && c.name.includes('Moffett')); const r = c.outer[0]; return r.reduce((s,p)=>[s[0]+p[0]/r.length,s[1]+p[1]/r.length],[0,0]); }")
     open_route(rp, BASE, f"1~37.41300,-122.06800~{m[1]:.5f},{m[0]:.5f},100~R")
-    reason = rp.inner_text("#sheet .verdict span")
+    reason = rp.inner_text("#sheet .verdict > span")
     ns_src = rp.evaluate("() => (Route.state().res.rows.find(r => r.id === 'ns' && r.level === 'no') || { src:{} }).src.label || ''")
     ok(rverdict(rp) == "Don't fly" and "Moffett" in reason and "National Security" in ns_src,
        f"R5 Moffett route: Don't fly, reason names the restriction ('{reason[:70]}', source '{ns_src}')")
