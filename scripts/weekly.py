@@ -458,6 +458,26 @@ def quote_found(quote, text):
     return bool(parts) and all(p in t for p in parts)
 
 
+# Document-viewer pages (Laserfiche WebLink, Granicus, CivicPlus AgendaCenter) usually serve a viewer shell, not the
+# document's text: 0 of 10 Laserfiche quotes ever matched (2026-12-08). A quote not found there is "unreadable", not
+# "missing-quote"; like every status but "match", it never extends a rule's freshness.
+VIEWER_RE = re.compile(r"DocView\.aspx|/WebLink/|MetaViewer\.php|DocumentViewer\.php|AgendaCenter/ViewFile", re.I)
+
+
+def quote_status(r, text, url, h):
+    """Status of a row with a quote. "page-edited": the quote is still there but the page changed since the last check, so
+    the edit may postdate verified_on; it does not extend freshness, and stays until the row is re-verified (verified_on
+    later than the check that saw the edit). Only "match" (quote there, page unchanged or re-verified since) extends."""
+    if not quote_found(r["quote"], text):
+        return "unreadable" if VIEWER_RE.search(url) else "missing-quote"
+    prev, last = r.get("source_hash") or "", r.get("auto_checked_on") or ""
+    if prev and prev != h:
+        return "page-edited"
+    if r.get("auto_status") == "page-edited" and (r.get("verified_on") or "") <= last:
+        return "page-edited-pending"
+    return "match"
+
+
 def check():
     path = ROOT / "data" / "rules.csv"
     rows = list(csv.DictReader(open(path, newline="")))
@@ -498,12 +518,12 @@ def check():
         h = hashlib.sha256(norm(text).encode()).hexdigest()[:16]
         prev = r["source_hash"]
         if r.get("quote"):
-            status = "match" if quote_found(r["quote"], text) else "missing-quote"
+            status = quote_status(r, text, url, h)
         else:
             status = "baseline" if not prev else "unchanged" if prev == h else "changed"
-        if status == "match" and prev and prev != h:
-            out.append((r["id"], "page-edited-quote-still-present", url))
-        r.update(auto_status=status, auto_checked_on=TODAY, source_hash=h)
+        # "page-edited-pending" (an earlier edit, not yet re-verified) is stored as page-edited; the review list shows only
+        # new edits, and the report counts the pending ones.
+        r.update(auto_status="page-edited" if status == "page-edited-pending" else status, auto_checked_on=TODAY, source_hash=h)
         out.append((r["id"], status, url))
     _DEADLINE = None
     progress(f"check done in {time.monotonic() - t0:.0f} s: {len(cache)} pages, "
@@ -603,8 +623,8 @@ def report():
     fetch_r, check_r, review = load("fetch.json", {}), load("check.json", []), load("review.json", [])
     usage_files = sorted(STATE.glob("usage-*.json"))
     stats = json.loads(usage_files[-1].read_text()) if usage_files else None
-    needs = [c for c in check_r if c[1] in ("missing-quote", "changed", "page-edited-quote-still-present")]
-    blocked = [c for c in check_r if c[1] in ("blocked", "error")]
+    needs = [c for c in check_r if c[1] in ("missing-quote", "changed", "page-edited", "page-edited-quote-still-present")]
+    blocked = [c for c in check_r if c[1] in ("blocked", "error", "unreadable")]
     fetch_bad = {k: v for k, v in fetch_r.items() if v.get("status") in ("error", "kept-old")}
     # Guard: auto-deploy only when nothing needs human eyes on the data itself.
     guard = {"auto_deploy": not fetch_bad, "review_needed": bool(needs or review), "reasons": list(fetch_bad)}
@@ -623,7 +643,7 @@ def report():
     if needs:
         L += ["", "### Review: source changed or quote missing"] + [f"- [ ] `{c[0]}` {c[1]}: {c[2]}" for c in needs]
     if blocked:
-        L += ["", "<details><summary>Sites that block automated checks</summary>", ""] + [f"- `{c[0]}`: {c[2]}" for c in blocked] + ["", "</details>"]
+        L += ["", "<details><summary>Sources the automated check can't read (blocked, failed, or a document viewer)</summary>", ""] + [f"- `{c[0]}`: {c[2]}" for c in blocked] + ["", "</details>"]
     rows = list(csv.DictReader(open(ROOT / "data" / "rules.csv", newline="")))
     fresh = freshness(rows)
     (STATE / "freshness.json").write_text(json.dumps(fresh, indent=1))
