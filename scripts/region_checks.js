@@ -43,7 +43,8 @@ const CHECKS = [
   fs.mkdirSync(OUT, { recursive:true });
   const browser = await chromium.launch();
   const results = [];
-  for (const vp of [{ w:1440, h:900, tag:"1440" }, { w:390, h:844, tag:"390", mobile:true }]) {
+  // 390x664 is e2e.py's iPhone 13 viewport: the source strip (with its date) must be on screen there too (2026-12-08).
+  for (const vp of [{ w:1440, h:900, tag:"1440" }, { w:390, h:844, tag:"390", mobile:true }, { w:390, h:664, tag:"390x664", mobile:true }]) {
     const ctx = await browser.newContext({ viewport:{ width:vp.w, height:vp.h }, isMobile:!!vp.mobile, hasTouch:!!vp.mobile, deviceScaleFactor:2,
       geolocation:{ latitude:37.43, longitude:-122.17 }, permissions:["geolocation"] });
     // No basemap requests in tests (and no load on tile.openstreetmap.org).
@@ -67,8 +68,10 @@ const CHECKS = [
       // Text that must appear in the sheet (a condition, or a caution such as the military-vessel band); region checks only.
       if (c.expectText && inRegion) ok = ok && (await page.locator("#sheet").innerText()).includes(c.expectText);
       // The sign's agency strip is always visible (non-zero height, on screen) and carries a date (redesign slice 2).
+      // Every row of it (date first, then source) ends inside the viewport at peek: the facts are visible without scrolling.
       if (!h2.startsWith("Outside")) ok = ok && await page.evaluate(() => { const s = document.querySelector(".v-src"); if (!s) return false;
-        const r = s.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && /\b20\d\d\b/.test(s.textContent); });
+        const r = s.getBoundingClientRect(), dd = [...s.querySelectorAll("dd")];
+        return r.height > 0 && dd.length >= 2 && dd.every(d => d.getBoundingClientRect().bottom <= innerHeight) && /\b20\d\d\b/.test(dd[0].textContent); });
       results.push({ vp:vp.tag, id:c.id, name:c.name, region, h2, verdict:v, ok });
       await page.screenshot({ path:path.join(OUT, `${c.id}-${vp.tag}.png`) });
     }

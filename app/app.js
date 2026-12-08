@@ -429,13 +429,16 @@ function check(lat, lon, how, acc) {
   return ensureAround(lat, lon, OVER_M + 100).then(() => checkNow(lat, lon, how, acc));
 }
 // ---------- the sign (verdict card, docs/redesign-v2/BRIEF.md §6) ----------
-// Four cues per state: glyph + texture + word, colour fourth. The .verdict inside keeps exactly one <b> and one <span>.
+// Four cues per state: glyph + texture + word, colour fourth. The .verdict inside keeps exactly one <b> and one direct <span>;
+// the source strip (date first) sits between them so the source and date stay above the fold on a 390x664 phone.
 const GLYPH = { no:"M20 20 44 44M44 20 20 44", cond:"M32 15v23M32 47.5v.5", unk:"M23.5 25c0-6 4-10 9-10s9 3.6 9 8.5c0 6.5-9 7-9 13v2M32.5 47.5v.5",
                 yes:"M18 33.5l9.5 10L46.5 21" };
 const fmtDay = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("en-US", { day:"numeric", month:"short", year:"numeric" }); };
 let lastCelebrated = "";
 // The brand drone (header mark), perched on the card corner; it lifts off only on a verified yes.
 const DRONE = `<svg viewBox="0 0 40 20" aria-hidden="true"><path d="M8 6h8m8 0h8M12 6v3m16-3v3M14 9h12l-2 5h-8z"/><circle cx="20" cy="11.5" r="1.4"/></svg>`;
+// "today", "1 day ago", "12 days ago" (never "1 days ago"); a future date reads as today.
+const daysAgo = d => { const n = Math.max(0, daysSince(d)); return n === 0 ? "today" : `${n} day${n === 1 ? "" : "s"} ago`; };
 function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebrate, replay }) {
   const k = vc.slice(2), researched = r && top && !r.auto && r.verified_on;
   const word = { no:"Prohibited", cond: st === "Permit needed" && !permission ? "Permit needed" : "Conditions apply", unk:"Not verified", yes:"Permitted" }[k];
@@ -445,12 +448,12 @@ function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebra
   if (researched) {
     const age = daysSince(lastChecked(r));
     const cite = r.source_url ? `<a target="_blank" rel="noopener" href="${esc(r.source_url)}">${esc(r.section_cite || r.source_url)} ↗</a>` : esc(r.section_cite || "[no source yet]");
-    src = `<dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}${st === "Not verified" ? "NO VERIFIED RULE ON FILE · " : ""}SOURCE</dt><dd>${cite}</dd>
-      <dt>CHECKED</dt><dd>${esc(fmtDay(r.verified_on))} · ${Math.max(0, daysSince(r.verified_on))} days ago${r.auto_status === "match" && r.auto_checked_on ? ` · page unchanged ${esc(fmtDay(r.auto_checked_on))}` : ""}${age > STALE_DAYS ? ` <span class="tag recheck">RE-CHECK DUE</span>` : ""}</dd>`;
+    src = `<dt>CHECKED</dt><dd>${esc(fmtDay(r.verified_on))} · ${daysAgo(r.verified_on)}${r.auto_status === "match" && r.auto_checked_on ? ` · page unchanged ${esc(fmtDay(r.auto_checked_on))}` : ""}${age > STALE_DAYS ? ` <i class="tag recheck">RE-CHECK DUE</i>` : ""}</dd>
+      <dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}${st === "Not verified" ? "NO VERIFIED RULE ON FILE · " : ""}SOURCE</dt><dd class="cite">${cite}</dd>`;
   } else {
     const owner = top ? (top.owner || (r && r.landowner) || "unknown") : "unknown";
-    src = `<dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}NO VERIFIED RULE ON FILE · OWNER</dt><dd>${esc(owner)}</dd>
-      <dt>MAP DATA</dt><dd>Boundaries CPAD ${esc(MAP.meta.cpad || "")} · FAA grid ${esc([].concat(MAP.meta.faa_effective || [])[0] || "")}</dd>`;
+    src = `<dt>MAP DATA</dt><dd>Boundaries CPAD ${esc(MAP.meta.cpad || "")} · FAA grid ${esc([].concat(MAP.meta.faa_effective || [])[0] || "")}</dd>
+      <dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}NO VERIFIED RULE ON FILE · OWNER</dt><dd>${esc(owner)}</dd>`;
   }
   const closure = r && top && (r.condition || (r.closed_dates && st !== "Prohibited"))
     ? `<div class="closure">${esc([r.condition, r.closed_dates ? `Seasonal closure: ${r.closed_dates}.` : ""].filter(Boolean).join(" "))}</div>` : "";
@@ -459,9 +462,8 @@ function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebra
   const fx = celebrate ? `<div class="perch" aria-hidden="true">${DRONE}</div><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>` : "";
   return `<section class="vcard v-${k}${celebrate ? (replay ? " celebrate done" : " celebrate") : ""}"><div class="spine" aria-hidden="true"></div>${fx}
     <div class="vhead">${plate}<div class="word">${word}${k === "unk" ? ` <span class="tag treat">TREAT AS NO</span>` : ""}</div>
-      <div class="verdict ${vc}"><b>${vt}</b><span>${vs}</span></div></div>
-    ${placeHtml}${k === "unk" ? `<p class="safety">Not verified never means allowed.</p>` : ""}${closure}${tape}
-    <dl class="v-src">${src}</dl></section>`;
+      <div class="verdict ${vc}"><b>${vt}</b><dl class="v-src">${src}</dl><span>${vs}</span></div></div>
+    ${placeHtml}${k === "unk" ? `<p class="safety">Not verified never means allowed.</p>` : ""}${closure}${tape}</section>`;
 }
 
 function checkNow(lat, lon, how, acc) {
