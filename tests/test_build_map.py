@@ -1057,6 +1057,66 @@ class VesselWatersTest(unittest.TestCase):
         self.assertEqual(by["X-DOD-TEST-SITE"]["severity"], "no", "other national security areas stay a federal No")
 
 
+class GamesOffSeasonTest(unittest.TestCase):
+    """2026-12-08: the first weekly run after the last home game (Nov 28) was held because the schedule had no games
+    ("kept-old"), which would hold every run until August. An empty schedule is now "off-season" (no hold) only when the
+    kept games.json has no future games and it's Dec-Jul; in season, or with future games kept, it still holds."""
+    PAGE = ('<script type="application/ld+json">{"@graph":[%s]}</script>')
+    EV = '{"@type":"SportsEvent","name":"Stanford vs. X","startDate":"2027-09-04T02:00:00Z","location":{"name":"Stanford Stadium, Stanford, CA"}}'
+
+    def run_games(self, page, kept, now):
+        spec = importlib.util.spec_from_file_location("weekly_games", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        wk.GAMES = pathlib.Path(tempfile.mkdtemp()) / "games.json"
+        if kept is not None:
+            wk.GAMES.write_text(json.dumps(kept))
+        before = wk.GAMES.read_text() if kept is not None else None
+        wk.get = lambda url, **kw: (200, "text/html", page.encode())
+        res = wk.fetch_games(now=wk.dt.datetime.fromisoformat(now))
+        return wk, res, before
+
+    PAST = [{"name": "Stanford vs. SMU", "kickoff": "2026-11-28T20:30:00+00:00", "tbd": False}]
+
+    def test_off_season_does_not_hold(self):
+        wk, res, before = self.run_games(self.PAGE % "", self.PAST, "2026-12-08T05:00:00+00:00")
+        self.assertEqual(res["status"], "off-season")
+        self.assertEqual(wk.GAMES.read_text(), before)  # kept file untouched
+
+    def test_empty_schedule_in_season_still_holds(self):
+        _, res, _ = self.run_games(self.PAGE % "", self.PAST, "2027-08-05T05:00:00+00:00")
+        self.assertEqual(res["status"], "kept-old")
+
+    def test_empty_schedule_with_future_games_kept_still_holds(self):
+        future = self.PAST + [{"name": "Stanford vs. Y", "kickoff": "2027-01-10T20:00:00+00:00", "tbd": True}]
+        _, res, _ = self.run_games(self.PAGE % "", future, "2026-12-08T05:00:00+00:00")
+        self.assertEqual(res["status"], "kept-old"); self.assertEqual(res["future_kept"], 1)
+
+    def test_fetch_error_still_holds_and_games_still_update(self):
+        spec = importlib.util.spec_from_file_location("weekly_games2", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        wk.GAMES = pathlib.Path(tempfile.mkdtemp()) / "games.json"
+        def boom(url, **kw):
+            raise OSError("502")
+        wk.get = boom
+        self.assertEqual(wk.fetch_games(now=wk.dt.datetime(2026, 12, 8, tzinfo=wk.dt.timezone.utc))["status"], "error")
+        wk2, res, _ = self.run_games(self.PAGE % self.EV, self.PAST, "2027-03-01T00:00:00+00:00")
+        self.assertEqual(res["status"], "updated"); self.assertEqual(len(json.loads(wk2.GAMES.read_text())), 1)
+
+    def test_report_guard(self):
+        spec = importlib.util.spec_from_file_location("weekly_games3", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        wk.STATE = pathlib.Path(tempfile.mkdtemp())
+        for st, held in (("off-season", False), ("kept-old", True), ("error", True)):
+            (wk.STATE / "fetch.json").write_text(json.dumps({"games.json": {"status": st}}))
+            with contextlib.redirect_stdout(io.StringIO()):
+                wk.report()
+            g = json.loads((wk.STATE / "guard.json").read_text())
+            self.assertEqual(g["auto_deploy"], not held, st)
+
+
 class FreshnessTest(unittest.TestCase):
     """weekly.py freshness(): when each definite answer lapses to Not verified, matching app/route-core.js."""
     @classmethod
