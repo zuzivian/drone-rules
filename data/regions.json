@@ -48,7 +48,7 @@
         "cpad": "cpad_socal.geojson.gz", "counties": "counties_socal.geojson.gz", "faa": "faa_uasfm_socal.geojson.gz",
         "nsufr": "faa_nsufr_socal.geojson", "airports": "osm_socal_airports.json.gz",
         "faa_airports": "faa_airports_socal.geojson", "wilderness": "wilderness_socal.geojson.gz", "nlcs": "blm_nlcs_socal.geojson",
-        "population": "county_pop.json"
+        "population": "county_pop.json", "optional": ["osm_socal_airports.json.gz"]
       },
       "search_groups": {
         "la": ["Los Angeles"], "southcoast": ["Orange", "San Diego", "Imperial"], "inland": ["Riverside", "San Bernardino"],

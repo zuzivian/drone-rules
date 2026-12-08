@@ -506,6 +506,29 @@ class WeeklyTimeBudgetTest(unittest.TestCase):
         self.assertTrue(guard["auto_deploy"], guard)
         self.assertIn("tried first next week", out.getvalue() + (wk.STATE / f"{wk.TODAY}.md").read_text())
 
+    def test_socal_osm_airports_failure_is_optional_and_keeps_the_old_file(self):
+        """2026-12-08 run: Overpass answered 502 for SoCal airport outlines. That input is optional (regions.json raw
+        'optional'; FAA airport points still give the advisories): the old file stays, and it doesn't hold the deploy."""
+        wk, tmp = self.load()
+        self.assertIn("osm_socal_airports.json.gz", wk.REGIONS["regions"]["socal"]["raw"]["optional"])
+        name = "osm_socal_airports.json.gz"
+        old = gzip.compress(json.dumps({"elements": [{"type": "way", "id": 1}]}).encode(), 9, mtime=0)
+        (wk.RAW / name).write_bytes(old)
+        def overpass_down():
+            raise RuntimeError("overpass: overpass-api.de: HTTP Error 502: Bad Gateway")
+        wk.SOURCES = {}
+        wk.region_sources = lambda n=None: {name: overpass_down, "cpad_socal.geojson.gz": lambda: self.fc(3)}
+        wk.REGIONS = dict(wk.REGIONS, prefetch=[])
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.fetch(["--no-legacy", "--region", "socal"])
+        res = json.loads((wk.STATE / "fetch.json").read_text())
+        self.assertEqual(res[name]["status"], "error-optional")
+        self.assertEqual((wk.RAW / name).read_bytes(), old)  # never replaced by an empty layer
+        (wk.STATE / "check.json").write_text("[]")
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.report()
+        self.assertTrue(json.loads((wk.STATE / "guard.json").read_text())["auto_deploy"])
+
     def test_check_budget_leaves_unreached_rows_unchanged(self):
         wk, tmp = self.load()
         wk.ROOT = tmp
