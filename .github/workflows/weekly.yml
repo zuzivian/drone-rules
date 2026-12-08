@@ -21,9 +21,11 @@ concurrency: weekly
 jobs:
   maintain:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75   # statewide (ca) fetch pulls NorCal + SoCal from ArcGIS; 40 cancelled the 2026-12-08 run mid-fetch
     env:
       BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+      FETCH_BUDGET_MIN: "45"   # weekly.py fetch/check time budgets (#52); the rest of the job needs about 15 min
+      CHECK_BUDGET_MIN: "10"
     outputs:
       review_needed: ${{ steps.guard.outputs.review_needed }}
     steps:
