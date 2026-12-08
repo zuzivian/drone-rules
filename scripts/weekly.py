@@ -342,6 +342,9 @@ def fetch(args=()):
             optional_names.add(rraw["airports"])
         if rraw.get("nlcs"):
             optional_names.add(rraw["nlcs"])  # the build runs without it (the area keeps its agency-wide rule), so it never holds a deploy
+        # regions.json raw "optional": inputs the build can do without (e.g. OSM airport outlines, where FAA airport points
+        # still give the advisories). A failed fetch keeps whatever file is there and is reported, but never holds the deploy.
+        optional_names |= set(rraw.get("optional", []))
     # regions.json "prefetch": other regions' inputs fetched alongside (e.g. socal while norcal is active), so a new region's
     # data arrives through the existing jobs before it goes live. They never hold the active region's deploy.
     for extra in ([] if only else REGIONS.get("prefetch", [])):
