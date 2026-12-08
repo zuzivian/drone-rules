@@ -231,7 +231,7 @@ with sync_playwright() as p:
     ok(verdict(page).startswith("No. Restriction in effect right now"), f"live game makes it a no: '{verdict(page)}'")
     page.evaluate("() => { MAP.games = []; }")
 
-    # 2. Overflight: just outside Stanford land, Stanford shows up as don't-fly-over; Menlo Park parks are not restricted
+    # 2. Overflight: just outside Stanford land, Stanford shows up as don't-fly-over; Menlo Park parks: fly-over not verified
     pt = page.evaluate("""() => { const a = MAP.areas.find(a => a.id === 'stanford-lands'); const st = a.outer.flat();
         for (const p of st) for (const [dx, dy] of [[.0015,0],[-.0015,0],[0,.0012],[0,-.0012]]) { const q = [p[0]+dx, p[1]+dy];
           if (!MAP.areas.some(b => b.rule === 'stanford' && inArea(q, b))) return q; } return null; }""")
@@ -240,7 +240,7 @@ with sync_playwright() as p:
     page.goto(BASE + "?lat=37.45234&long=-122.17770", wait_until="networkidle")
     # Freshness wave 2 (#51): Menlo Park's re-enacted Ch. 8.28 (mp-city-parks-v2) doesn't address overflight, so the city's
     # fly-over answer is Not verified (was "Not restricted"). Not verified is never a yes.
-    ok("Fly-over rule not verified for Burgess" in page.locator(".checks").inner_text(), "Burgess Park: fly-over not verified (Menlo Park)")
+    ok("Fly over: not verified" in page.locator(".checks").inner_text(), "Burgess Park: fly-over not verified (Menlo Park)")
     page.click("#btn-over")
     ok(page.locator("#btn-over.on").count() == 1, "fly-over layer toggles on")
     page.click("#btn-over")
@@ -262,10 +262,12 @@ with sync_playwright() as p:
     # 5. Finder with filters
     page.click("#btn-finder")
     page.wait_for_selector("#sheet h2:has-text('Where can I fly?')")
-    n_all = page.locator("#sheet .spots li").count()
+    # The finder's own list is the first ul.spots; "Public land nearby" (#finder-land) renders a second one below it, with
+    # Permit-needed cards of its own. Badges are uppercase on screen (CSS), so compare case-insensitively.
+    n_all = page.locator("#sheet .spots").first.locator("li").count()
     page.click("[data-filter='open']")
-    badges = page.locator("#sheet .spots li .badge").all_inner_texts()
-    ok(n_all >= 8 and badges and all(b == "Open" for b in badges), f"finder lists {n_all} places; open filter shows only open ({len(badges)})")
+    badges = page.locator("#sheet .spots").first.locator("li .badge").all_inner_texts()
+    ok(n_all >= 8 and badges and all(b.strip().lower() == "open" for b in badges), f"finder lists {n_all} places; open filter shows only open ({len(badges)})")
     page.screenshot(path=f"{SHOTS}/e2e-finder.png")
 
     # Bay Area coverage: one check per region, points taken from the search index
@@ -286,8 +288,13 @@ with sync_playwright() as p:
         ok(page.locator(".celebrate").count() == 0, f"{name}: no celebration")
     page.goto(BASE + "?lat=37.71400&long=-122.50200", wait_until="networkidle")
     ok(not verdict(page).startswith("No.") and "Fort Funston" in page.locator("#sheet h2").inner_text(), f"Fort Funston designated area wins over GGNRA: '{verdict(page)}'")
-    ok(page.locator(".vcard.celebrate").count() == 1, "Fort Funston (verified yes) celebrates")
-    sj = next((la, lo, rid) for n, la, lo, rid, place in idx if rid.startswith("auto-") and "city-of" in rid)
+    # A verified yes celebrates, but after dark the yes is conditional (anti-collision lights) and never celebrates: the
+    # weekly run can land at night, so the expectation follows the card the app actually shows.
+    if "dark now" in page.locator("#sheet .verdict > span").first.inner_text().lower():
+        ok(page.locator(".vcard.v-cond").count() == 1 and page.locator(".vcard.celebrate").count() == 0, "Fort Funston after dark: conditional yes, no celebration")
+    else:
+        ok(page.locator(".vcard.celebrate").count() == 1, "Fort Funston (verified yes) celebrates")
+    sj = next((row[1], row[2], row[3]) for row in idx if row[3].startswith("auto-") and "city-of" in row[3])
     page.goto(BASE + f"?lat={sj[0]}&long={sj[1]}", wait_until="networkidle")
     owner = page.evaluate("rid => MAP.rules[rid].landowner", sj[2])
     ok(verdict(page).startswith("Not verified") and owner in page.locator("#sheet .muted").first.inner_text(), f"unresearched city park ({owner}): Not verified, owner shown")
@@ -614,8 +621,8 @@ with sync_playwright() as p:
     # R18 parity and Burgess
     ok(rp.evaluate("Object.values(MAP.rules).every(r => statusOf(r) === RouteCore.statusOf(r))"), "R18 RouteCore.statusOf matches app.js for every rule")
     rp.goto(BASE + "?lat=37.45234&long=-122.17770", wait_until="networkidle")
-    ok("not restricted by the local rule" in rp.locator(".checks").inner_text() and rp.locator(".verdict b").count() == 1,
-       "R18 Burgess point check still says not restricted by the local rule")
+    ok("Fly over: not verified" in rp.locator(".checks").inner_text() and rp.locator(".verdict b").count() == 1,
+       "R18 Burgess point check: fly-over not verified (mp-city-parks-v2, #51)")
 
     # R19 performance: 25-waypoint zigzag across stanford-lands
     ms = rp.evaluate("""async () => {
