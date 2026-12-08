@@ -894,7 +894,28 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 51)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + city-la-verne-parks (freshness 3)
+        self.assertEqual(n, 52)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + la-verne (wave 3) + santa-cruz-v3 (wave 3b)
+
+
+class WeeklyPacificDateTest(unittest.TestCase):
+    """weekly.py machine dates are Pacific (2026-12-08): research verified_on dates are PT, the runner's clock is UTC."""
+    def test_day_boundary(self):
+        spec = importlib.util.spec_from_file_location("weekly_pt", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        utc = wk.dt.timezone.utc
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 12, 8, 5, 48, tzinfo=utc)), "2026-12-07")   # the #59 run: 21:48 PT
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 12, 8, 8, 0, tzinfo=utc)), "2026-12-08")    # 00:00 PST
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 12, 8, 7, 59, tzinfo=utc)), "2026-12-07")
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 7, 1, 6, 59, tzinfo=utc)), "2026-06-30")    # PDT is UTC-7
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 7, 1, 7, 0, tzinfo=utc)), "2026-07-01")
+        self.assertEqual(wk.TODAY, wk.today_pt())
+        # The case that motivated it: a check at 05:48Z, then research read at 07:08Z the same night, dated 2026-12-07 PT.
+        # With UTC machine dates the research looked a day EARLIER than the check; with PT dates they are the same day
+        # (the page-edited rule still treats a same-day re-verification as possibly before the edit: conservative).
+        check_day = wk.today_pt(wk.dt.datetime(2026, 12, 8, 5, 48, tzinfo=utc))
+        research_day = wk.today_pt(wk.dt.datetime(2026, 12, 8, 7, 8, tzinfo=utc))
+        self.assertLessEqual(check_day, research_day)
 
 
 class AboutStatsTest(unittest.TestCase):
@@ -1251,7 +1272,27 @@ class FreshnessWave3Test(unittest.TestCase):
         self.assertEqual((v2["agency_match"], v2["unit_match"], v2["scope"], v2["takeoff_landing"]), ("La Verne, City of", "", "county:Los Angeles", "Permit needed"))
         self.assertIn("city-designated", v2["quote"]); self.assertNotIn("citydesignated", v2["quote"])
         self.assertNotIn("sp-santa-cruz-district-v2", rows)
-        self.assertLess(rows["sp-santa-cruz-district-v3"]["verified_on"], "2026-12-07")  # its own quote wasn't re-checked
+        # -v3's own quote wasn't re-checked in wave 3; wave 3b did, and replaced it with -v4 (FreshnessWave3bTest).
+        self.assertNotIn("sp-santa-cruz-district-v3", rows)
+
+
+class FreshnessWave3bTest(unittest.TestCase):
+    """Freshness wave 3b (2026-12-08): sp-santa-cruz-district-v3's quote changed wording (the page now names the park);
+    same ban, so -v4 replaces it with the CPAD keys byte-identical (the research row's '||' unit separators are restored to
+    v3's exact string by overrides.json)."""
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.assertNotIn("sp-santa-cruz-district-v3", rows)
+        v4 = rows["sp-santa-cruz-district-v4"]
+        old = {r["id"]: r for r in csv.DictReader(io.StringIO(subprocess.run(
+            ["git", "-C", str(REPO), "show", "fc0ee2a:data/rules.csv"], capture_output=True, text=True).stdout))}.get("sp-santa-cruz-district-v3")
+        if old:  # history available (not a shallow checkout)
+            for k in ("agency_match", "unit_match", "scope", "takeoff_landing"):
+                self.assertEqual(v4[k], old[k], k)
+        self.assertNotIn("||", v4["unit_match"])
+        self.assertEqual(len([u for u in v4["unit_match"].split(" | ") if u]), 14)
+        self.assertEqual((v4["takeoff_landing"], v4["verified_on"]), ("Prohibited", "2026-12-08"))
+        self.assertIn("Henry Cowell Redwoods State Park is closed to the use of Model Aircraft", v4["quote"])
 
 
 class FreshnessWave1Test(unittest.TestCase):
