@@ -16,6 +16,7 @@ import hashlib
 import html
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -168,37 +169,113 @@ OVERPASS_MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass
                     "https://overpass.private.coffee/api/interpreter"]
 
 
-def overpass_tiled(bbox, query_body, step=2.0, tries=6):
-    """Run an Overpass query over a big box in step x step degree chunks (a whole-region query times out with 502/504),
-    retrying each chunk, and merge the elements by type/id. query_body uses {s},{w},{n},{e}."""
-    import time
-    west, south, east, north = bbox  # not w/s/e/n: "except ... as e" below would unbind e
-    seen, elements = set(), []
-    y = south
-    while y < north:
-        x = west
-        while x < east:
-            sub = dict(s=round(y, 4), w=round(x, 4), n=round(min(y + step, north), 4), e=round(min(x + step, east), 4))
-            body = urllib.parse.urlencode({"data": query_body.format(**sub)}).encode()
-            errs = []
-            for k in range(tries):
-                # The main instance returned 502 to the Actions runners (2026-12-04, twice); public mirrors as fallbacks.
-                url = OVERPASS_MIRRORS[k % len(OVERPASS_MIRRORS)]
-                try:
-                    d = json.loads(get(url, body, 200)[2])
-                    break
-                except Exception as err:  # noqa: BLE001
-                    errs.append(f"{url.split('/')[2]}: {str(err)[:80]}")
-                    if k == tries - 1:
-                        raise RuntimeError("overpass: " + " | ".join(errs))
-                    sleep(15 * (k + 1))
-            sleep(2)  # be polite between chunks
-            for el in d.get("elements", []):
-                if (el["type"], el["id"]) not in seen:
-                    seen.add((el["type"], el["id"]))
-                    elements.append(el)
-            x += step
-        y += step
+# OSM airport outlines for the big regions (NorCal, SoCal), fetched cell by cell and cached in git. One query per 1 x 1
+# degree cell that holds an FAA airport reference point (about 80 statewide, vs 28 big tiles mostly over empty land and
+# sea), so each query is small. A cell that fails keeps last week's copy; the source is assembled from every cached cell
+# and is "partial" (never a hold) until all cells have been fetched once. The whole-region and 2-degree-tile queries
+# failed every week from the Actions runners (2026-12-04 to 2026-12-08: 502s and non-JSON bodies).
+AIRPORT_TILE_BUDGET_MIN = float(os.environ.get("AIRPORT_TILE_BUDGET_MIN", "5"))  # per region, inside FETCH_BUDGET_MIN
+AIRPORT_TILE_REFRESH_DAYS = 6  # a cell fetched less than this long ago is not fetched again (re-runs stay cheap)
+AIRPORT_QUERY = ('[out:json][timeout:60];(way["aeroway"="aerodrome"]({s},{w},{n},{e});'
+                 'relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;')
+FETCH_DETAIL = {}  # file name -> extra fields a source adds to its fetch.json entry (e.g. airport cells done)
+
+
+def airport_cells(faa_points_file, edge=0.02):
+    """1-degree cells (south, west) holding an FAA airport point, plus the neighbour when a point is within `edge` degrees
+    of a cell side (an outline can straddle it)."""
+    d = json.loads(read_raw(RAW / faa_points_file))
+    cells = set()
+    for f in d.get("features", []):
+        g = f.get("geometry") or {}
+        if g.get("type") != "Point":
+            continue
+        lon, lat = g["coordinates"][:2]
+        for dy in (-edge, 0, edge):
+            for dx in (-edge, 0, edge):
+                cells.add((math.floor(lat + dy), math.floor(lon + dx)))
+    return sorted(cells)
+
+
+def overpass_one(body, tries=3):
+    """One small Overpass query, trying the mirrors in turn. A body that isn't JSON (a mirror's error or rate-limit page)
+    is a failed try; its first 80 bytes are logged so the cause can be seen."""
+    errs = []
+    for k in range(tries):
+        url = OVERPASS_MIRRORS[k % len(OVERPASS_MIRRORS)]
+        host = url.split("/")[2]
+        try:
+            raw = get(url, body, 120)[2]
+            try:
+                return json.loads(raw)
+            except ValueError:
+                errs.append(f"{host}: not JSON: {raw[:80]!r}")
+        except BudgetExceeded:
+            raise
+        except Exception as err:  # noqa: BLE001
+            errs.append(f"{host}: {str(err)[:80]}")
+        if k < tries - 1:
+            sleep(10 * (k + 1))
+    raise RuntimeError(" | ".join(errs))
+
+
+def fetch_airport_tiles(region, raw, today=None):
+    """Refresh the oldest airport cells within AIRPORT_TILE_BUDGET_MIN, then assemble the region's airports file from all
+    cached cells. Cells: data/raw/osm_airport_tiles/<region>/<south>_<west>.json.gz (elements only, so unchanged data stays
+    byte-identical) and manifest.json (cell -> fetched_at)."""
+    today = today or TODAY
+    cache = RAW / "osm_airport_tiles" / region
+    cache.mkdir(parents=True, exist_ok=True)
+    cells = airport_cells(raw["faa_airports"])
+    key = lambda c: f"{c[0]}_{c[1]}"
+    mpath = cache / "manifest.json"
+    manifest = json.loads(mpath.read_text()) if mpath.exists() else {}
+    tile = lambda c: cache / f"{key(c)}.json.gz"
+    age = lambda c: (dt.date.fromisoformat(today) - dt.date.fromisoformat(manifest[key(c)])).days if manifest.get(key(c)) and tile(c).exists() else None
+    due = sorted((c for c in cells if age(c) is None or age(c) >= AIRPORT_TILE_REFRESH_DAYS), key=lambda c: manifest.get(key(c)) or "")
+    stop = time.monotonic() + AIRPORT_TILE_BUDGET_MIN * 60
+    fetched, errs = 0, []
+    try:
+        for c in due:
+            if time.monotonic() >= stop:
+                break
+            s, w = c
+            body = urllib.parse.urlencode({"data": AIRPORT_QUERY.format(s=s, w=w, n=s + 1, e=w + 1)}).encode()
+            try:
+                d = overpass_one(body)
+            except BudgetExceeded:
+                raise
+            except Exception as e:  # noqa: BLE001 - this cell keeps last week's copy
+                errs.append(f"{key(c)}: {str(e)[:160]}")
+                continue
+            els = sorted((el for el in d.get("elements", []) if el.get("type") in ("way", "relation")), key=lambda el: (el["type"], el["id"]))
+            blob = gzip.compress(json.dumps({"elements": els}, separators=(",", ":"), sort_keys=True).encode(), 9, mtime=0)
+            if not tile(c).exists() or tile(c).read_bytes() != blob:
+                tile(c).write_bytes(blob)
+            manifest[key(c)] = today
+            fetched += 1
+            sleep(2)  # be polite between queries
+    except BudgetExceeded:
+        pass  # the whole fetch step is out of time: assemble what is cached
+    mpath.write_text(json.dumps(dict(sorted(manifest.items())), indent=0))
+    seen, elements, have = set(), [], 0
+    for c in cells:
+        if not tile(c).exists():
+            continue
+        have += 1
+        for el in json.loads(gzip.decompress(tile(c).read_bytes()))["elements"]:
+            if (el["type"], el["id"]) not in seen:
+                seen.add((el["type"], el["id"]))
+                elements.append(el)
+    detail = {"cells": f"{have}/{len(cells)}", "cells_fetched": fetched, "cells_failed": len(errs)}
+    if errs:
+        detail["cell_errors"] = errs[:5]
+    FETCH_DETAIL[raw["airports"]] = detail
+    if not have:
+        raise RuntimeError(f"no airport cell cached yet (0/{len(cells)}): " + " | ".join(errs[:3]))
+    if have < len(cells):
+        detail["partial"] = True
+    elements.sort(key=lambda el: (el["type"], el["id"]))
     return json.dumps({"elements": elements}, separators=(",", ":")).encode()
 
 
@@ -297,8 +374,7 @@ def region_sources(name=None):
         raw["nsufr"]: lambda: arcgis_all(NSUFR, bbox=bbox),
         raw["airports"]: (lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data":
             f'[out:json][timeout:240];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;'}).encode(), 300)[2])
-            if not big else (lambda: overpass_tiled(reg["bbox"],
-            '[out:json][timeout:180];(way["aeroway"="aerodrome"]({s},{w},{n},{e});relation["aeroway"="aerodrome"]({s},{w},{n},{e}););out geom;')),
+            if not big else (lambda: fetch_airport_tiles(name or REGIONS["active"], raw)),
         raw["counties"]: lambda: arcgis_all(TIGER_COUNTIES, where=f"STATE='06' AND BASENAME IN ({in_list})", fields="BASENAME", keep=["BASENAME"],
                                             offset_deg=None if big else 0.0002, page_size=100),
     }
@@ -386,7 +462,9 @@ def fetch(args=()):
             changed = not path.exists() or hashlib.sha256(blob).hexdigest() != hashlib.sha256(read_raw(path)).hexdigest()
             if changed:  # unchanged files are not rewritten, so git sees no change
                 path.write_bytes(gzip.compress(blob, 9, mtime=0) if name.endswith(".gz") else blob)
-            results[name] = {"status": "updated" if changed else "unchanged", "old": old, "new": new, "bytes": len(blob), "fetched_at": TODAY}
+            detail = FETCH_DETAIL.pop(name, {})
+            status = "partial" if detail.pop("partial", False) else "updated" if changed else "unchanged"
+            results[name] = {"status": status, "old": old, "new": new, "bytes": len(blob), "fetched_at": TODAY, **detail}
             progress(f"fetch {name}: {results[name]['status']} ({new} features) in {time.monotonic() - ts:.0f} s")
         except BudgetExceeded:
             # Ran out of time mid-source: the committed file stays as it is (same data as last week), not an error.
@@ -395,7 +473,8 @@ def fetch(args=()):
         except Exception as e:  # noqa: BLE001 - one bad source must not stop the rest
             # A source with a committed fallback (NorCal OSM airports -> the Bay file) is reported but doesn't hold the deploy.
             optional = name in optional_names
-            results[name] = {"status": "error-optional" if optional else "error", "error": str(e)[:200], "old": old, "fetched_at": last(name)}
+            results[name] = {"status": "error-optional" if optional else "error", "error": str(e)[:200], "old": old, "fetched_at": last(name),
+                             **FETCH_DETAIL.pop(name, {})}
             progress(f"fetch {name}: {results[name]['status']} in {time.monotonic() - ts:.0f} s: {str(e)[:120]}")
     _DEADLINE = None
     if "--no-legacy" not in args and not only:
@@ -638,15 +717,24 @@ def report():
     needs = [c for c in check_r if c[1] in ("missing-quote", "changed", "page-edited", "page-edited-quote-still-present")]
     blocked = [c for c in check_r if c[1] in ("blocked", "error", "unreadable")]
     fetch_bad = {k: v for k, v in fetch_r.items() if v.get("status") in ("error", "kept-old")}
+    # New OSM aerodrome outlines over a Permitted / Permit-needed spot: left out of the map until a reviewer signs off
+    # (data/research/overrides.json "aerodrome_spot"), so they don't hold the deploy, but they need eyes.
+    apt_spot = load("sizes.json", {}).get("aerodrome_spot_conflicts", [])
     # Guard: auto-deploy only when nothing needs human eyes on the data itself.
-    guard = {"auto_deploy": not fetch_bad, "review_needed": bool(needs or review), "reasons": list(fetch_bad)}
+    guard = {"auto_deploy": not fetch_bad, "review_needed": bool(needs or review or apt_spot), "reasons": list(fetch_bad)}
     (STATE / "guard.json").write_text(json.dumps(guard))
     L = [f"# Weekly check, {TODAY}", "",
          f"**Auto-deploy:** {'yes' if guard['auto_deploy'] else 'held: ' + ', '.join(guard['reasons'])}  ",
          f"**Needs review:** {len(needs)} source changes, {len(review)} pilot reports", "", "## Data sources"]
     L += [f"- `{k}`: {v.get('status')} ({v.get('old', '?')} -> {v.get('new', '?')}){' ' + v['error'] if v.get('error') else ''}"
+          + (f" (airport cells {v['cells']}, {v.get('cells_fetched', 0)} fetched, {v.get('cells_failed', 0)} failed)" if v.get("cells") else "")
           + (f" (time budget; last fetched {v.get('fetched_at') or 'before Dec 2026'}; tried first next week)" if v.get("status") == "skipped-budget" else "")
           for k, v in fetch_r.items()]
+    if apt_spot:
+        L += ["", "### Review: new airport outline over a spot (outline left out until signed off)"]
+        L += [f"- [ ] `{c['aerodrome']}` {c['name']} overlaps spot `{c['spot']}` ({c['spot_status']}); OSM tags {c.get('aeroway_tags', {})}. "
+              "Sign off in data/research/overrides.json aerodrome_spot: draw (real airport) or exclude (e.g. a model field tagged as an aerodrome)."
+              for c in apt_spot]
     L += ["", "## Rule sources"]
     counts = {}
     for c in check_r:

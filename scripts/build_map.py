@@ -160,6 +160,48 @@ def ring_area(ring):
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:]))) / 2
 
 
+def min_rect(ring, pad_m=2.0):
+    """Minimum-area rectangle around a ring's convex hull (rotating calipers), padded outward by pad_m and rounded
+    outward, as a closed 5-point ring. A superset of the ring: used where only nearness matters (airport advisories)."""
+    pts = sorted(set(map(tuple, ring)))
+    if len(pts) < 3:
+        return ring
+    lat0 = sum(p[1] for p in pts) / len(pts)
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 111320.0  # metres per degree, so angles are true
+    P = [(x * kx, y * ky) for x, y in pts]
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for q in P:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    for q in reversed(P):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    hull = lower[:-1] + upper[:-1]
+    best = None
+    for i in range(len(hull)):
+        (x1, y1), (x2, y2) = hull[i], hull[(i + 1) % len(hull)]
+        th = math.atan2(y2 - y1, x2 - x1)
+        c, s_ = math.cos(th), math.sin(th)
+        us = [x * c + y * s_ for x, y in hull]
+        vs = [-x * s_ + y * c for x, y in hull]
+        area = (max(us) - min(us)) * (max(vs) - min(vs))
+        if best is None or area < best[0]:
+            best = (area, c, s_, min(us) - pad_m, max(us) + pad_m, min(vs) - pad_m, max(vs) + pad_m)
+    _, c, s_, u0, u1, v0, v1 = best
+    cx, cy = (u0 + u1) / 2, (v0 + v1) / 2
+    out = []
+    for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)):
+        x, y = u * c - v * s_, u * s_ + v * c
+        X, Y = x / kx, y / ky
+        mx, my = (cx * c - cy * s_) / kx, (cx * s_ + cy * c) / ky   # rectangle centre: round each corner away from it
+        out.append([math.floor(X * 1e5) / 1e5 if X < mx else math.ceil(X * 1e5) / 1e5,
+                    math.floor(Y * 1e5) / 1e5 if Y < my else math.ceil(Y * 1e5) / 1e5])
+    return out + [out[0]]
+
+
 def circle(lat, lon, r_m, n=24):
     dlat = r_m / 111320
     dlon = r_m / (111320 * math.cos(math.radians(lat)))
@@ -511,6 +553,12 @@ def decode_tile(t):
 # city-wide CPAD manager name doesn't make one department's code apply (e.g. SF Park Code on SFPUC watershed).
 _OV = ROOT / "data" / "research" / "overrides.json"
 NO_MANAGER_COPY = json.loads(_OV.read_text()).get("no_manager_copy", {}) if _OV.exists() else {}
+# Reviewer sign-offs for a Permitted / Permit-needed spot inside an OSM aerodrome outline that is new (not in the Bay file):
+# {"osm-w123": {"<spot rule id>": {"decision": "draw" | "exclude", "why": ...}}}. Until signed off, that outline is left out
+# (as before outlines were fetched, the FAA reference point still gives the advisory), so a model field mis-tagged as an
+# aerodrome never silently loses its answer.
+AERODROME_SPOT = json.loads(_OV.read_text()).get("aerodrome_spot", {}) if _OV.exists() else {}
+REVIEWED_AIRPORTS = "osm_bay_airports.json"  # outlines already in the map before the NorCal/SoCal cells (2026-12-08)
 
 
 def manager_rule_for(owner_rid, mrid):
@@ -697,10 +745,13 @@ AUTO_EXPAND = ("(function(){var R0=window.MAP.rules,C=['auto_checked_on','auto_s
                "lat:'',lon:'',radius_m:'0',closed_dates:'',spot:''};var R=window.MAP.rules;for(var k in R){if(R[k].auto==='yes'){R[k].id=R[k].id||k;for(var f in d)"
                "{if(!(f in R[k]))R[k][f]=d[f];}if(!R[k].unit_name)R[k].unit_name=R[k].landowner+' land';}}"
                # FAA airport points: the 1 km stand-in circle (24 points) and its bbox are built here, not shipped.
-               "(window.MAP.uncontrolled_airports||[]).forEach(function(a){if(!a.pt||a.outer)return;var la=a.pt[1],lo=a.pt[0],"
+               # With an OSM outline too (union rule, 2026-12-08), the circle is added as one more ring and the bbox grows to cover it.
+               "(window.MAP.uncontrolled_airports||[]).forEach(function(a){if(!a.pt||a.cx)return;var la=a.pt[1],lo=a.pt[0],"
                "dy=a.r/111320,dx=a.r/(111320*Math.cos(la*Math.PI/180)),o=[];for(var i=0;i<24;i++){var t=2*Math.PI*i/24;"
-               "o.push([+(lo+dx*Math.cos(t)).toFixed(6),+(la+dy*Math.sin(t)).toFixed(6)]);}o.push(o[0]);a.outer=[o];"
-               "a.bbox=[+(lo-dx).toFixed(5),+(la-dy).toFixed(5),+(lo+dx).toFixed(5),+(la+dy).toFixed(5)];});})();\n")
+               "o.push([+(lo+dx*Math.cos(t)).toFixed(6),+(la+dy*Math.sin(t)).toFixed(6)]);}o.push(o[0]);"
+               "var bb=[+(lo-dx).toFixed(5),+(la-dy).toFixed(5),+(lo+dx).toFixed(5),+(la+dy).toFixed(5)];"
+               "if(a.outer){a.outer.push(o);a.bbox=[Math.min(a.bbox[0],bb[0]),Math.min(a.bbox[1],bb[1]),Math.max(a.bbox[2],bb[2]),Math.max(a.bbox[3],bb[3])];}"
+               "else{a.outer=[o];a.bbox=bb;}a.cx=1;});})();\n")
 
 
 STATUS_WORDS = ("Prohibited", "Permit needed", "Permitted", "Not verified")
@@ -888,6 +939,29 @@ def main(argv=None):
     else:  # Overpass often fails from CI; FAA airport points (below) still give the uncontrolled-airport advisory
         airports = []
         nlcs_warnings.append(f"missing data/raw/{apt_file}: no OSM airport outlines (airport property not drawn)")
+    # A new outline over a Permitted / Permit-needed spot needs a reviewer's sign-off (overrides.json "aerodrome_spot").
+    reviewed = {(el["type"], el["id"]) for el in load_raw(REVIEWED_AIRPORTS)["elements"]} if (RAW / REVIEWED_AIRPORTS).exists() else set()
+    spot_rows = [r for r in rows if r.get("spot") == "yes" and r.get("lat") and r.get("lon") and r["takeoff_landing"] in ("Permitted", "Permit needed")]
+    aerodrome_spot_conflicts, held = [], set()
+    for el in airports:
+        if (el["type"], el["id"]) in reviewed:
+            continue
+        outer, _ = osm_rings(el)
+        oid = f"osm-{el['type'][0]}{el['id']}"
+        for r in spot_rows:
+            lat, lon = float(r["lat"]), float(r["lon"])
+            ring = circle(lat, lon, max(int(r.get("radius_m") or 0), 1))
+            if not (any(inside(q, o) for o in outer for q in ring + [[lon, lat]]) or any(inside(q, ring) for o in outer for q in o)):
+                continue
+            decision = AERODROME_SPOT.get(oid, {}).get(r["id"], {}).get("decision")
+            if decision != "draw":
+                held.add((el["type"], el["id"]))
+            if not decision:
+                aerodrome_spot_conflicts.append({"aerodrome": oid, "name": el.get("tags", {}).get("name", "Airport"), "spot": r["id"],
+                                                 "spot_status": r["takeoff_landing"], "aeroway_tags": {k: v for k, v in el.get("tags", {}).items() if k in ("aeroway", "aerodrome:type", "aerodrome", "model_aerodrome", "leisure")}})
+                nlcs_warnings.append(f"OSM aerodrome {oid} ({aerodrome_spot_conflicts[-1]['name']}) overlaps spot {r['id']} ({r['takeoff_landing']}): "
+                                     "outline left out until signed off in overrides.json aerodrome_spot")
+    airports = [el for el in airports if (el["type"], el["id"]) not in held]
     for el in airports:
         outer, inner = osm_rings(el)
         name = el.get("tags", {}).get("name", "Airport")
@@ -952,7 +1026,7 @@ def main(argv=None):
 
     # Airports in uncontrolled airspace: no FAA grid cell touches the airport. The legal test is airspace class
     # (LAANC/authorization only in controlled airspace), not distance from an airport; these get an advisory, not a "no".
-    uncontrolled_apts = []
+    uncontrolled_apts, unc_by_el = [], {}
     for el in airports:
         outer, _ = osm_rings(el)
         xs = [q[0] for r in outer for q in r]
@@ -963,11 +1037,12 @@ def main(argv=None):
         uncontrolled_apts.append({"name": t.get("name", "Airport"), "code": t.get("faa") or t.get("icao") or "",
                                   "outer": [simplify(r, 0.0002) for r in outer],
                                   "bbox": [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]})
+        unc_by_el[(el["type"], el["id"])] = uncontrolled_apts[-1]
 
     # FAA airport reference points for airports with no OSM outline (outside the OSM file's area, or missing from OSM):
     # only for the advisory, never as airport property. A 1 km circle around the reference point stands in for the field,
     # so the 3 km advisory reaches ~4 km from it. Heliports, closed and outside-coverage airports are skipped.
-    faa_pts, warnings = 0, list(nlcs_warnings)
+    faa_pts, unioned, warnings = 0, 0, list(nlcs_warnings)
     faa_apt = raw.get("faa_airports")
     if faa_apt and not raw_exists(faa_apt):
         # Non-fatal: one flaky upstream must not block the tiles. Without it, non-towered airports outside the OSM airport
@@ -991,11 +1066,30 @@ def main(argv=None):
         ring = circle(lat, lon, 1000)
         xs, ys = [q[0] for q in ring], [q[1] for q in ring]
         bb = [round(min(xs), 5), round(min(ys), 5), round(max(xs), 5), round(max(ys), 5)]
-        near_osm = any(min(q[0] for r in osm_rings(el)[0] for q in r) - 0.01 <= lon <= max(q[0] for r in osm_rings(el)[0] for q in r) + 0.01 and
-                       min(q[1] for r in osm_rings(el)[0] for q in r) - 0.01 <= lat <= max(q[1] for r in osm_rings(el)[0] for q in r) + 0.01
-                       for el in airports)
-        if near_osm or any(c[0] <= bb[2] and c[2] >= bb[0] and c[1] <= bb[3] and c[3] >= bb[1] for c in grid):
-            continue  # already listed from its OSM outline, or in controlled airspace (the FAA grid decides there)
+        if any(c[0] <= bb[2] and c[2] >= bb[0] and c[1] <= bb[3] and c[3] >= bb[1] for c in grid):
+            continue  # in controlled airspace: the FAA grid decides there
+        near_osm = [el for el in airports
+                    if min(q[0] for r in osm_rings(el)[0] for q in r) - 0.01 <= lon <= max(q[0] for r in osm_rings(el)[0] for q in r) + 0.01 and
+                    min(q[1] for r in osm_rings(el)[0] for q in r) - 0.01 <= lat <= max(q[1] for r in osm_rings(el)[0] for q in r) + 0.01]
+        entry = next((unc_by_el[(el["type"], el["id"])] for el in near_osm if (el["type"], el["id"]) in unc_by_el), None)
+        if entry is not None:
+            # Union rule (Sinny, 2026-12-08): an outline that replaces an FAA point never shrinks the advisory. The entry's
+            # area becomes outline + 1 km stand-in circle, or just the circle when the outline lies inside it.
+            # Shipped compactly: the entry keeps its outline (if any) plus "pt"/"r", and map-data.js adds the circle on load.
+            pt_r = {"pt": [round(lon, 5), round(lat, 5)], "r": 1000}
+            entry["code"] = entry["code"] or str(p.get("IDENT") or p.get("ICAO_ID") or "")
+            if "pt" in entry:  # a second FAA point on the same outline: ship its circle in full
+                entry.setdefault("outer", []).append(circle(lat, lon, 1000))
+                q = [v for r in entry["outer"] for v in r]
+                entry["bbox"] = [round(min(v[0] for v in q), 5), round(min(v[1] for v in q), 5), round(max(v[0] for v in q), 5), round(max(v[1] for v in q), 5)]
+            elif all(inside(q, ring) for r in entry["outer"] for q in r):
+                del entry["outer"], entry["bbox"]  # the circle alone is the union
+                entry.update(pt_r, src="FAA airport reference point (1 km stand-in, advisory only); OSM outline inside it")
+            else:
+                entry.update(pt_r)
+            unioned += 1
+            continue
+        # No outline, or its outline is in controlled airspace while the reference point isn't: the point keeps its own entry.
         uncontrolled_apts.append({"name": str(p.get("NAME") or "Airport").title(), "code": str(p.get("IDENT") or p.get("ICAO_ID") or ""),
                                   "pt": [round(lon, 5), round(lat, 5)], "r": 1000, "src": "FAA airport reference point (1 km stand-in, advisory only)"})
         faa_pts += 1
@@ -1110,7 +1204,20 @@ def main(argv=None):
                  # Agency-wide researched rules and where they apply, so an "Unknown" answer can say "researched for X, not here".
                  "agency_rules": agency_rules_meta(by_agency, rules, reg)},
     }
-    (ROOT / "app" / "map-data.js").write_text("window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND)
+    js = "window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND
+    advisory_outlines = "outline"
+    if len(js.encode()) / 1024 > REGIONS["budgets"]["index_max_kb"]:
+        # Over the index cap: ship each advisory outline as its minimum-area rectangle (4 corners, padded 2 m), a superset
+        # of the outline, so no advisory shrinks and none is dropped (Sinny, 2026-12-08). The tiles keep the full outline.
+        for a in uncontrolled_apts:
+            if a.get("outer"):
+                a["outer"] = [min_rect(r) for r in a["outer"]]
+                q = [v for r in a["outer"] for v in r] + ([[a["pt"][0], a["pt"][1]]] if a.get("pt") else [])
+                a["bbox"] = [min(v[0] for v in q), min(v[1] for v in q), max(v[0] for v in q), max(v[1] for v in q)]
+        out["uncontrolled_airports"] = uncontrolled_apts
+        js = "window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND
+        advisory_outlines = "rectangle"
+    (ROOT / "app" / "map-data.js").write_text(js)
     (ROOT / "app" / "rules-detail.json").write_text(json.dumps(detail, separators=(",", ":"), ensure_ascii=False))
     # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
     (ROOT / "api" / "_area.json").write_text(json.dumps(tfr_area) + "\n")
@@ -1132,7 +1239,8 @@ def main(argv=None):
         "region": reg["id"], "counties": len(reg["counties"]), "cpad_holdings": len(cpad_feats), "areas": len(areas),
         "agencies": len({f["properties"]["AGNCY_NAME"] for f in cpad_feats}), "unresearched_agencies": len(auto),
         "wilderness_areas": sum(1 for a in areas if a["kind"] == "wilderness"), "osm_airports": len(airports), "osm_airports_file": apt_file,
-        "uncontrolled_airports": len(uncontrolled_apts), "uncontrolled_from_faa_points": faa_pts, "faa_cells": len(grid), "cautions": len(cautions),
+        "uncontrolled_airports": len(uncontrolled_apts), "uncontrolled_from_faa_points": faa_pts, "uncontrolled_outline_plus_point": unioned, "advisory_outlines": advisory_outlines,
+        "aerodrome_spot_conflicts": aerodrome_spot_conflicts, "faa_cells": len(grid), "cautions": len(cautions),
         "coverage": "union" if union else "per-county",
         "managed_by_inference": {st: sum(1 for a in areas if a["rule"] in derived and not rules[a["rule"]].get("over_from") and rules[a["rule"]]["takeoff_landing"] == st) for st in MANAGER_OK}, "overflight_from_manager": sum(1 for a in areas if rules.get(a["rule"], {}).get("over_from")), "tiles": len(meta_tiles), "tiles_total_kb": round(sum(meta_tiles.values()) / 1024),
         "tile_max_kb": round(max(meta_tiles.values()) / 1024), "shapes": len(shape_sizes), "shapes_total_kb": round(sum(shape_sizes.values()) / 1024),
