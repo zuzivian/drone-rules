@@ -128,14 +128,6 @@
   "auto_status": "error"
  },
  {
-  "id": "sp-santa-cruz-district-v3",
-  "last_checked": "2026-12-04",
-  "lapses_on": "2027-06-02",
-  "days_left": 176,
-  "status": "Prohibited",
-  "auto_status": "missing-quote"
- },
- {
   "id": "sp-sierra-district-v3",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
@@ -1622,6 +1614,14 @@
   "days_left": 180,
   "status": "Prohibited",
   "auto_status": "match"
+ },
+ {
+  "id": "sp-santa-cruz-district-v4",
+  "last_checked": "2026-12-08",
+  "lapses_on": "2027-06-06",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": ""
  },
  {
   "id": "sp-seacliff",
