@@ -14,6 +14,7 @@ import json
 import pathlib
 import re
 import shutil
+import sys
 import subprocess
 import tempfile
 import urllib.parse
@@ -863,6 +864,37 @@ class AirportTileFetchTest(unittest.TestCase):
             wk.report()
         self.assertTrue(json.loads((wk.STATE / "guard.json").read_text())["auto_deploy"])
         self.assertIn("airport cells 1/4", next(wk.STATE.glob("*.md")).read_text())
+
+
+class MergeResearchNoArgTest(unittest.TestCase):
+    """2026-12-08: merge_research.py with no arguments re-appended 52 retired rows (ids no longer in rules.csv, replaced by
+    -vN rows or never merged), because it only skips ids already in the sheet. They now carry "drop" entries in
+    overrides.json, so a no-argument run leaves rules.csv byte-identical."""
+    def test_no_argument_run_changes_nothing(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        (tmp / "scripts").mkdir(); (tmp / "data").mkdir()
+        shutil.copy(REPO / "scripts" / "merge_research.py", tmp / "scripts")
+        for f in ("rules.csv", "regions.json"):
+            shutil.copy(REPO / "data" / f, tmp / "data" / f)
+        shutil.copytree(REPO / "data" / "research", tmp / "data" / "research")
+        (tmp / "data" / "raw").symlink_to(REPO / "data" / "raw")   # CPAD names, read-only
+        before = (tmp / "data" / "rules.csv").read_bytes()
+        out = subprocess.run([sys.executable, "-I", str(tmp / "scripts" / "merge_research.py")], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr[-2000:])
+        self.assertEqual((tmp / "data" / "rules.csv").read_bytes(), before, (out.stdout + out.stderr)[-3000:])
+
+    def test_every_retired_id_drop_names_a_live_successor(self):
+        live = {r["id"] for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        rows = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        n = 0
+        for rid, o in rows.items():
+            why = (o or {}).get("why", "")
+            m = re.search(r"superseded by ([a-z0-9-]+)", why)
+            if (o or {}).get("drop") and m and "merge_research.py appends ids not in rules.csv" in why:
+                self.assertIn(m.group(1).rstrip("-"), live, rid)
+                self.assertNotIn(rid, live, rid)
+                n += 1
+        self.assertEqual(n, 50)  # 52 retired ids; the 2 GGNRA ones were never merged (their why says so)
 
 
 class AboutStatsTest(unittest.TestCase):
