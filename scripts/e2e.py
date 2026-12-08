@@ -235,7 +235,9 @@ with sync_playwright() as p:
     page.evaluate("q => check(q[1], q[0], 'tap')", pt)
     ok("Stanford" in page.locator(".over-list").inner_text(), "near Stanford: listed as don't fly over")
     page.goto(BASE + "?lat=37.45234&long=-122.17770", wait_until="networkidle")
-    ok("not restricted by the local rule" in page.locator(".checks").inner_text(), "Burgess Park: fly-over not restricted (Menlo Park)")
+    # Freshness wave 2 (#51): Menlo Park's re-enacted Ch. 8.28 (mp-city-parks-v2) doesn't address overflight, so the city's
+    # fly-over answer is Not verified (was "Not restricted"). Not verified is never a yes.
+    ok("Fly-over rule not verified for Burgess" in page.locator(".checks").inner_text(), "Burgess Park: fly-over not verified (Menlo Park)")
     page.click("#btn-over")
     ok(page.locator("#btn-over.on").count() == 1, "fly-over layer toggles on")
     page.click("#btn-over")
@@ -266,12 +268,13 @@ with sync_playwright() as p:
     # Bay Area coverage: one check per region, points taken from the search index
     idx = page.evaluate("async () => (await Promise.all((MAP.meta.search || ['search.json']).map(async f => (await fetch(f)).json()))).flat()")
     def pt_of(name, rule=None):
-        for n, la, lo, rid, place in idx:
+        for row in idx:  # [name, lat, lon, rule, place, ...]: newer index rows carry extra fields
+            n, la, lo, rid = row[:4]
             if n == name and (rule is None or rid == rule):
                 return la, lo
         raise AssertionError(f"{name} not in search index")
     bay = [("Tilden Regional Park", None, "No."), ("Mount Tamalpais State Park", "sp-mt-tam", "No."), ("Point Reyes National Seashore", None, "No."),
-           ("Golden Gate Park", "sf-ggp", "Only with permission"), ("Mount Diablo State Park", None, "No."),
+           ("Golden Gate Park", "sf-ggp-v2", "Only with permission"), ("Mount Diablo State Park", None, "No."),
            ("Trione-Annadel State Park", None, "No.")]
     for name, rule, want in bay:
         la, lo = pt_of(name, rule)
