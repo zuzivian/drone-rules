@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 51)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + city-la-verne-parks (freshness 3)
+        self.assertEqual(n, 52)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + la-verne (wave 3) + santa-cruz-v3 (wave 3b)
 
 
 class WeeklyPacificDateTest(unittest.TestCase):
@@ -1272,7 +1272,27 @@ class FreshnessWave3Test(unittest.TestCase):
         self.assertEqual((v2["agency_match"], v2["unit_match"], v2["scope"], v2["takeoff_landing"]), ("La Verne, City of", "", "county:Los Angeles", "Permit needed"))
         self.assertIn("city-designated", v2["quote"]); self.assertNotIn("citydesignated", v2["quote"])
         self.assertNotIn("sp-santa-cruz-district-v2", rows)
-        self.assertLess(rows["sp-santa-cruz-district-v3"]["verified_on"], "2026-12-07")  # its own quote wasn't re-checked
+        # -v3's own quote wasn't re-checked in wave 3; wave 3b did, and replaced it with -v4 (FreshnessWave3bTest).
+        self.assertNotIn("sp-santa-cruz-district-v3", rows)
+
+
+class FreshnessWave3bTest(unittest.TestCase):
+    """Freshness wave 3b (2026-12-08): sp-santa-cruz-district-v3's quote changed wording (the page now names the park);
+    same ban, so -v4 replaces it with the CPAD keys byte-identical (the research row's '||' unit separators are restored to
+    v3's exact string by overrides.json)."""
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.assertNotIn("sp-santa-cruz-district-v3", rows)
+        v4 = rows["sp-santa-cruz-district-v4"]
+        old = {r["id"]: r for r in csv.DictReader(io.StringIO(subprocess.run(
+            ["git", "-C", str(REPO), "show", "fc0ee2a:data/rules.csv"], capture_output=True, text=True).stdout))}.get("sp-santa-cruz-district-v3")
+        if old:  # history available (not a shallow checkout)
+            for k in ("agency_match", "unit_match", "scope", "takeoff_landing"):
+                self.assertEqual(v4[k], old[k], k)
+        self.assertNotIn("||", v4["unit_match"])
+        self.assertEqual(len([u for u in v4["unit_match"].split(" | ") if u]), 14)
+        self.assertEqual((v4["takeoff_landing"], v4["verified_on"]), ("Prohibited", "2026-12-08"))
+        self.assertIn("Henry Cowell Redwoods State Park is closed to the use of Model Aircraft", v4["quote"])
 
 
 class FreshnessWave1Test(unittest.TestCase):
