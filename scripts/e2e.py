@@ -3,6 +3,11 @@
 Usage (server running via scripts/serve.py):
   uv run --with playwright python -I scripts/e2e.py [base_url] [shots_dir]
 Uses the installed Google Chrome (channel="chrome"), so no browser download.
+
+Where only Node Playwright is installed (no Python Playwright), scripts/pwbridge/ is a minimal stand-in for
+playwright.sync_api that drives Node Playwright, covering exactly the API used here:
+  E2E_CHANNEL="" NODE_PATH=$(npm root -g) PYTHONPATH=scripts/pwbridge python3 scripts/e2e.py [base_url] [shots_dir]
+(not -I, which ignores PYTHONPATH; also start scripts/serve.py 8766 with the TFR fixture, as in weekly.yml).
 """
 import os
 import re
@@ -264,10 +269,13 @@ with sync_playwright() as p:
     page.wait_for_selector("#sheet h2:has-text('Where can I fly?')")
     # The finder's own list is the first ul.spots; "Public land nearby" (#finder-land) renders a second one below it, with
     # Permit-needed cards of its own. Badges are uppercase on screen (CSS), so compare case-insensitively.
+    # Expected counts come from the app's own spot list, not hard-coded numbers (spots get added by research waves).
+    want_all, want_open = page.evaluate("() => [SPOTS.length, SPOTS.filter(s => s.st === 'Permitted').length]")
     n_all = page.locator("#sheet .spots").first.locator("li").count()
     page.click("[data-filter='open']")
     badges = page.locator("#sheet .spots").first.locator("li .badge").all_inner_texts()
-    ok(n_all >= 8 and badges and all(b.strip().lower() == "open" for b in badges), f"finder lists {n_all} places; open filter shows only open ({len(badges)})")
+    ok(want_all >= 8 and n_all == want_all and len(badges) == want_open and all(b.strip().lower() == "open" for b in badges),
+       f"finder lists {n_all}/{want_all} places; open filter shows only open ({len(badges)}/{want_open})")
     page.screenshot(path=f"{SHOTS}/e2e-finder.png")
 
     # Bay Area coverage: one check per region, points taken from the search index
