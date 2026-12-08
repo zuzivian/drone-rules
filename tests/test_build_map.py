@@ -897,6 +897,27 @@ class MergeResearchNoArgTest(unittest.TestCase):
         self.assertEqual(n, 51)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + city-la-verne-parks (freshness 3)
 
 
+class WeeklyPacificDateTest(unittest.TestCase):
+    """weekly.py machine dates are Pacific (2026-12-08): research verified_on dates are PT, the runner's clock is UTC."""
+    def test_day_boundary(self):
+        spec = importlib.util.spec_from_file_location("weekly_pt", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        utc = wk.dt.timezone.utc
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 12, 8, 5, 48, tzinfo=utc)), "2026-12-07")   # the #59 run: 21:48 PT
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 12, 8, 8, 0, tzinfo=utc)), "2026-12-08")    # 00:00 PST
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 12, 8, 7, 59, tzinfo=utc)), "2026-12-07")
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 7, 1, 6, 59, tzinfo=utc)), "2026-06-30")    # PDT is UTC-7
+        self.assertEqual(wk.today_pt(wk.dt.datetime(2026, 7, 1, 7, 0, tzinfo=utc)), "2026-07-01")
+        self.assertEqual(wk.TODAY, wk.today_pt())
+        # The case that motivated it: a check at 05:48Z, then research read at 07:08Z the same night, dated 2026-12-07 PT.
+        # With UTC machine dates the research looked a day EARLIER than the check; with PT dates they are the same day
+        # (the page-edited rule still treats a same-day re-verification as possibly before the edit: conservative).
+        check_day = wk.today_pt(wk.dt.datetime(2026, 12, 8, 5, 48, tzinfo=utc))
+        research_day = wk.today_pt(wk.dt.datetime(2026, 12, 8, 7, 8, tzinfo=utc))
+        self.assertLessEqual(check_day, research_day)
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()

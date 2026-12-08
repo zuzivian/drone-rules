@@ -32,7 +32,16 @@ STATE = ROOT / "data" / "weekly"
 # Identify the client by its public site (no personal address in the code); WEEKLY_CONTACT, if set, is appended.
 UA = "launch.natwong.dev weekly check (+https://launch.natwong.dev/about.html)" + (
     f" {os.environ['WEEKLY_CONTACT']}" if os.environ.get("WEEKLY_CONTACT") else "")
-TODAY = dt.date.today().isoformat()
+def today_pt(now=None):
+    """Today's date in America/Los_Angeles. Research verified_on dates are Pacific; the Actions runner's clock is UTC, so
+    a run at 05:48Z on 2026-12-08 stamped "2026-12-08" on checks made before research dated 2026-12-07 PT (later in real
+    time). Machine dates (auto_checked_on, fetched_at) and the weekly file names use this, so dates compare correctly."""
+    from zoneinfo import ZoneInfo
+    now = now or dt.datetime.now(dt.timezone.utc)
+    return now.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+
+TODAY = today_pt()
 BBOX = "-122.24,37.33,-122.09,37.50"          # original Palo Alto prototype area (OSM park fallback)
 REGIONS = json.loads((ROOT / "data" / "regions.json").read_text())  # coverage regions; "active" is what the site shows
 MACHINE_COLS = ["auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports"]
