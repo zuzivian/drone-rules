@@ -253,6 +253,10 @@ with sync_playwright() as p:
         page.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
         page.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value:'hidden', configurable:true }); document.dispatchEvent(new Event('visibilitychange')); }")
         if "localhost" in BASE:
+            # sendBeacon is asynchronous: wait (up to 5 s) for the flushed batch to reach the local server instead of
+            # reading /api/_posts once, which raced the beacon (0 events in one local run, 2026-12-08).
+            page.wait_for_function("""async () => (await (await fetch('/api/_posts')).json())
+                .some(p => p.path.startsWith('/api/event') && (p.body.events || []).some(e => e.event === 'check'))""", timeout=5000)
             posts = page.evaluate("async () => (await (await fetch('/api/_posts')).json())")
             evs = [e for p in posts if p["path"].startswith("/api/event") for e in p["body"].get("events", [])]
             ok(any(e["event"] == "check" for e in evs) and all(e.get("lat") is None or round(e["lat"], 2) == e["lat"] for e in evs), f"usage events posted, location rounded ({len(evs)} events)")
