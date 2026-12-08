@@ -14,6 +14,9 @@
  ],
  "uncontrolled_airports": 387,
  "uncontrolled_from_faa_points": 357,
+ "uncontrolled_outline_plus_point": 30,
+ "advisory_outlines": "outline",
+ "aerodrome_spot_conflicts": [],
  "faa_cells": 28826,
  "cautions": 195,
  "coverage": "union",
@@ -28,7 +31,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 815,
+ "index_kb": 812,
  "search": [
   "search/bay.json",
   "search/central.json",
