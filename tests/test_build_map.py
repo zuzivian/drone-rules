@@ -551,6 +551,77 @@ class WeeklyTimeBudgetTest(unittest.TestCase):
         self.assertIn(["new", "not-checked", "https://b.example/y"], json.loads((wk.STATE / "check.json").read_text()))
 
 
+class CheckerStatusTest(unittest.TestCase):
+    """2026-12-08 review of the first statewide check: (b) a quote not found on a document-viewer page (Laserfiche,
+    Granicus, AgendaCenter) is "unreadable", not "missing-quote"; (c) a page edited since the last check is "page-edited",
+    which never extends freshness and stays until the row is re-verified. Only "match" extends (route-core lastChecked)."""
+    QUOTE = "Drones are prohibited in all parks."
+    PAGE = b"<p>Rules. Drones are prohibited in all parks. More text.</p>"
+
+    def run_check(self, rows, page=None):
+        spec = importlib.util.spec_from_file_location("weekly_status", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        wk.ROOT, wk.STATE = tmp, tmp / "weekly"
+        (tmp / "data").mkdir()
+        cols = ["id", "source_url", "quote_url", "quote", "verified_on", "auto_checked_on", "auto_status", "source_hash", "pilot_confirmed_on", "pilot_reports"]
+        with open(tmp / "data" / "rules.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=cols); w.writeheader(); w.writerows([{c: r.get(c, "") for c in cols} for r in rows])
+        wk.get = lambda url, data=None, timeout=90: (200, "text/html", page or self.PAGE)
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.check()
+        after = {r["id"]: r for r in csv.DictReader(open(tmp / "data" / "rules.csv", newline=""))}
+        out = {c[0]: c[1] for c in json.loads((wk.STATE / "check.json").read_text())}
+        return wk, after, out
+
+    def h(self, wk, page=None):
+        return wk.hashlib.sha256(wk.norm(wk.page_text("text/html", page or self.PAGE)).encode()).hexdigest()[:16]
+
+    def test_viewer_page_is_unreadable_not_missing(self):
+        rows = [{"id": "lf", "source_url": "https://x.gov/WebLink/DocView.aspx?id=1", "quote": "Not on the shell"},
+                {"id": "gr", "source_url": "https://x.granicus.com/MetaViewer.php?clip_id=1", "quote": "Not on the shell"},
+                {"id": "plain", "source_url": "https://x.gov/rules", "quote": "Not on the page"},
+                {"id": "lf-ok", "source_url": "https://y.gov/WebLink/DocView.aspx?id=2", "quote": self.QUOTE}]
+        wk, after, out = self.run_check(rows)
+        self.assertEqual((out["lf"], out["gr"], out["plain"], out["lf-ok"]), ("unreadable", "unreadable", "missing-quote", "match"))
+        self.assertEqual(after["lf"]["auto_status"], "unreadable")
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.report()
+        md = next(wk.STATE.glob("*.md")).read_text() if list(wk.STATE.glob("*.md")) else ""
+        review = md.split("### Review", 1)[1].split("<details>", 1)[0] if "### Review" in md else ""
+        self.assertNotIn("`lf`", review); self.assertIn("`plain`", review)
+
+    def test_page_edit_does_not_extend_and_sticks_until_reverified(self):
+        spec = importlib.util.spec_from_file_location("weekly_h", REPO / "scripts" / "weekly.py")
+        wk0 = importlib.util.module_from_spec(spec); spec.loader.exec_module(wk0)
+        h = self.h(wk0)
+        base = {"source_url": "https://x.gov/rules", "quote": self.QUOTE, "verified_on": "2026-10-01"}
+        rows = [dict(base, id="same", auto_checked_on="2026-11-24", auto_status="match", source_hash=h),
+                dict(base, id="edited", auto_checked_on="2026-11-24", auto_status="match", source_hash="0000000000000000"),
+                dict(base, id="pending", auto_checked_on="2026-11-24", auto_status="page-edited", source_hash=h),
+                dict(base, id="reverified", verified_on="2026-12-01", auto_checked_on="2026-11-24", auto_status="page-edited", source_hash=h),
+                dict(base, id="first", auto_checked_on="", auto_status="", source_hash="")]
+        wk, after, out = self.run_check(rows)
+        self.assertEqual(out, {"same": "match", "edited": "page-edited", "pending": "page-edited-pending", "reverified": "match", "first": "match"})
+        self.assertEqual({k: v["auto_status"] for k, v in after.items()},
+                         {"same": "match", "edited": "page-edited", "pending": "page-edited", "reverified": "match", "first": "match"})
+        # Freshness: only match rows take the check date; page-edited rows keep aging from verified_on.
+        lc = {k: wk.last_checked(v) for k, v in after.items()}
+        self.assertEqual(lc["edited"], "2026-10-01"); self.assertEqual(lc["pending"], "2026-10-01")
+        self.assertEqual(lc["same"], wk.TODAY); self.assertEqual(lc["reverified"], wk.TODAY)
+        # A new edit is in the review list; a pending one is only counted.
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.report()
+        md = next(wk.STATE.glob("*.md")).read_text()
+        review = md.split("### Review", 1)[1].split("<details>", 1)[0]
+        self.assertIn("`edited`", review); self.assertNotIn("`pending`", review); self.assertIn("page-edited-pending: 1", md)
+
+    def test_engine_never_extends_new_statuses(self):
+        src = (REPO / "app" / "route-core.js").read_text()
+        self.assertIn('r.auto_status === "match" ? r.auto_checked_on', src)  # only "match" feeds lastChecked
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
