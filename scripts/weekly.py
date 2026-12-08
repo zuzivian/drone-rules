@@ -406,16 +406,24 @@ def fetch(args=()):
     print(json.dumps(results, indent=1))
 
 
-def fetch_games():
+GAMES = ROOT / "data" / "games.json"
+# Months with Stanford home games (late Aug to late Nov). Outside them an empty schedule is the off-season; inside them it
+# could be a broken parse, so it still holds the deploy. A hold from Aug 1 also gives warning before a late-Aug opener.
+SEASON_MONTHS = (8, 9, 10, 11)
+
+
+def fetch_games(now=None):
     """Stanford home games (stadium TFR) from the official schedule page's structured data (gostanford.com).
-    Kickoff times are usually set ~12 days out, so later games are marked tbd (the app treats the whole day as restricted)."""
+    Kickoff times are usually set ~12 days out, so later games are marked tbd (the app treats the whole day as restricted).
+    Statuses: updated; off-season (no games found, the kept file has no future games, and it's Dec-Jul: doesn't hold the
+    deploy); kept-old (no games found otherwise: holds); error (holds)."""
     try:
         page = get("https://gostanford.com/sports/football/schedule")[2].decode("utf-8", "replace")
         graph = []
         for block in re.findall(r"<script[^>]*ld\+json[^>]*>(.*?)</script>", page, re.S):
             d = json.loads(block)
             graph += d.get("@graph", []) if isinstance(d, dict) else d
-        now = dt.datetime.now(dt.timezone.utc)
+        now = now or dt.datetime.now(dt.timezone.utc)
         games = []
         for e in graph:
             loc = e.get("location") or {}
@@ -426,8 +434,12 @@ def fetch_games():
             games.append({"name": e.get("name", "Stanford home game"), "kickoff": k.isoformat(), "tbd": (k - now).days > 12})
         games = sorted({g["kickoff"]: g for g in games}.values(), key=lambda g: g["kickoff"])
         if not games:
-            return {"status": "kept-old", "new": 0}
-        (ROOT / "data" / "games.json").write_text(json.dumps(games, indent=1))
+            kept = json.loads(GAMES.read_text()) if GAMES.exists() else []
+            future = [g for g in kept if dt.datetime.fromisoformat(g["kickoff"]) > now]
+            if not future and now.month not in SEASON_MONTHS:
+                return {"status": "off-season", "old": len(kept), "new": 0}
+            return {"status": "kept-old", "old": len(kept), "new": 0, "future_kept": len(future)}
+        GAMES.write_text(json.dumps(games, indent=1))
         return {"status": "updated", "new": len(games), "source": "gostanford.com"}
     except Exception as e:  # noqa: BLE001
         return {"status": "error", "error": str(e)[:200]}
