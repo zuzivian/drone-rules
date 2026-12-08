@@ -1,6 +1,162 @@
 {
  "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land.",
  "rows": {
+  "larpd-parks": {
+   "drop": true,
+   "why": "superseded by larpd-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "nps-john-muir-nhs": {
+   "drop": true,
+   "why": "superseded by nps-john-muir-nhs-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "oakland-city-property": {
+   "drop": true,
+   "why": "superseded by oakland-city-property-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "danville-parks": {
+   "drop": true,
+   "why": "superseded by danville-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "dublin-parks": {
+   "drop": true,
+   "why": "superseded by dublin-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-monterey-district-v2": {
+   "drop": true,
+   "why": "superseded by sp-monterey-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-diablo-range-district": {
+   "drop": true,
+   "why": "superseded by sp-diablo-range-district-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "uc-nature-reserves-norcal-v2": {
+   "drop": true,
+   "why": "superseded by uc-nature-reserves-norcal-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-north-coast-redwoods-district-v3": {
+   "drop": true,
+   "why": "superseded by sp-north-coast-redwoods-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-diablo-range-district-v2": {
+   "drop": true,
+   "why": "superseded by sp-diablo-range-district-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-monterey-district-v3": {
+   "drop": true,
+   "why": "superseded by sp-monterey-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "city-santa-cruz-parks": {
+   "drop": true,
+   "why": "superseded by city-santa-cruz-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "mmwd-watershed": {
+   "drop": true,
+   "why": "superseded by mmwd-watershed-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "mcosd-preserves": {
+   "drop": true,
+   "why": "superseded by mcosd-preserves-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "nps-ggnra-marin": {
+   "drop": true,
+   "why": "never merged: same agency and unit (Golden Gate National Recreation Area) as ggnra-general, so the two would claim the same land (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "nps-ggnra-tick-point-uas": {
+   "drop": true,
+   "why": "never merged: the Tick Point designated area is the ggnra-tick-point spot (now ggnra-tick-point-v2) (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sonoma-regional-parks": {
+   "drop": true,
+   "why": "superseded by sonoma-regional-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "blm-socal": {
+   "drop": true,
+   "why": "superseded by blm-socal-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "city-rancho-palos-verdes-parks": {
+   "drop": true,
+   "why": "superseded by city-rancho-palos-verdes-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "city-walnut-parks": {
+   "drop": true,
+   "why": "superseded by city-walnut-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "scc-parks-rancho-san-antonio-model-airfield": {
+   "drop": true,
+   "why": "superseded by scc-parks-rancho-san-antonio-model-airfield-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "scc-parks-coyote-creek-model-airfield": {
+   "drop": true,
+   "why": "superseded by scc-parks-coyote-creek-model-airfield-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "san-jose-parks": {
+   "drop": true,
+   "why": "superseded by san-jose-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "daly-city-parks": {
+   "drop": true,
+   "why": "superseded by daly-city-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "pacifica-parks": {
+   "drop": true,
+   "why": "superseded by pacifica-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "burlingame-parks": {
+   "drop": true,
+   "why": "superseded by burlingame-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "foster-city-parks": {
+   "drop": true,
+   "why": "superseded by foster-city-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "half-moon-bay-parks": {
+   "drop": true,
+   "why": "superseded by half-moon-bay-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "belmont-parks": {
+   "drop": true,
+   "why": "superseded by belmont-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "san-bruno-parks": {
+   "drop": true,
+   "why": "superseded by san-bruno-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-sonoma-coast": {
+   "drop": true,
+   "why": "superseded by sp-sonoma-coast-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-austin-creek": {
+   "drop": true,
+   "why": "superseded by sp-austin-creek-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-salt-point": {
+   "drop": true,
+   "why": "superseded by sp-salt-point-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-fort-ross": {
+   "drop": true,
+   "why": "superseded by sp-fort-ross-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-tomales-bay": {
+   "drop": true,
+   "why": "superseded by sp-tomales-bay-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-pomponio": {
+   "drop": true,
+   "why": "superseded by sp-pomponio-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-burleigh-murray": {
+   "drop": true,
+   "why": "superseded by sp-burleigh-murray-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "sp-mclaughlin-eastshore": {
+   "drop": true,
+   "why": "superseded by sp-mclaughlin-eastshore-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "usbr-general": {
+   "drop": true,
+   "why": "superseded by usbr-general-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
   "usfs-baylis-park": {
    "set": {
     "quote": "Baylis Park was named after …, who was instrumental in getting the Rim of the World Highway built (Highway 18).",
@@ -13,6 +169,8 @@
    "why": "duplicate of the existing sp-seacliff designated-field spot row; as a unit_match row it would have made the whole beach Permitted instead of the one field"
   },
   "sp-sonoma-mendocino-coast-district": {
+   "drop": true,
+   "why": "retired: superseded by sp-sonoma-mendocino-coast-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: Sonoma Coast and Armstrong Redwoods already covered by Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer: Prohibited); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "drop_units": [
     "Sonoma Coast State Park",
     "Armstrong Redwoods State Natural Reserve"
@@ -20,12 +178,13 @@
    "rename_units": {
     "Point Cabrillo Light Station State Historic Park": "Point Cabrillo Light Station"
    },
-   "why": "Sonoma Coast and Armstrong Redwoods already covered by Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer: Prohibited); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "set": {
     "agency_match": "*"
    }
   },
   "sp-santa-cruz-district": {
+   "drop": true,
+   "why": "retired: superseded by sp-santa-cruz-district-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: dropped units already covered by Bay rows (sp-castle-rock, sp-portola-redwoods, sp-big-basin, sp-montara, sp-half-moon-bay, sp-san-gregorio, sp-pomponio, sp-pescadero, sp-butano, sp-ano-nuevo), all Prohibited; district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "drop_units": [
     "Castle Rock State Park",
     "Portola Redwoods State Park",
@@ -41,20 +200,20 @@
    "rename_units": {
     "Castro Adobe State Park": "Rancho San Andrés Castro Adobe"
    },
-   "why": "dropped units already covered by Bay rows (sp-castle-rock, sp-portola-redwoods, sp-big-basin, sp-montara, sp-half-moon-bay, sp-san-gregorio, sp-pomponio, sp-pescadero, sp-butano, sp-ano-nuevo), all Prohibited; district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "set": {
     "agency_match": "*"
    }
   },
   "sp-sierra-district": {
+   "drop": true,
+   "why": "retired: superseded by sp-sierra-district-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "rename_units": {
     "Ed Z'berg Sugar Pine Point State Park": "Ed Z'Berg Sugar Pine Point State Park",
     "Plumas Eureka State Park": "Plumas-Eureka State Park"
    },
    "set": {
     "agency_match": "*"
-   },
-   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+   }
   },
   "sp-northern-buttes-district": {
    "set": {
@@ -76,10 +235,11 @@
    "why": "same agency and scope as cdfw-wildlife-areas-norcal (both Permit needed, same 14 CCR text) would clash; scoped to the 54 CDFW units named '... Ecological Reserve' in the 39 non-Bay counties (from CPAD), as the Bay row cdfw-ecological-reserves does"
   },
   "usbr-norcal": {
+   "drop": true,
+   "why": "retired: superseded by usbr-general-v2 (NorCal wave 2, #12: 'usbr-general-v2 replaces usbr-general and usbr-norcal') (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: the quoted 43 CFR 423.41 text only defers to special-use-area restrictions; the row's own flags say the drone provision was removed in 2023, so a blanket 'Permit needed' for flying over is not supported (Not verified is still never shown as allowed)",
    "set": {
     "overflight": "Not verified"
-   },
-   "why": "the quoted 43 CFR 423.41 text only defers to special-use-area restrictions; the row's own flags say the drone provision was removed in 2023, so a blanket 'Permit needed' for flying over is not supported (Not verified is still never shown as allowed)"
+   }
   },
   "sp-monterey-district": {
    "set": {
@@ -88,10 +248,11 @@
    "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
   },
   "sp-north-coast-redwoods-district": {
+   "drop": true,
+   "why": "retired: superseded by sp-north-coast-redwoods-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "set": {
     "agency_match": "*"
-   },
-   "why": "district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+   }
   },
   "sp-gold-fields-prairie-city-svra": {
    "set": {
@@ -118,13 +279,14 @@
    "why": "no source_url or quote_url: no source, no row (the agency keeps its existing Not verified answer)"
   },
   "sp-gold-fields-district": {
+   "drop": true,
+   "why": "retired: superseded by sp-gold-fields-district-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: the row's own flags say the 'special permit' notice was verified only on the Empire Mine SHP and Malakoff Diggins SHP pages; the other three units stay Not verified; Malakoff Diggins SHP also dropped: sp-sierra-district (wave 1, Prohibited, order covers units 'owned or operated as part of the Sierra District') already lists it, and the stricter answer stands until wave 3 confirms which district/sector it belongs to",
    "drop_units": [
     "Folsom Lake State Recreation Area",
     "Marshall Gold Discovery State Historic Park",
     "Auburn State Recreation Area",
     "Malakoff Diggins State Historic Park"
-   ],
-   "why": "the row's own flags say the 'special permit' notice was verified only on the Empire Mine SHP and Malakoff Diggins SHP pages; the other three units stay Not verified; Malakoff Diggins SHP also dropped: sp-sierra-district (wave 1, Prohibited, order covers units 'owned or operated as part of the Sierra District') already lists it, and the stricter answer stands until wave 3 confirms which district/sector it belongs to"
+   ]
   },
   "usbr-general-v2": {
    "set": {
@@ -133,10 +295,11 @@
    "why": "one Reclamation row for all 48 counties; replaces usbr-general (Bay, retired in the sheet) and usbr-norcal (wave 1, retired). Takeoff/landing stays Not verified (no text grants permission); overflight Permit needed per 43 CFR 423.41(b)(1) (400 ft of facilities needs prior approval)"
   },
   "sp-capital-district": {
+   "drop": true,
+   "why": "retired: superseded by sp-capital-district-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: CPAD unit name; California State Railroad Museum and Woodland Opera House SHP are not in CPAD (no map area)",
    "rename_units": {
     "California State Indian Museum": "State Indian Museum State Historic Park"
-   },
-   "why": "CPAD unit name; California State Railroad Museum and Woodland Opera House SHP are not in CPAD (no map area)"
+   }
   },
   "sp-central-valley-district": {
    "drop_units": [
@@ -151,16 +314,19 @@
    "why": "kept for the record; 'Alabama Hills Recreation Area' has no CPAD unit, so it has no map area yet and that BLM land stays under blm-norcal (Not verified). Needs a boundary source (BLM NLCS layer) to map"
   },
   "sp-sierra-district-v2": {
+   "drop": true,
+   "why": "retired: superseded by sp-sierra-district-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: replaces sp-sierra-district (retired in the sheet); same CPAD renames and '*' as the old row's overrides; district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "rename_units": {
     "Ed Z'berg Sugar Pine Point State Park": "Ed Z'Berg Sugar Pine Point State Park",
     "Plumas Eureka State Park": "Plumas-Eureka State Park"
    },
    "set": {
     "agency_match": "*"
-   },
-   "why": "replaces sp-sierra-district (retired in the sheet); same CPAD renames and '*' as the old row's overrides; district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+   }
   },
   "sp-sonoma-mendocino-coast-district-v2": {
+   "drop": true,
+   "why": "retired: superseded by sp-sonoma-mendocino-coast-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: replaces sp-sonoma-mendocino-coast-district (retired); Sonoma Coast and Armstrong Redwoods stay on the Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer, Prohibited); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "drop_units": [
     "Sonoma Coast State Park",
     "Armstrong Redwoods State Natural Reserve"
@@ -170,14 +336,14 @@
    },
    "set": {
     "agency_match": "*"
-   },
-   "why": "replaces sp-sonoma-mendocino-coast-district (retired); Sonoma Coast and Armstrong Redwoods stay on the Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer, Prohibited); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+   }
   },
   "sp-north-coast-redwoods-district-v2": {
+   "drop": true,
+   "why": "retired: superseded by sp-north-coast-redwoods-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: replaces sp-north-coast-redwoods-district (retired); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece",
    "set": {
     "agency_match": "*"
-   },
-   "why": "replaces sp-north-coast-redwoods-district (retired); district order covers lands owned or operated as part of the district; CPAD splits these park units across fee owners (State Lands Commission, DWR, Forest Service, BLM, CDFW), so the unit names match whoever holds each piece"
+   }
   },
   "sp-gold-fields-district-v2": {
    "set": {
@@ -186,11 +352,12 @@
    "why": "replaces sp-gold-fields-district (retired). The row is Not verified, so it is kept to State Parks' own holdings: with '*' it would also replace the Reclamation rule on the Reclamation-held parts of Folsom Lake SRA (usbr-general-v2, overflight Permit needed under 43 CFR 423.41(b)(1)) with a weaker Not verified"
   },
   "uc-nature-reserves-norcal": {
+   "drop": true,
+   "why": "retired: superseded by uc-nature-reserves-norcal-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: scoped to the UC Natural Reserve System units the row names that exist in CPAD (exact CPAD names), not all UC land. Sierra Foothill Research & Extension Center is dropped: it is a UC ANR center, not an NRS reserve. Other UC NRS units in CPAD (McLaughlin, Fort Ord, Younger Lagoon, Valentine Eastern Sierra, Hans Jenny Pygmy Forest, UCSC Campus) are not named by the row and stay Not verified",
    "set": {
     "scope": "",
     "unit_match": "Merced Vernal Pools and Grassland Reserve | Landels-Hill Big Creek Reserve | Angelo Coast Range Reserve | Hastings Natural History Reserve"
-   },
-   "why": "scoped to the UC Natural Reserve System units the row names that exist in CPAD (exact CPAD names), not all UC land. Sierra Foothill Research & Extension Center is dropped: it is a UC ANR center, not an NRS reserve. Other UC NRS units in CPAD (McLaughlin, Fort Ord, Younger Lagoon, Valentine Eastern Sierra, Hans Jenny Pygmy Forest, UCSC Campus) are not named by the row and stay Not verified"
+   }
   },
   "dwr-norcal": {
    "set": {
@@ -203,14 +370,15 @@
    "why": "superseded by sp-sierra-district-v2 (wave 3): South Yuba River SP is a Sierra District unit, and Order 683-25-005 bans launch/land in every Sierra District unit (Prohibited, stricter than the unit page's 'not permitted unless a special permit is granted')"
   },
   "sp-sonoma-mendocino-coast-district-v3": {
+   "drop": true,
+   "why": "retired: superseded by sp-sonoma-mendocino-coast-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: replaces sp-sonoma-mendocino-coast-district-v2 (retired); same CPAD rename as v2; Sonoma Coast and Armstrong Redwoods stay on the Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer, Prohibited)",
    "drop_units": [
     "Sonoma Coast State Park",
     "Armstrong Redwoods State Natural Reserve"
    ],
    "rename_units": {
     "Point Cabrillo Light Station State Historic Park": "Point Cabrillo Light Station"
-   },
-   "why": "replaces sp-sonoma-mendocino-coast-district-v2 (retired); same CPAD rename as v2; Sonoma Coast and Armstrong Redwoods stay on the Bay rows sp-sonoma-coast and sp-armstrong-redwoods (same answer, Prohibited)"
+   }
   },
   "sp-sierra-district-v3": {
    "rename_units": {
@@ -236,6 +404,8 @@
    "why": "replaces sp-sonoma-mendocino-coast-district-v3 (retired); same CPAD rename; Sonoma Coast and Armstrong Redwoods stay on their Bay rows (same answer, Prohibited)"
   },
   "sp-santa-cruz-district-v2": {
+   "drop": true,
+   "why": "retired: superseded by sp-santa-cruz-district-v3 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired). Earlier reviewer edits kept for the record: replaces sp-santa-cruz-district (retired, same quote, was Prohibited). Reviewer flag: a special-event guideline is not a district-wide rule for recreational use, so Not verified, never shown as allowed. Units with their own Bay rows keep them (same drop list as v1); CPAD rename for Castro Adobe as v1",
    "drop_units": [
     "Castle Rock State Park",
     "Portola Redwoods State Park",
@@ -257,8 +427,7 @@
     "confidence": "low",
     "flags": "Reviewer (2026-12-04): the quoted line is from the district's Special Event Guidelines, so it governs special events, not recreational takeoff and landing in general; District Order No. 715-001-17 was not read (secondary sources only). Not verified until the order or a unit notice is read. Replaces sp-santa-cruz-district; adds Thornton State Beach; agency_match changed to '*' per wave-2+ convention (v1 used the full agency name). Thornton SB unit page carries no drone notice in the 2026-12-04 crawl and the park is currently closed to the general public, but its unit page lists the Santa Cruz District contact (831) 335-6318 and the district-wide Guidelines ban applies. Order No. 715-001-17 text not located on parks.ca.gov; ban corroborated on parks.ca.gov unit pages for Henry Cowell Redwoods SP and Half Moon Bay SB ('closed to the use of Model Aircraft, Unmanned Aircraft Systems (UAS), and Gliders in flight'); Seacliff SB exception confirmed on its parks.ca.gov page (see sp-seacliff-state-beach row); Sunset SB exception reported by secondary sources only, unconfirmed; CPAD UNIT_NAME 'Thornton State Beach' confirmed.",
     "jurisdiction_type": "State park (district special-event guidelines; district order not read)"
-   },
-   "why": "replaces sp-santa-cruz-district (retired, same quote, was Prohibited). Reviewer flag: a special-event guideline is not a district-wide rule for recreational use, so Not verified, never shown as allowed. Units with their own Bay rows keep them (same drop list as v1); CPAD rename for Castro Adobe as v1"
+   }
   },
   "sp-capital-district-v2": {
    "rename_units": {
