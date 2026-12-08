@@ -20,6 +20,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -37,7 +38,39 @@ MACHINE_COLS = ["auto_checked_on", "auto_status", "source_hash", "pilot_confirme
 # quote_url (human-set, optional): where the quoted text lives when it isn't on source_url (e.g. a council packet PDF).
 
 
+# Time budget (weekly.yml gives the whole job 40 minutes; the statewide fetch alone ran past that on 2026-12-08). Each of
+# fetch and check gets a budget; past it, remaining sources keep last week's committed data and are tried first next week.
+FETCH_BUDGET_MIN = float(os.environ.get("FETCH_BUDGET_MIN", "18"))
+CHECK_BUDGET_MIN = float(os.environ.get("CHECK_BUDGET_MIN", "6"))
+_DEADLINE = None  # time.monotonic() value; None = no budget
+
+
+class BudgetExceeded(BaseException):
+    """Raised when the step's time budget runs out. A BaseException, so the per-source 'except Exception' fallbacks
+    (first_working, all_sources) don't swallow it and burn more time on alternatives."""
+
+
+def remaining():
+    return None if _DEADLINE is None else _DEADLINE - time.monotonic()
+
+
+def sleep(sec):
+    rem = remaining()
+    if rem is not None and rem <= sec:
+        raise BudgetExceeded()
+    time.sleep(sec)
+
+
+def progress(*a):
+    print("[weekly]", *a, file=sys.stderr, flush=True)
+
+
 def get(url, data=None, timeout=90):
+    rem = remaining()
+    if rem is not None:
+        if rem <= 1:
+            raise BudgetExceeded()
+        timeout = min(timeout, max(5, rem))
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "*/*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.status, r.headers.get("Content-Type", ""), r.read()
@@ -46,7 +79,6 @@ def get(url, data=None, timeout=90):
 def arcgis_page(url, tries=5):
     """One ArcGIS query page. Hosted layers answer 'quota exceeded' as HTTP 429 or as a 200 with error code 429: back off
     (30, 60, 120, 240 s) and retry; any other ArcGIS error is raised at once."""
-    import time
     for k in range(tries):
         try:
             page = json.loads(get(url, timeout=300)[2])
@@ -56,7 +88,7 @@ def arcgis_page(url, tries=5):
             if code != 429:
                 raise
         if code == 429 and k < tries - 1:
-            time.sleep(30 * 2 ** k)
+            sleep(30 * 2 ** k)
             continue
         if page is None or "error" in page:
             raise RuntimeError(f"ArcGIS error: {(page or {}).get('error', code)}")
@@ -85,7 +117,7 @@ def arcgis_all(base, where="1=1", bbox=None, fields="*", offset_deg=None, keep=N
         more = page.get("exceededTransferLimit") or (page.get("properties") or {}).get("exceededTransferLimit")
         if not batch or (len(batch) < page_size and not more):
             break
-        __import__("time").sleep(pause)  # spread pages out (hosted layers have per-minute quotas)
+        sleep(pause)  # spread pages out (hosted layers have per-minute quotas)
         start += len(batch)
     return json.dumps({"type": "FeatureCollection", "features": feats}, separators=(",", ":")).encode()
 
@@ -159,8 +191,8 @@ def overpass_tiled(bbox, query_body, step=2.0, tries=6):
                     errs.append(f"{url.split('/')[2]}: {str(err)[:80]}")
                     if k == tries - 1:
                         raise RuntimeError("overpass: " + " | ".join(errs))
-                    time.sleep(15 * (k + 1))
-            time.sleep(2)  # be polite between chunks
+                    sleep(15 * (k + 1))
+            sleep(2)  # be polite between chunks
             for el in d.get("elements", []):
                 if (el["type"], el["id"]) not in seen:
                     seen.add((el["type"], el["id"]))
@@ -317,18 +349,32 @@ def fetch(args=()):
             pre = region_sources(extra)
             optional_names |= set(pre) - set(sources)
             sources = sources | pre
-    results = {}
-    for name, fn in sources.items():
+    global _DEADLINE
+    budget = float(args[args.index("--budget-min") + 1]) if "--budget-min" in args else FETCH_BUDGET_MIN
+    _DEADLINE = time.monotonic() + budget * 60 if budget > 0 else None
+    prev = json.loads((STATE / "fetch.json").read_text()) if (STATE / "fetch.json").exists() else {}
+    last = lambda n: (prev.get(n) or {}).get("fetched_at", "")
+    # Least recently fetched first (never-recorded first), so a source the budget skipped goes to the front next week.
+    order = sorted(sources, key=lambda n: last(n))
+    results, t0 = {}, time.monotonic()
+    for name in order:
+        fn = sources[name]
         if only and name not in only:
             continue
         path = RAW / name
         old = feature_count(name, read_raw(path)) if path.exists() else 0
+        ts = time.monotonic()
+        if remaining() is not None and remaining() <= 0:
+            results[name] = {"status": "skipped-budget", "old": old, "fetched_at": last(name)}
+            progress(f"fetch {name}: skipped (budget {budget:g} min used)")
+            continue
         try:
             blob = fn()
             new = feature_count(name, blob)
             # Don't replace good data with an empty or truncated response.
             if new == 0 or (old and new < old * 0.8):
-                results[name] = {"status": "kept-old", "old": old, "new": new}
+                results[name] = {"status": "kept-old", "old": old, "new": new, "fetched_at": last(name)}
+                progress(f"fetch {name}: kept-old ({old} -> {new}) in {time.monotonic() - ts:.0f} s")
                 continue
             if name.startswith("osm"):
                 d = json.loads(blob)
@@ -337,13 +383,21 @@ def fetch(args=()):
             changed = not path.exists() or hashlib.sha256(blob).hexdigest() != hashlib.sha256(read_raw(path)).hexdigest()
             if changed:  # unchanged files are not rewritten, so git sees no change
                 path.write_bytes(gzip.compress(blob, 9, mtime=0) if name.endswith(".gz") else blob)
-            results[name] = {"status": "updated" if changed else "unchanged", "old": old, "new": new, "bytes": len(blob)}
+            results[name] = {"status": "updated" if changed else "unchanged", "old": old, "new": new, "bytes": len(blob), "fetched_at": TODAY}
+            progress(f"fetch {name}: {results[name]['status']} ({new} features) in {time.monotonic() - ts:.0f} s")
+        except BudgetExceeded:
+            # Ran out of time mid-source: the committed file stays as it is (same data as last week), not an error.
+            results[name] = {"status": "skipped-budget", "old": old, "fetched_at": last(name)}
+            progress(f"fetch {name}: stopped at the budget after {time.monotonic() - ts:.0f} s; keeps last week's data")
         except Exception as e:  # noqa: BLE001 - one bad source must not stop the rest
             # A source with a committed fallback (NorCal OSM airports -> the Bay file) is reported but doesn't hold the deploy.
             optional = name in optional_names
-            results[name] = {"status": "error-optional" if optional else "error", "error": str(e)[:200], "old": old}
+            results[name] = {"status": "error-optional" if optional else "error", "error": str(e)[:200], "old": old, "fetched_at": last(name)}
+            progress(f"fetch {name}: {results[name]['status']} in {time.monotonic() - ts:.0f} s: {str(e)[:120]}")
+    _DEADLINE = None
     if "--no-legacy" not in args and not only:
         results["games.json"] = fetch_games()
+    progress(f"fetch done in {time.monotonic() - t0:.0f} s (budget {budget:g} min)")
     STATE.mkdir(parents=True, exist_ok=True)
     (STATE / "fetch.json").write_text(json.dumps(results, indent=1))
     print(json.dumps(results, indent=1))
@@ -405,12 +459,21 @@ def check():
     path = ROOT / "data" / "rules.csv"
     rows = list(csv.DictReader(open(path, newline="")))
     cols = list(rows[0].keys()) + [c for c in MACHINE_COLS if c not in rows[0]]
+    global _DEADLINE
+    _DEADLINE = time.monotonic() + CHECK_BUDGET_MIN * 60 if CHECK_BUDGET_MIN > 0 else None
+    t0 = time.monotonic()
     cache, out = {}, []
     for r in rows:
         for c in MACHINE_COLS:
             r.setdefault(c, "")
+    # Oldest automated check first, so rows the budget didn't reach are checked first next week. Rows not reached keep
+    # their machine columns unchanged (their freshness is never extended without a check).
+    for r in sorted(rows, key=lambda r: r.get("auto_checked_on") or ""):
         url = r.get("quote_url") or r.get("source_url", "")
         if not url.startswith("http"):
+            continue
+        if url not in cache and remaining() is not None and remaining() <= 0:
+            out.append((r["id"], "not-checked", url))
             continue
         if url not in cache:
             try:
@@ -419,6 +482,9 @@ def check():
                 cache[url] = ("ok", text) if text is not None else ("error", None)
             except urllib.error.HTTPError as e:
                 cache[url] = ("blocked" if e.code in (401, 403, 429, 503) else "error", None)
+            except BudgetExceeded:
+                out.append((r["id"], "not-checked", url))
+                continue
             except Exception:  # noqa: BLE001
                 cache[url] = ("error", None)
         kind, text = cache[url]
@@ -436,6 +502,9 @@ def check():
             out.append((r["id"], "page-edited-quote-still-present", url))
         r.update(auto_status=status, auto_checked_on=TODAY, source_hash=h)
         out.append((r["id"], status, url))
+    _DEADLINE = None
+    progress(f"check done in {time.monotonic() - t0:.0f} s: {len(cache)} pages, "
+             f"{sum(1 for o in out if o[1] == 'not-checked')} rows not reached (budget {CHECK_BUDGET_MIN:g} min)")
     w = csv.DictWriter(open(path, "w", newline=""), fieldnames=cols)
     w.writeheader()
     w.writerows(rows)
@@ -540,7 +609,9 @@ def report():
     L = [f"# Weekly check, {TODAY}", "",
          f"**Auto-deploy:** {'yes' if guard['auto_deploy'] else 'held: ' + ', '.join(guard['reasons'])}  ",
          f"**Needs review:** {len(needs)} source changes, {len(review)} pilot reports", "", "## Data sources"]
-    L += [f"- `{k}`: {v.get('status')} ({v.get('old', '?')} -> {v.get('new', '?')}){' ' + v['error'] if v.get('error') else ''}" for k, v in fetch_r.items()]
+    L += [f"- `{k}`: {v.get('status')} ({v.get('old', '?')} -> {v.get('new', '?')}){' ' + v['error'] if v.get('error') else ''}"
+          + (f" (time budget; last fetched {v.get('fetched_at') or 'before Dec 2026'}; tried first next week)" if v.get("status") == "skipped-budget" else "")
+          for k, v in fetch_r.items()]
     L += ["", "## Rule sources"]
     counts = {}
     for c in check_r:

@@ -5,9 +5,11 @@ The fixture is two edge-matched "counties" outside the Bay Area with: a BLM hold
 apply there), a Forest Service holding big enough to be stored once as a shared shape, a CPAD federal unit named
 "... Wilderness", a Wilderness-layer polygon, FAA cells inside and outside the coverage, and one national-security area.
 """
+import contextlib
 import csv
 import gzip
 import importlib.util
+import io
 import json
 import pathlib
 import re
@@ -448,6 +450,82 @@ class NlcsBoundaryTest(unittest.TestCase):
         spec.loader.exec_module(wk)
         self.assertEqual(set(wk.NLCS_NAMES), set(bm.NLCS_UNITS))
         self.assertIn("blm_nlcs_norcal.geojson", wk.region_sources("norcal"))
+
+
+class WeeklyTimeBudgetTest(unittest.TestCase):
+    """2026-12-08: the first statewide weekly run was cancelled at weekly.yml's 40-minute job limit, still inside
+    'weekly.py fetch'. fetch and check now have time budgets: sources the budget doesn't reach keep last week's committed
+    data (status skipped-budget, which doesn't hold the deploy) and go first next week; rows check doesn't reach keep
+    their machine columns (freshness is never extended without a check)."""
+    def load(self):
+        spec = importlib.util.spec_from_file_location("weekly_budget", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        wk.RAW, wk.STATE = tmp / "raw", tmp / "weekly"
+        wk.RAW.mkdir(); wk.STATE.mkdir()
+        return wk, tmp
+
+    def fc(self, n):
+        return json.dumps({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": None}] * n}).encode()
+
+    def test_fetch_budget_skips_and_rotates(self):
+        wk, tmp = self.load()
+        calls = []
+        def slow():
+            calls.append("slow"); wk._DEADLINE = wk.time.monotonic() - 1  # this source uses up the budget
+            return self.fc(3)
+        def never():
+            calls.append("never"); return self.fc(3)
+        def mid_source():
+            calls.append("mid"); wk._DEADLINE = wk.time.monotonic() - 1  # the budget runs out during this source...
+            wk.sleep(5); return self.fc(3)  # ...so its next backoff stops it
+        (wk.RAW / "b.geojson").write_bytes(self.fc(2))
+        (wk.STATE / "fetch.json").write_text(json.dumps({"a.geojson": {"fetched_at": "2026-12-01"}, "b.geojson": {"fetched_at": "2026-11-24"}}))
+        wk.SOURCES = {}
+        wk.region_sources = lambda name=None: {"a.geojson": slow, "b.geojson": mid_source, "c.geojson": never}
+        wk.REGIONS = {"active": "x", "regions": {"x": {"raw": {}}}, "prefetch": []}
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.fetch(["--no-legacy", "--budget-min", "1"])
+        res = json.loads((wk.STATE / "fetch.json").read_text())
+        self.assertEqual(res["a.geojson"]["status"], "skipped-budget"); self.assertNotIn("slow", calls)  # budget gone before it
+        self.assertEqual(res["a.geojson"]["fetched_at"], "2026-12-01")
+        # Order: never recorded (c) first, then oldest (b), then a.
+        self.assertEqual(calls[0], "never")
+        self.assertEqual(res["c.geojson"]["status"], "updated"); self.assertEqual(res["c.geojson"]["fetched_at"], wk.TODAY)
+        self.assertEqual(calls[1], "mid")
+        self.assertEqual(res["b.geojson"]["status"], "skipped-budget")  # stopped mid-source: old file untouched
+        self.assertEqual((wk.RAW / "b.geojson").read_bytes(), self.fc(2)); self.assertEqual(res["b.geojson"]["fetched_at"], "2026-11-24")
+        self.assertIsNone(wk._DEADLINE)
+        # Skipped sources don't hold the deploy (their data is last week's, already deployed); errors still do.
+        (wk.STATE / "check.json").write_text("[]")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            wk.report()
+        guard = json.loads((wk.STATE / "guard.json").read_text())
+        self.assertTrue(guard["auto_deploy"], guard)
+        self.assertIn("tried first next week", out.getvalue() + (wk.STATE / f"{wk.TODAY}.md").read_text())
+
+    def test_check_budget_leaves_unreached_rows_unchanged(self):
+        wk, tmp = self.load()
+        wk.ROOT = tmp
+        (tmp / "data").mkdir()
+        rows = [{"id": "old", "source_url": "https://a.example/x", "quote": "", "auto_checked_on": "2026-11-01", "auto_status": "match", "source_hash": "h1"},
+                {"id": "new", "source_url": "https://b.example/y", "quote": "", "auto_checked_on": "2026-11-24", "auto_status": "match", "source_hash": "h2"}]
+        with open(tmp / "data" / "rules.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]) + ["pilot_confirmed_on", "pilot_reports"]); w.writeheader(); w.writerows(rows)
+        seen = []
+        def fake_get(url, data=None, timeout=90):
+            seen.append(url); wk._DEADLINE = wk.time.monotonic() - 1
+            return 200, "text/html", b"<p>page</p>"
+        wk.get = fake_get
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.check()
+        self.assertEqual(seen, ["https://a.example/x"])  # oldest check first; budget then runs out
+        after = {r["id"]: r for r in csv.DictReader(open(tmp / "data" / "rules.csv", newline=""))}
+        self.assertEqual(after["old"]["auto_checked_on"], wk.TODAY)
+        self.assertEqual((after["new"]["auto_checked_on"], after["new"]["auto_status"]), ("2026-11-24", "match"))
+        self.assertIn(["new", "not-checked", "https://b.example/y"], json.loads((wk.STATE / "check.json").read_text()))
 
 
 class AboutStatsTest(unittest.TestCase):
