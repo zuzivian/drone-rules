@@ -1,5 +1,5 @@
 {
- "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land.",
+ "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land. \"aerodrome_spot\" (read by scripts/build_map.py): {OSM aerodrome area id: {spot rule id: {\"decision\": \"draw\" | \"exclude\", \"why\": ...}}} signs off a new OSM airport outline (not in osm_bay_airports.json) that overlaps a Permitted or Permit-needed spot; until then the outline is left out and the weekly report lists it.",
  "rows": {
   "usfs-baylis-park": {
    "set": {
@@ -919,5 +919,6 @@
   "sfpuc-watershed-lands": {
    "sf-ggp-v2": "Sinny ruling 2026-12-07: SF Park Code §3.09 governs Rec & Park property. CPAD's manager here is the whole 'San Francisco, City and County of', not Rec & Park, and SFPUC watershed is its own regime, largely closed to the public; a Rec & Park permit path would send people to the wrong agency. SFPUC land keeps its own Not verified answer."
   }
- }
+ },
+ "aerodrome_spot": {}
 }
