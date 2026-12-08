@@ -1,6 +1,13 @@
 {
  "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land.",
  "rows": {
+  "usfs-baylis-park": {
+   "set": {
+    "quote": "Baylis Park was named after …, who was instrumental in getting the Rim of the World Highway built (Highway 18).",
+    "flags_prefix": "Quote edited 2026-12-08 (Sinny-approved): the researcher's editorial bracket standing in for a private name was replaced with …, so only verbatim fragments remain and the weekly check can match them. "
+   },
+   "why": "The bracketed '[a local advocate]' (no private names) can never match the page verbatim, so the weekly check reported missing-quote every week."
+  },
   "sp-seacliff-state-beach": {
    "drop": true,
    "why": "duplicate of the existing sp-seacliff designated-field spot row; as a unit_match row it would have made the whole beach Permitted instead of the one field"
