@@ -784,7 +784,7 @@ test("U39 FAA airport points expand to a 1 km stand-in on load and still give th
   const faaApts = (MAP.uncontrolled_airports || []).filter(a => a.pt);
   if (!faaApts.length) return; // Bay-only build: every advisory airport has an OSM outline
   for (const a of faaApts) {
-    assert.equal(a.outer[0].length, 25, a.name);
+    assert.equal(a.outer[a.outer.length - 1].length, 25, a.name);  // the circle is the last ring (after an OSM outline, if any)
     assert.ok(a.bbox[0] < a.pt[0] && a.pt[0] < a.bbox[2] && a.bbox[1] < a.pt[1] && a.pt[1] < a.bbox[3], a.name);
   }
   // A launch 1.5 km east of an FAA-point airport (outside the 1 km stand-in, inside the 3 km advisory) with no grid cell.
