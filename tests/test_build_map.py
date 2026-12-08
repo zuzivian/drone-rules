@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 50)  # 52 retired ids; the 2 GGNRA ones were never merged (their why says so)
+        self.assertEqual(n, 51)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + city-la-verne-parks (freshness 3)
 
 
 class AboutStatsTest(unittest.TestCase):
@@ -1232,6 +1232,28 @@ class SocalWave4Test(unittest.TestCase):
         self.assertEqual(r["city-malibu-parks"]["takeoff_landing"], "Not verified")
 
 
+class FreshnessWave3Test(unittest.TestCase):
+    """Freshness wave 3 (2026-12-07 PT, integrated 2026-12-08): 18 unchanged rows re-dated; city-la-verne-parks replaced by
+    -v2 (quote re-copied clean, CPAD keys verbatim); 3 rows blocked twice keep their answer with a re-check flag; the
+    researcher checked the retired sp-santa-cruz-district-v2 quote, so the live -v3 row is not re-dated."""
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        checks = [json.loads(l) for l in open(REPO / "research" / "freshness_3_checks.jsonl")]
+        self.assertEqual(len(checks), 23)
+        for c in checks:
+            if c["result"] == "unchanged" and c["id"] in rows:
+                self.assertEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])
+            if c["result"] == "blocked":
+                self.assertTrue(rows[c["id"]]["flags"].startswith("Blocked twice"), c["id"])
+                self.assertIn("re-check spring 2027", rows[c["id"]]["flags"])
+        self.assertNotIn("city-la-verne-parks", rows)
+        v2 = rows["city-la-verne-parks-v2"]
+        self.assertEqual((v2["agency_match"], v2["unit_match"], v2["scope"], v2["takeoff_landing"]), ("La Verne, City of", "", "county:Los Angeles", "Permit needed"))
+        self.assertIn("city-designated", v2["quote"]); self.assertNotIn("citydesignated", v2["quote"])
+        self.assertNotIn("sp-santa-cruz-district-v2", rows)
+        self.assertLess(rows["sp-santa-cruz-district-v3"]["verified_on"], "2026-12-07")  # its own quote wasn't re-checked
+
+
 class FreshnessWave1Test(unittest.TestCase):
     """Freshness re-check wave 1 (2026-12-07): unchanged rows re-dated, changed rows replaced by -v2."""
     def test_integration(self):
@@ -1240,7 +1262,7 @@ class FreshnessWave1Test(unittest.TestCase):
         self.assertEqual(len(checks), 51)
         for c in checks:
             if c["result"] == "unchanged":
-                self.assertEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])
+                self.assertGreaterEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])  # a later wave may re-verify it
             else:
                 self.assertNotIn(c["id"], rows, c["id"])
                 self.assertIn(c["replacement_id"], rows, c["id"])
