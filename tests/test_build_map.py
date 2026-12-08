@@ -17,6 +17,7 @@ import shutil
 import sys
 import subprocess
 import tempfile
+import urllib.parse
 import unittest
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
@@ -622,6 +623,247 @@ class CheckerStatusTest(unittest.TestCase):
     def test_engine_never_extends_new_statuses(self):
         src = (REPO / "app" / "route-core.js").read_text()
         self.assertIn('r.auto_status === "match" ? r.auto_checked_on', src)  # only "match" feeds lastChecked
+def aerodrome(i, name, x0, y0, x1, y1, **tags):
+    ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+    return {"type": "way", "id": i, "tags": {"aeroway": "aerodrome", "name": name, **tags}, "geometry": [{"lon": x, "lat": y} for x, y in ring]}
+
+
+class AirportOutlineTest(unittest.TestCase):
+    """2026-12-08 airport-outline plan (Sinny-approved): an OSM outline that replaces an FAA reference point never shrinks
+    the uncontrolled-airport advisory (outline + 1 km circle, or just the circle when the outline is inside it), and a new
+    outline over a Permitted / Permit-needed spot is left out until signed off (overrides.json "aerodrome_spot")."""
+    QUIET = (-121.40, 40.40)  # the fixture's uncontrolled FAA point (QUIET FIELD, Q01)
+
+    def build(self, elements, extra_rows=(), signoff=None, reviewed=None):
+        fx = Fixture(extra_rows=extra_rows)
+        raw = fx.dir / "data" / "raw"
+        (raw / "airports.json.gz").write_bytes(gzip.compress(json.dumps({"elements": elements}).encode(), mtime=0))
+        if reviewed is not None:
+            (raw / "osm_bay_airports.json").write_text(json.dumps({"elements": reviewed}))
+        saved = bm.AERODROME_SPOT
+        bm.AERODROME_SPOT = signoff or {}
+        try:
+            return fx.build()
+        finally:
+            bm.AERODROME_SPOT = saved
+
+    @staticmethod
+    def expand(a):
+        """As map-data.js does on load: an entry with pt/r gets the 1 km circle as one more ring."""
+        a = json.loads(json.dumps(a))
+        if a.get("pt"):
+            a["outer"] = (a.get("outer") or []) + [bm.circle(a["pt"][1], a["pt"][0], a["r"])]
+        return a
+
+    def quiet_entry(self, fx):
+        e = [a for a in fx.map["uncontrolled_airports"] if a.get("code") == "Q01" or a.get("name") in ("Quiet Field", "Quiet OSM")]
+        self.assertEqual(len(e), 1, e)
+        return e[0]
+
+    def test_small_outline_inside_the_circle_keeps_the_circle(self):
+        x, y = self.QUIET
+        fx = self.build([aerodrome(11, "Quiet OSM", x - 0.002, y - 0.001, x + 0.002, y + 0.001)])
+        e = self.quiet_entry(fx)
+        self.assertEqual(e["name"], "Quiet OSM"); self.assertEqual(e["code"], "Q01")
+        self.assertNotIn("outer", e)                             # compact: map-data.js builds the circle on load
+        self.assertEqual((e["pt"], e["r"]), ([-121.4, 40.4], 1000))
+        self.assertEqual(self.expand(e)["outer"], [bm.circle(y, x, 1000)])   # the 1 km stand-in, exactly as before outlines
+        self.assertIn("osm-w11", fx.areas)                       # still drawn as airport property
+        self.assertEqual(fx.sizes["uncontrolled_outline_plus_point"], 1)
+
+    def test_big_outline_gets_the_circle_added(self):
+        x, y = self.QUIET
+        fx = self.build([aerodrome(12, "Quiet OSM", x - 0.004, y - 0.03, x + 0.004, y + 0.03)])  # long thin field: pokes out of the circle
+        e = self.quiet_entry(fx)
+        self.assertEqual(len(e["outer"]), 1); self.assertEqual((e["pt"], e["r"]), ([-121.4, 40.4], 1000))  # outline + pt/r
+        x_ = self.expand(e)
+        self.assertEqual(len(x_["outer"]), 2); self.assertEqual(x_["outer"][1], bm.circle(y, x, 1000))
+
+    def test_without_an_outline_the_point_entry_is_unchanged(self):
+        fx = self.build([])
+        e = self.quiet_entry(fx)
+        self.assertEqual(e, {"name": "Quiet Field", "code": "Q01", "pt": [-121.4, 40.4], "r": 1000,
+                             "src": "FAA airport reference point (1 km stand-in, advisory only)"})
+
+    def test_loader_adds_the_circle_after_an_outline(self):
+        """Run map-data.js's own loader in Node: an outline + pt entry ends with the circle ring and a bbox covering both."""
+        x, y = self.QUIET
+        fx = self.build([aerodrome(12, "Quiet OSM", x - 0.004, y - 0.03, x + 0.004, y + 0.03)])
+        js = (fx.dir / "app" / "map-data.js").read_text()
+        out = subprocess.run(["node", "-e", "const fs=require('fs'),vm=require('vm'),c={window:{}};vm.runInNewContext(fs.readFileSync(process.argv[1],'utf8'),c);"
+                              "console.log(JSON.stringify(c.window.MAP.uncontrolled_airports))", str(fx.dir / "app" / "map-data.js")],
+                             capture_output=True, text=True, check=True).stdout
+        a = json.loads(out)[0]
+        self.assertEqual(len(a["outer"]), 2); self.assertEqual(len(a["outer"][1]), 25)
+        for q in a["outer"][0] + a["outer"][1]:
+            self.assertTrue(a["bbox"][0] <= q[0] + 1e-9 and q[0] <= a["bbox"][2] + 1e-9 and a["bbox"][1] <= q[1] + 1e-9 and q[1] <= a["bbox"][3] + 1e-9)
+        self.assertIn("uncontrolled_airports", js)
+
+    SPOT = {"id": "model-field-test", "landowner": "Test County Parks", "unit_name": "Model field", "takeoff_landing": "Permitted",
+            "overflight": "Not verified", "spot": "yes", "lat": "40.30", "lon": "-121.70", "radius_m": "100", "confidence": "high",
+            "source_url": "https://example.gov/field", "verified_on": "2026-12-04"}
+
+    def test_new_outline_over_a_spot_waits_for_sign_off(self):
+        rc = aerodrome(21, "RC Flyers Field", -121.705, 40.295, -121.695, 40.305)
+        fx = self.build([rc], extra_rows=[self.SPOT])
+        self.assertNotIn("osm-w21", fx.areas)                    # left out: the spot keeps its answer
+        self.assertIn("spot-model-field-test", fx.areas)
+        c = fx.sizes["aerodrome_spot_conflicts"]
+        self.assertEqual([(x["aerodrome"], x["spot"], x["spot_status"]) for x in c], [("osm-w21", "model-field-test", "Permitted")])
+        self.assertTrue(any("osm-w21" in w and "signed off" in w for w in fx.sizes["warnings"]))
+
+    def test_sign_off_draw_or_exclude(self):
+        rc = aerodrome(21, "RC Flyers Field", -121.705, 40.295, -121.695, 40.305)
+        fx = self.build([rc], extra_rows=[self.SPOT], signoff={"osm-w21": {"model-field-test": {"decision": "draw", "why": "real airstrip"}}})
+        self.assertIn("osm-w21", fx.areas); self.assertEqual(fx.sizes["aerodrome_spot_conflicts"], [])
+        fx = self.build([rc], extra_rows=[self.SPOT], signoff={"osm-w21": {"model-field-test": {"decision": "exclude", "why": "model field"}}})
+        self.assertNotIn("osm-w21", fx.areas); self.assertEqual(fx.sizes["aerodrome_spot_conflicts"], [])
+
+    def test_reviewed_bay_outlines_are_not_gated(self):
+        rc = aerodrome(21, "RC Flyers Field", -121.705, 40.295, -121.695, 40.305)
+        fx = self.build([rc], extra_rows=[self.SPOT], reviewed=[rc])
+        self.assertIn("osm-w21", fx.areas); self.assertEqual(fx.sizes["aerodrome_spot_conflicts"], [])
+
+
+class AerodromeSpotReportTest(unittest.TestCase):
+    def test_conflicts_need_review_but_do_not_hold(self):
+        spec = importlib.util.spec_from_file_location("weekly_as", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        wk.STATE = pathlib.Path(tempfile.mkdtemp())
+        (wk.STATE / "fetch.json").write_text("{}"); (wk.STATE / "check.json").write_text("[]")
+        (wk.STATE / "sizes.json").write_text(json.dumps({"aerodrome_spot_conflicts": [
+            {"aerodrome": "osm-w21", "name": "RC Flyers Field", "spot": "model-field-test", "spot_status": "Permitted", "aeroway_tags": {"aeroway": "aerodrome"}}]}))
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.report()
+        g = json.loads((wk.STATE / "guard.json").read_text())
+        self.assertEqual((g["auto_deploy"], g["review_needed"]), (True, True))
+        md = next(wk.STATE.glob("*.md")).read_text()
+        self.assertIn("`osm-w21` RC Flyers Field overlaps spot `model-field-test` (Permitted)", md)
+
+
+class MinRectTest(unittest.TestCase):
+    def test_min_rect_contains_every_vertex(self):
+        import random
+        rnd = random.Random(3)
+        for _ in range(300):
+            lat, lon = rnd.uniform(32.5, 42), rnd.uniform(-124, -114)
+            n, th = rnd.randint(4, 40), rnd.uniform(0, 3.2)
+            ring = []
+            for k in range(n):
+                t = 2 * 3.14159 * k / n
+                r = rnd.uniform(200, 1500)
+                ring.append([round(lon + r * bm.math.cos(t + th) / (111320 * bm.math.cos(bm.math.radians(lat))), 5), round(lat + 0.3 * r * bm.math.sin(t) / 111320, 5)])
+            ring.append(ring[0])
+            rect = bm.min_rect(ring)
+            self.assertEqual(len(rect), 5); self.assertEqual(rect[0], rect[-1])
+            for q in ring:
+                self.assertTrue(bm.inside(q, rect), (ring, rect, q))
+
+    def test_over_the_index_cap_advisories_become_rectangles(self):
+        fx = Fixture(budgets=dict(bm.REGIONS["budgets"], index_max_kb=1))
+        x, y = AirportOutlineTest.QUIET
+        (fx.dir / "data" / "raw" / "airports.json.gz").write_bytes(gzip.compress(json.dumps({"elements": [
+            aerodrome(12, "Quiet OSM", x - 0.004, y - 0.03, x + 0.004, y + 0.03)]}).encode(), mtime=0))
+        with self.assertRaises(SystemExit):   # still over a 1 KB cap: the build refuses, but only after trying rectangles
+            fx.build()
+        sizes = json.loads((fx.dir / "data" / "weekly" / "sizes.json").read_text())
+        self.assertEqual(sizes["advisory_outlines"], "rectangle")
+        js = (fx.dir / "app" / "map-data.js").read_text()
+        m = json.loads(js[len("window.MAP = "):js.index(";\n")])
+        e = m["uncontrolled_airports"][0]
+        self.assertEqual(len(e["outer"][0]), 5)
+        for q in [[x - 0.004, y - 0.03], [x + 0.004, y + 0.03]]:
+            self.assertTrue(bm.inside(q, e["outer"][0]))
+
+
+class AirportTileFetchTest(unittest.TestCase):
+    """weekly.py fetch_airport_tiles: 1-degree cells around FAA airport points, cached in git, oldest first within a
+    sub-budget; a failed cell keeps last week's copy; the region file is assembled from every cached cell."""
+    def load(self):
+        spec = importlib.util.spec_from_file_location("weekly_apt", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        wk.RAW, wk.STATE = tmp / "raw", tmp / "weekly"
+        wk.RAW.mkdir(); wk.STATE.mkdir()
+        pts = [(-121.5, 40.5), (-120.01, 39.5), (-118.5, 34.5)]  # the 2nd is 0.01 deg from a cell side: its neighbour too
+        (wk.RAW / "faa.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+            {"type": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": list(p)}} for p in pts]}))
+        wk.sleep = lambda s: None
+        return wk
+
+    def test_cells(self):
+        wk = self.load()
+        self.assertEqual(wk.airport_cells("faa.geojson"), [(34, -119), (39, -121), (39, -120), (40, -122)])
+
+    def query_cell(self, body):
+        q = urllib.parse.parse_qs(body.decode())["data"][0]
+        return re.search(r"\((-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),", q).groups()
+
+    def test_partial_then_complete_and_failed_cell_keeps_copy(self):
+        wk = self.load()
+        raw = {"airports": "osm_x_airports.json.gz", "faa_airports": "faa.geojson"}
+        calls = []
+        def fake_get(url, data=None, timeout=90):
+            s, w = self.query_cell(data); calls.append((s, w, url.split("/")[2]))
+            if (s, w) == ("39", "-120"):
+                return 200, "text/html", b"<html>rate limited</html>"   # not JSON on every mirror: this cell fails
+            return 200, "application/json", json.dumps({"elements": [{"type": "way", "id": int(float(s)) * 1000 - int(float(w)), "tags": {}}]}).encode()
+        wk.get = fake_get
+        blob = wk.fetch_airport_tiles("x", raw, today="2026-12-08")
+        d = wk.FETCH_DETAIL.pop("osm_x_airports.json.gz")
+        self.assertEqual((d["cells"], d["cells_fetched"], d["cells_failed"], d.get("partial")), ("3/4", 3, 1, True))
+        self.assertIn("not JSON: b'<html>rate limited</html>'", d["cell_errors"][0])  # first bytes of the body are logged
+        self.assertEqual(len(json.loads(blob)["elements"]), 3)
+        self.assertEqual(sum(1 for c in calls if c[:2] == ("39", "-120")), 3)          # all three mirrors tried
+        # Next day: fetched cells are fresh (not re-queried); the failed one is retried first and now answers.
+        calls.clear()
+        wk.get = lambda url, data=None, timeout=90: (200, "application/json", json.dumps({"elements": [{"type": "way", "id": 7, "tags": {}}]}).encode())
+        blob = wk.fetch_airport_tiles("x", raw, today="2026-12-09")
+        d = wk.FETCH_DETAIL.pop("osm_x_airports.json.gz")
+        self.assertEqual((d["cells"], d["cells_fetched"], d.get("partial")), ("4/4", 1, None))
+        self.assertEqual(len(json.loads(blob)["elements"]), 4)
+        # A week later a cell fails: its cached copy stays in the assembled file.
+        def boom(url, data=None, timeout=90):
+            raise OSError("502")
+        wk.get = boom
+        before = sorted(p.name for p in (wk.RAW / "osm_airport_tiles" / "x").iterdir())
+        blob = wk.fetch_airport_tiles("x", raw, today="2026-12-16")
+        d = wk.FETCH_DETAIL.pop("osm_x_airports.json.gz")
+        self.assertEqual((d["cells"], d["cells_failed"]), ("4/4", 4)); self.assertEqual(len(json.loads(blob)["elements"]), 4)
+        self.assertEqual(sorted(p.name for p in (wk.RAW / "osm_airport_tiles" / "x").iterdir()), before)
+        manifest = json.loads((wk.RAW / "osm_airport_tiles" / "x" / "manifest.json").read_text())
+        self.assertEqual(manifest["40_-122"], "2026-12-08")      # failed refresh: date not moved
+
+    def test_nothing_cached_is_an_error_and_fetch_reports_partial_without_holding(self):
+        wk = self.load()
+        raw = {"airports": "osm_x_airports.json.gz", "faa_airports": "faa.geojson"}
+        def boom(url, data=None, timeout=90):
+            raise OSError("502")
+        wk.get = boom
+        with self.assertRaises(RuntimeError):
+            wk.fetch_airport_tiles("x", raw, today="2026-12-08")
+        # Through fetch(): the source is optional, so an error doesn't hold; a partial file is "partial", which doesn't either.
+        state = {"n": 0}
+        def some(url, data=None, timeout=90):
+            state["n"] += 1
+            if state["n"] > 1:
+                raise OSError("502")
+            return 200, "application/json", json.dumps({"elements": [{"type": "way", "id": 1, "tags": {}}]}).encode()
+        wk.get = some
+        wk.SOURCES = {}
+        wk.REGIONS = {"active": "x", "prefetch": [], "regions": {"x": {"raw": {"optional": ["osm_x_airports.json.gz"]}}}}
+        wk.region_sources = lambda n=None: {"osm_x_airports.json.gz": lambda: wk.fetch_airport_tiles("x", raw)}
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.fetch(["--no-legacy"])
+        res = json.loads((wk.STATE / "fetch.json").read_text())["osm_x_airports.json.gz"]
+        self.assertEqual((res["status"], res["cells"]), ("partial", "1/4"))
+        (wk.STATE / "check.json").write_text("[]")
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.report()
+        self.assertTrue(json.loads((wk.STATE / "guard.json").read_text())["auto_deploy"])
+        self.assertIn("airport cells 1/4", next(wk.STATE.glob("*.md")).read_text())
 
 
 class MergeResearchNoArgTest(unittest.TestCase):
