@@ -295,7 +295,7 @@ function verdict(st, r, cell, cautions, ctx = {}) {
   return [night || cond ? "v-cond" : "v-yes", `Yes, ${airTxt}.`, cond + "The landowner allows it. Check TFRs on the day." + ev + night];
 }
 const ICON = { yes:"✓", no:"✕", cond:"!", unk:"?" };
-const AUTO_LABEL = { match:"quote still on page", baseline:"first automated check", unchanged:"page unchanged", changed:"page changed, review queued", "missing-quote":"quote not found, review queued", blocked:"site blocks automated checks", error:"check failed" };
+const AUTO_LABEL = { match:"quote still on page", baseline:"first automated check", unchanged:"page unchanged", changed:"page changed, review queued", "missing-quote":"quote not found, review queued", blocked:"site blocks automated checks", error:"check failed", unreadable:"document viewer, text not readable", "page-edited":"page edited since verified, re-check queued" };
 const landIc = st => ({ "Prohibited":"no", "Permitted":"yes", "Permit needed":"cond" }[st] || "unk");
 
 // ---------- time-aware conditions (shared with plan.js) ----------
