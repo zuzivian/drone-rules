@@ -86,3 +86,18 @@ test("S9 a fly-over copy's card subline names the manager's stricter fly-over ru
   assert.match(src, /const fits = s => \(.*\) \+ overBy\(s\.r\);/);
   assert.match(src, /firstSentence\(c\.r\.permit_path\)\.replace\([^\n]*\) \+ overBy\(c\.r\)\)/);
 });
+
+test("S10 the source strip sits between the verdict headline and its explanation, date row first; '1 day ago', not '1 days ago'", () => {
+  const src = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  assert.match(src, /<div class="verdict \$\{vc\}"><b>\$\{vt\}<\/b><dl class="v-src">\$\{src\}<\/dl><span>\$\{vs\}<\/span><\/div>/);
+  assert.match(src, /src = `<dt>CHECKED<\/dt>/, "researched rows: date before source");
+  assert.match(src, /src = `<dt>MAP DATA<\/dt>/, "unresearched rows: dated map data before owner");
+  const def = src.match(/^const daysAgo = (d => .*);$/m);
+  assert.ok(def, "daysAgo helper");
+  const daysAgo = new Function("daysSince", `return ${def[1]}`)(n => n);  // stub: the "date" is already the day count
+  assert.equal(daysAgo(1), "1 day ago"); assert.equal(daysAgo(5), "5 days ago"); assert.equal(daysAgo(0), "today"); assert.equal(daysAgo(-3), "today");
+  // The strip's RE-CHECK tag is not a <span>, so ".verdict > span" stays the one explanation line.
+  assert.match(src, /<i class="tag recheck">RE-CHECK DUE<\/i>/);
+  const css = fs.readFileSync(path.join(ROOT, "app", "app.css"), "utf8");
+  assert.match(css, /@media \(max-height:720px\)/);
+});
