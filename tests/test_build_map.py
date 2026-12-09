@@ -942,6 +942,18 @@ class PageEditedRetrofitTest(unittest.TestCase):
             self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
 
 
+class RetireDuplicatesTest(unittest.TestCase):
+    """Wave 5 C (Sinny 2026-12-09): six unmapped rows (no CPAD keys, no spot) are retired with drops so merge_research.py
+    can't re-append them; none of them mapped land, so no area changes."""
+    def test_retired(self):
+        live = {r["id"] for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        for rid in ("sv-baylands", "scc-parks", "marin-osd", "mountain-view-parks", "san-francisco-city-land",
+                    "livermore-raymond-road-model-aircraft-facility"):
+            self.assertNotIn(rid, live); self.assertTrue(ov[rid]["drop"], rid)
+            self.assertIn("merge_research.py appends ids not in rules.csv", ov[rid]["why"], rid)
+
+
 class FreshnessWave5Test(unittest.TestCase):
     """Freshness wave 5 (2026-12-08; Sinny rulings 2026-12-09, rule 0260261a). Palo Alto, Portola Valley and Santa Rosa:
     code covers drones with a designated-areas or permit exception, so Permit needed. Antioch: 'other flying model', no
