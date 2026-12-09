@@ -21,7 +21,7 @@
  "cautions": 195,
  "coverage": "union",
  "managed_by_inference": {
-  "Prohibited": 840,
+  "Prohibited": 833,
   "Permit needed": 965
  },
  "overflight_from_manager": 55,
@@ -46,8 +46,8 @@
  ],
  "search_entries": 17046,
  "areas_by_status": {
-  "Not verified": 85201,
-  "Prohibited": 32255,
+  "Not verified": 85143,
+  "Prohibited": 32313,
   "Permit needed": 13489,
   "Permitted": 32101
  },

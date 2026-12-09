@@ -553,12 +553,19 @@ def decode_tile(t):
 # city-wide CPAD manager name doesn't make one department's code apply (e.g. SF Park Code on SFPUC watershed).
 _OV = ROOT / "data" / "research" / "overrides.json"
 NO_MANAGER_COPY = json.loads(_OV.read_text()).get("no_manager_copy", {}) if _OV.exists() else {}
+# A reviewer's note for one managing-agency copy ("manager_copy_flags": {owner rule id: {manager rule id: note}}), put first in
+# that copy's flags. An unresearched owner's rule id is its auto- id (e.g. auto-private-landowner), in both keys above.
+MANAGER_COPY_FLAGS = json.loads(_OV.read_text()).get("manager_copy_flags", {}) if _OV.exists() else {}
 # Reviewer sign-offs for a Permitted / Permit-needed spot inside an OSM aerodrome outline that is new (not in the Bay file):
 # {"osm-w123": {"<spot rule id>": {"decision": "draw" | "exclude", "why": ...}}}. Until signed off, that outline is left out
 # (as before outlines were fetched, the FAA reference point still gives the advisory), so a model field mis-tagged as an
 # aerodrome never silently loses its answer.
 AERODROME_SPOT = json.loads(_OV.read_text()).get("aerodrome_spot", {}) if _OV.exists() else {}
 UNITS_ORDER_ONLY = json.loads(_OV.read_text()).get("units_order_only", {}) if _OV.exists() else {}
+# Manager-copy scope rule (the SFPUC lesson): an owner's rule reaches only the land its own scope covers. {owner rule id:
+# {managing agency (CPAD MNG_AGNCY): {"use": rule id, "why": ...}}}: on that owner's land managed by that agency, the build
+# uses "use" as the owner's rule instead (e.g. a city park ordinance that doesn't reach regional-park-district land).
+OWNER_RULE_BY_MANAGER = json.loads(_OV.read_text()).get("owner_rule_by_manager", {}) if _OV.exists() else {}
 REVIEWED_AIRPORTS = "osm_bay_airports.json"  # outlines already in the map before the NorCal/SoCal cells (2026-12-08)
 
 
@@ -605,6 +612,9 @@ def managed_rule(rules, derived, mr, manager, owner, owner_rule=None):
                                         f"Rule of the managing agency ({manager}), applied because it operates this land"),
                   "flags": (f"{owner} owns this land and {manager} manages it (CPAD). " + why + (
                       f"{manager}'s rule applies here. " if owner_rule else "") + (mr.get("flags") or "")).strip()})
+        note = MANAGER_COPY_FLAGS.get(owner_rule or "auto-" + slug(owner), {}).get(mr["id"])
+        if note:
+            d["flags"] = f"{note} {d['flags']}".strip()
         if owner_rule:
             d["owner_rule"] = owner_rule
             if own_st in ("Permit needed", "Permitted"):
@@ -791,6 +801,15 @@ def main(argv=None):
     rows = list(csv.DictReader(open(ROOT / "data" / "rules.csv", newline="")))
     check_rule_rows(rows)
     rules = {r["id"]: r for r in rows}
+    for key, table in (("no_manager_copy", NO_MANAGER_COPY), ("manager_copy_flags", MANAGER_COPY_FLAGS)):
+        for orid, by_mr in table.items():
+            for mrid in by_mr:
+                if mrid not in rules or not (orid in rules or orid.startswith("auto-")):
+                    raise SystemExit(f"overrides.json {key}: unknown rule {orid} or {mrid}")
+    for orid, by_mgr in OWNER_RULE_BY_MANAGER.items():
+        for mg, spec in by_mgr.items():
+            if orid not in rules or spec["use"] not in rules:
+                raise SystemExit(f"overrides.json owner_rule_by_manager: unknown rule {orid} or {spec['use']}")
     # Units whose own page is silent: the verdict strip says the ban rests on the cited order (overrides.json units_order_only).
     for rid, spec in UNITS_ORDER_ONLY.items():
         r = rules.get(rid)
@@ -883,11 +902,15 @@ def main(argv=None):
             rid = nlcs_rule(nlcs_areas, by_unit, ag, outer)
             nlcs_holdings += bool(rid)
         rid = rid or agency_rule(by_agency.get(ag, []), county)
+        alt = OWNER_RULE_BY_MANAGER.get(rid, {}).get((p.get("MNG_AGNCY") or "").strip()) if rid else None
+        if alt:
+            rid = alt["use"]
         if not rid:
             # Owner not researched: if another agency manages this land (CPAD MNG_AGNCY) and that agency's rule here says
             # Prohibited or Permit needed, apply it, labeled as the managing agency's rule. Never a Permitted / "yes".
             mgr = (p.get("MNG_AGNCY") or "").strip()
             mrid = (by_unit.get((mgr, unit)) or agency_rule(by_agency.get(mgr, []), county)) if mgr and mgr != ag else None
+            mrid = manager_rule_for("auto-" + slug(ag), mrid)
             if mrid and rules[mrid].get("takeoff_landing") in MANAGER_OK and rules[mrid].get("source_url"):
                 rid = managed_rule(rules, derived, rules[mrid], mgr, ag)
         elif rules[rid].get("takeoff_landing") in ("Not verified", "Permit needed", "Permitted") and rules[rid].get("spot") != "yes":
