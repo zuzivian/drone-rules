@@ -1,5 +1,5 @@
 {
- "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land. \"aerodrome_spot\" (read by scripts/build_map.py): {OSM aerodrome area id: {spot rule id: {\"decision\": \"draw\" | \"exclude\", \"why\": ...}}} signs off a new OSM airport outline (not in osm_bay_airports.json) that overlaps a Permitted or Permit-needed spot; until then the outline is left out and the weekly report lists it.",
+ "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land. \"aerodrome_spot\" (read by scripts/build_map.py): {OSM aerodrome area id: {spot rule id: {\"decision\": \"draw\" | \"exclude\", \"why\": ...}}} signs off a new OSM airport outline (not in osm_bay_airports.json) that overlaps a Permitted or Permit-needed spot; until then the outline is left out and the weekly report lists it. \"units_order_only\" (read by scripts/build_map.py): {rule id: {\"units\": [exact CPAD unit names], \"why\": ...}} marks units of a Prohibited rule whose own page is silent, so the verdict strip notes that the ban rests on the cited order only; it never changes a verdict.",
  "rows": {
   "sp-santa-cruz-district-v3": {
    "drop": true,
@@ -1104,5 +1104,17 @@
    "sf-ggp-v2": "Sinny ruling 2026-12-07: SF Park Code §3.09 governs Rec & Park property. CPAD's manager here is the whole 'San Francisco, City and County of', not Rec & Park, and SFPUC watershed is its own regime, largely closed to the public; a Rec & Park permit path would send people to the wrong agency. SFPUC land keeps its own Not verified answer."
   }
  },
- "aerodrome_spot": {}
+ "aerodrome_spot": {},
+ "units_order_only": {
+  "sp-santa-cruz-district-v4": {
+   "units": [
+    "Lighthouse Field State Beach",
+    "Twin Lakes State Beach",
+    "The Forest of Nisene Marks State Park",
+    "Rancho San Andrés Castro Adobe",
+    "Santa Cruz Mission State Historic Park"
+   ],
+   "why": "Freshness 3c (2026-12-08): these 5 unit pages state no drone rule; their ban rests on the district order (Sinny ruling: silence never reads as allowed; the note is evidence, not a softer answer)."
+  }
+ }
 }
