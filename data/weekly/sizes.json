@@ -21,10 +21,10 @@
  "cautions": 195,
  "coverage": "union",
  "managed_by_inference": {
-  "Prohibited": 832,
+  "Prohibited": 820,
   "Permit needed": 964
  },
- "overflight_from_manager": 55,
+ "overflight_from_manager": 67,
  "tiles": 1342,
  "tiles_total_kb": 64918,
  "tile_max_kb": 615,
@@ -46,8 +46,8 @@
  ],
  "search_entries": 17046,
  "areas_by_status": {
-  "Not verified": 85490,
-  "Prohibited": 32126,
+  "Not verified": 85428,
+  "Prohibited": 32188,
   "Permit needed": 13329,
   "Permitted": 32101
  },
@@ -77,6 +77,6 @@
  },
  "cpad_acres": 50092894,
  "acres_with_researched_rule_pct": 97.5,
- "acres_with_definite_cited_rule_pct": 64.2,
- "agencies_with_researched_rule": 323
+ "acres_with_definite_cited_rule_pct": 64.3,
+ "agencies_with_researched_rule": 322
 }

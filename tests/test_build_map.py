@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 52)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + la-verne (wave 3) + santa-cruz-v3 (wave 3b)
+        self.assertEqual(n, 53)  # 52 retired ids (2 GGNRA never merged) + la-verne (wave 3) + santa-cruz-v3 (3b) + fremont-parks (4/4b)
 
 
 class WeeklyPacificDateTest(unittest.TestCase):
@@ -1287,7 +1287,7 @@ class FreshnessWave3Test(unittest.TestCase):
         self.assertEqual(len(checks), 23)
         for c in checks:
             if c["result"] == "unchanged" and c["id"] in rows:
-                self.assertEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])
+                self.assertGreaterEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])  # a later wave may re-verify it
             if c["result"] == "blocked":
                 self.assertTrue(rows[c["id"]]["flags"].startswith("Blocked twice"), c["id"])
                 self.assertIn("re-check spring 2027", rows[c["id"]]["flags"])
@@ -1371,7 +1371,7 @@ class FreshnessWave2Test(unittest.TestCase):
         self.assertNotIn("sccmas-coyote-creek", rows); self.assertIn("scc-parks-coyote-creek-model-airfield-v2", rows)
         for rid, c in checks.items():
             if c["result"] == "unchanged" and rid != "sccmas-coyote-creek":
-                self.assertEqual(rows[rid]["verified_on"], c["checked_on"], rid)
+                self.assertGreaterEqual(rows[rid]["verified_on"], c["checked_on"], rid)  # a later wave may re-verify it
             if c["result"] in ("changed", "gone") and rid not in ("sp-bothe-napa-valley", "sp-jack-london", "sp-candlestick-point"):
                 self.assertNotIn(rid, rows); self.assertIn(c["replacement_id"], rows)
                 old_map = (rows[c["replacement_id"]]["agency_match"], rows[c["replacement_id"]]["scope"])
