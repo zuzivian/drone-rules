@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 52)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + la-verne (wave 3) + santa-cruz-v3 (wave 3b)
+        self.assertGreaterEqual(n, 52)  # 52 from #65, plus every later retirement (each must still name a live successor)
 
 
 class WeeklyPacificDateTest(unittest.TestCase):
@@ -940,6 +940,25 @@ class PageEditedRetrofitTest(unittest.TestCase):
         spec.loader.exec_module(wk)
         for i in self.EDITED:  # no extension: freshness counts from verified_on
             self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
+
+
+class OwnerRuleByManagerTest(unittest.TestCase):
+    """overrides.json owner_rule_by_manager: on an owner's land that a given agency manages, the build uses another rule as
+    the owner's (the manager-copy scope rule). A spec naming a rule that doesn't exist must fail the build. The live swap
+    (Fremont land EBRPD manages) is checked in FreshnessWave4Test."""
+    def test_unknown_rule_fails_the_build(self):
+        own = {"id": "own-test", "landowner": "Test County Parks", "agency_match": "Test County Parks", "unit_name": "Test County parks",
+               "takeoff_landing": "Prohibited", "overflight": "Not verified", "source_url": "https://example.gov/own", "verified_on": "2026-12-04",
+               "confidence": "high", "section_cite": "Test Code § 1"}
+        nv = {"id": "own-test-nv", "landowner": "Test County Parks", "agency_match": "", "unit_name": "Test County parks (district-managed)",
+              "takeoff_landing": "Not verified", "overflight": "Not verified", "confidence": "low"}
+        saved = bm.OWNER_RULE_BY_MANAGER
+        try:
+            bm.OWNER_RULE_BY_MANAGER = {"own-test": {"x": {"use": "missing-rule", "why": "test"}}}
+            with self.assertRaises(SystemExit):
+                Fixture(extra_rows=[own, nv]).build()
+        finally:
+            bm.OWNER_RULE_BY_MANAGER = saved
 
 
 class AboutStatsTest(unittest.TestCase):
@@ -1287,7 +1306,7 @@ class FreshnessWave3Test(unittest.TestCase):
         self.assertEqual(len(checks), 23)
         for c in checks:
             if c["result"] == "unchanged" and c["id"] in rows:
-                self.assertEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])
+                self.assertGreaterEqual(rows[c["id"]]["verified_on"], c["checked_on"], c["id"])  # a later wave may re-verify it
             if c["result"] == "blocked":
                 self.assertTrue(rows[c["id"]]["flags"].startswith("Blocked twice"), c["id"])
                 self.assertIn("re-check spring 2027", rows[c["id"]]["flags"])
@@ -1339,6 +1358,48 @@ class FreshnessWave3cTest(unittest.TestCase):
             self.assertIn(u, units); self.assertIn(u, v4["flags"])
         o = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]["sp-santa-cruz-district-v4"]["set"]
         self.assertTrue(v4["flags"].startswith(o["flags_prefix"]))   # same result from the JSONL path
+
+
+class FreshnessWave4Test(unittest.TestCase):
+    """Freshness waves 4/4b (2026-12-08; Sinny rulings 2026-12-09). Fremont: FMC 12.20.060(y) ban, Prohibited (high),
+    verified in full by 4c (only exception: emergency landing); on Fremont land EBRPD manages the owner's rule stays v1
+    (owner_rule_by_manager), so those 12 areas are unchanged. Shoreline: the city page names drones verbatim (rule 9fb47a20),
+    Prohibited (medium) on mountain-view-shoreline-v2 with the exact CPAD unit name; mv-shoreline (unmapped) retired.
+    FAA safety guidance is never a land rule: Contra Costa and Livermore stay Not verified with a flag."""
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        for gone in ("mountain-view-shoreline", "mv-shoreline"):
+            self.assertNotIn(gone, rows)
+        f = rows["fremont-parks-v2"]
+        self.assertEqual((f["takeoff_landing"], f["confidence"], f["agency_match"], f["unit_match"], f["scope"]),
+                         ("Prohibited", "high", "Fremont, City of", "", ""))
+        self.assertTrue(f["quote"].startswith("(y) Launch, land, or operate a drone within any park or recreation area. This subsection "
+                                              "shall not apply to an emergency landing"))
+        self.assertTrue(f["flags"].startswith("Verified in full 2026-12-08 (freshness 4c); only exception is emergency landing"))
+        # fremont-parks (v1, Not verified) is kept only as the owner's rule on Fremont land EBRPD manages: it claims no land itself.
+        self.assertEqual((rows["fremont-parks"]["takeoff_landing"], rows["fremont-parks"]["agency_match"]), ("Not verified", ""))
+        o = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["owner_rule_by_manager"]
+        self.assertEqual(o["fremont-parks-v2"]["East Bay Regional Park District"]["use"], "fremont-parks")
+        line = next(l for l in (REPO / "app" / "map-data.js").read_text().splitlines() if l.startswith("window.MAP = "))
+        mrules = json.loads(line[len("window.MAP = "):].rstrip().rstrip(";"))["rules"]
+        self.assertIn("mgr-ebrpd-tilden-fremont-city-of-nv", mrules)  # the 12 EBRPD-managed Fremont areas, unchanged from main
+        self.assertFalse([k for k, r in mrules.items() if r.get("derived_from") == "fremont-parks-v2"])
+        m = rows["mountain-view-shoreline-v2"]
+        self.assertEqual((m["takeoff_landing"], m["confidence"], m["agency_match"], m["unit_match"]),
+                         ("Prohibited", "medium", "Mountain View, City of", "Shoreline at Mountain View Park"))
+        self.assertTrue(m["quote"].startswith("Prohibited: Drones"))
+        self.assertTrue(m["flags"].startswith("Council action pending, recheck after 8 Dec."))
+        self.assertIn("38.9(d)", m["section_cite"])
+        for i in ("contra-costa-county", "livermore-city-parks"):
+            self.assertEqual((rows[i]["takeoff_landing"], rows[i]["quote"], rows[i]["verified_on"]), ("Not verified", "", "2026-12-08"))
+            self.assertTrue(rows[i]["flags"].startswith("2026-12-08: the agency's drone page states FAA recreational guidelines only"))
+        for i in ("pao-airport", "usace-general", "solano-county-parks"):
+            self.assertEqual(rows[i]["verified_on"], "2026-12-08")
+        # The unreadable and "gone" rows of wave 4 keep their answers.
+        c4 = [json.loads(l) for l in open(REPO / "research" / "freshness_4_checks.jsonl") if l.strip()]
+        for c in c4:
+            if c["result"] in ("unreadable", "gone") and c["id"] in rows:
+                self.assertNotEqual(rows[c["id"]]["takeoff_landing"], "Permitted", c["id"])
 
 
 class FreshnessWave1Test(unittest.TestCase):
@@ -1393,7 +1454,7 @@ class FreshnessWave2Test(unittest.TestCase):
         self.assertNotIn("sccmas-coyote-creek", rows); self.assertIn("scc-parks-coyote-creek-model-airfield-v2", rows)
         for rid, c in checks.items():
             if c["result"] == "unchanged" and rid != "sccmas-coyote-creek":
-                self.assertEqual(rows[rid]["verified_on"], c["checked_on"], rid)
+                self.assertGreaterEqual(rows[rid]["verified_on"], c["checked_on"], rid)  # a later wave may re-verify it
             if c["result"] in ("changed", "gone") and rid not in ("sp-bothe-napa-valley", "sp-jack-london", "sp-candlestick-point"):
                 self.assertNotIn(rid, rows); self.assertIn(c["replacement_id"], rows)
                 old_map = (rows[c["replacement_id"]]["agency_match"], rows[c["replacement_id"]]["scope"])

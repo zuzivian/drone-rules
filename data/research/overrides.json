@@ -1,6 +1,20 @@
 {
- "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land. \"aerodrome_spot\" (read by scripts/build_map.py): {OSM aerodrome area id: {spot rule id: {\"decision\": \"draw\" | \"exclude\", \"why\": ...}}} signs off a new OSM airport outline (not in osm_bay_airports.json) that overlaps a Permitted or Permit-needed spot; until then the outline is left out and the weekly report lists it. \"units_order_only\" (read by scripts/build_map.py): {rule id: {\"units\": [exact CPAD unit names], \"why\": ...}} marks units of a Prohibited rule whose own page is silent, so the verdict strip notes that the ban rests on the cited order only; it never changes a verdict.",
+ "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land. \"aerodrome_spot\" (read by scripts/build_map.py): {OSM aerodrome area id: {spot rule id: {\"decision\": \"draw\" | \"exclude\", \"why\": ...}}} signs off a new OSM airport outline (not in osm_bay_airports.json) that overlaps a Permitted or Permit-needed spot; until then the outline is left out and the weekly report lists it. \"units_order_only\" (read by scripts/build_map.py): {rule id: {\"units\": [exact CPAD unit names], \"why\": ...}} marks units of a Prohibited rule whose own page is silent, so the verdict strip notes that the ban rests on the cited order only; it never changes a verdict. \"owner_rule_by_manager\" (read by scripts/build_map.py): {owner rule id: {CPAD MNG_AGNCY: {\"use\": rule id, \"why\": ...}}} swaps the owner's rule on land that agency manages, where the owner's own rule's scope does not reach it.",
  "rows": {
+  "mountain-view-shoreline": {
+   "drop": true,
+   "why": "superseded by mountain-view-shoreline-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "mv-shoreline": {
+   "drop": true,
+   "why": "superseded by mountain-view-shoreline-v2 (prototype seed row with no CPAD keys; it mapped no land) (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "fremont-parks": {
+   "set": {
+    "agency_match": ""
+   },
+   "why": "kept, not retired: the owner's rule only for EBRPD-managed Fremont land (owner_rule_by_manager); agency_match blank so it never claims land itself"
+  },
   "sp-santa-cruz-district-v3": {
    "drop": true,
    "why": "superseded by sp-santa-cruz-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
@@ -1115,6 +1129,14 @@
     "Santa Cruz Mission State Historic Park"
    ],
    "why": "Freshness 3c (2026-12-08): these 5 unit pages state no drone rule; their ban rests on the district order (Sinny ruling: silence never reads as allowed; the note is evidence, not a softer answer)."
+  }
+ },
+ "owner_rule_by_manager": {
+  "fremont-parks-v2": {
+   "East Bay Regional Park District": {
+    "use": "fremont-parks",
+    "why": "Sinny 2026-12-09 (manager-copy scope rule): FMC 12.20.060(y) covers city parks; Fremont-owned land EBRPD manages (Ardenwood Historic Farm, Quarry Lakes, Mission Peak) keeps EBRPD's rule exactly as before."
+   }
   }
  }
 }
