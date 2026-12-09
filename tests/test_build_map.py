@@ -1024,6 +1024,26 @@ class OwnerRuleByManagerTest(unittest.TestCase):
                 setattr(bm, attr, saved)
 
 
+class OverpassMirrorsTest(unittest.TestCase):
+    """osm_paloalto.json goes through overpass_one: a 502 or a non-JSON body from one mirror falls through to the next,
+    instead of erroring the source (which holds the weekly deploy, as on 2026-12-08)."""
+    def test_falls_through_to_next_mirror(self):
+        spec = importlib.util.spec_from_file_location("weekly_ovp", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec); spec.loader.exec_module(wk)
+        calls = []
+        def fake_get(url, data=None, timeout=90):
+            calls.append(url.split("/")[2])
+            if len(calls) == 1:
+                raise RuntimeError("HTTP Error 502: Bad Gateway")
+            if len(calls) == 2:
+                return 200, "text/html", b"<html>rate limited</html>"
+            return 200, "application/json", b'{"osm3s":{"x":1},"elements":[{"type":"way","id":1}]}'
+        wk.get, wk.sleep = fake_get, lambda sec: None
+        blob = wk.SOURCES["osm_paloalto.json"]()
+        self.assertEqual(json.loads(blob)["elements"], [{"type": "way", "id": 1}])
+        self.assertEqual(calls, [u.split("/")[2] for u in wk.OVERPASS_MIRRORS])
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()

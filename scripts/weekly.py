@@ -326,7 +326,8 @@ OVERPASS_MAIN = """[out:json][timeout:90];
 out geom;"""
 
 SOURCES = {
-    "osm_paloalto.json": lambda: get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": OVERPASS_MAIN}).encode(), 180)[2],
+    # Through the mirror rotation (overpass_one): a single overpass-api.de 502 held the 2026-12-08 deploy.
+    "osm_paloalto.json": lambda: json.dumps(overpass_one(urllib.parse.urlencode({"data": OVERPASS_MAIN}).encode()), separators=(",", ":")).encode(),
     "cpad_holdings.geojson": lambda: arcgis("https://gis.cnra.ca.gov/arcgis/rest/services/Boundaries/CPAD_AgencyLevel/MapServer/0", BBOX,
                                             "HOLDING_ID,UNIT_ID,UNIT_NAME,AGNCY_NAME,AGNCY_LEV,MNG_AGNCY,ACCESS_TYP,SITE_NAME,PARK_URL,CITY,COUNTY,ACRES"),
     "stanford_lands.geojson": lambda: get("https://services2.arcgis.com/tcv2cMrq63AgvbHF/arcgis/rest/services/Stanford_Data_Layers/FeatureServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=geojson")[2],
