@@ -942,6 +942,35 @@ class PageEditedRetrofitTest(unittest.TestCase):
             self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
 
 
+class FreshnessWave5Test(unittest.TestCase):
+    """Freshness wave 5 (2026-12-08; Sinny rulings 2026-12-09, rule 0260261a). Palo Alto, Portola Valley and Santa Rosa:
+    code covers drones with a designated-areas or permit exception, so Permit needed. Antioch: 'other flying model', no
+    exception, so Prohibited. Redwood City, Napa and Los Altos Hills (town-wide) stay Not verified with the code in flags."""
+    def test_rulings(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        main_keys = {"pa-city-parks": "Palo Alto, City of", "pv-parks": "Portola Valley, Town of | Portola Valley, City of",
+                     "antioch-parks": "Antioch, City of", "city-santa-rosa-parks": "Santa Rosa, City of"}
+        want = {"pa-city-parks": "Permit needed", "pv-parks": "Permit needed", "antioch-parks": "Prohibited",
+                "city-santa-rosa-parks": "Permit needed"}
+        for old, st in want.items():
+            self.assertNotIn(old, rows); self.assertTrue(ov[old]["drop"], old)
+            r = rows[old + "-v2"]
+            self.assertEqual((r["takeoff_landing"], r["confidence"], r["verified_on"]), (st, "medium", "2026-12-08"), old)
+            self.assertEqual((r["agency_match"], r["unit_match"], r["scope"]), (main_keys[old], "", ""), old)  # CPAD keys verbatim
+            self.assertTrue(r["flags"].startswith("REPLACES " + old), old)
+        self.assertEqual(rows["antioch-parks-v2"]["quote"], "No person shall operate any motor-driven airplane, rocket or other flying model in a park.")
+        self.assertIn('"Motorized models, including aerial systems (13-24.034)"', rows["city-santa-rosa-parks-v2"]["quote"])
+        self.assertIn("13-24.034", rows["city-santa-rosa-parks-v2"]["section_cite"])
+        self.assertIn("Policy text not located", rows["pv-parks-v2"]["flags"])
+        for rid, needle in (("redwood-city-parks", "powered model airplanes"), ("city-napa-parks", "No person shall fly motorized model airplanes"),
+                            ("lah-parks", "Purissima Park Riding Arena")):
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["verified_on"]), ("Not verified", "2026-12-08"), rid)
+            self.assertTrue(r["flags"].startswith("Freshness 5 (2026-12-08), Sinny ruling 2026-12-09: Not verified"), rid)
+            self.assertIn(needle, r["flags"], rid)
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
