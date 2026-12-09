@@ -438,6 +438,8 @@ let lastCelebrated = "";
 // The brand drone (header mark), perched on the card corner; it lifts off only on a verified yes.
 const DRONE = `<svg viewBox="0 0 40 20" aria-hidden="true"><path d="M8 6h8m8 0h8M12 6v3m16-3v3M14 9h12l-2 5h-8z"/><circle cx="20" cy="11.5" r="1.4"/></svg>`;
 // "today", "1 day ago", "12 days ago" (never "1 days ago"); a future date reads as today.
+// A Prohibited rule whose cited order covers units with silent pages (freshness 3c): note it in the strip, verdict unchanged.
+const orderOnly = (r, top) => !!(r && top && r.units_order_only && r.units_order_only.split(" | ").includes(top.name));
 const daysAgo = d => { const n = Math.max(0, daysSince(d)); return n === 0 ? "today" : `${n} day${n === 1 ? "" : "s"} ago`; };
 function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebrate, replay }) {
   const k = vc.slice(2), researched = r && top && !r.auto && r.verified_on;
@@ -449,7 +451,7 @@ function signCard({ vc, vt, vs, st, r, top, cell, permission, placeHtml, celebra
     const age = daysSince(lastChecked(r));
     const cite = r.source_url ? `<a target="_blank" rel="noopener" href="${esc(r.source_url)}">${esc(r.section_cite || r.source_url)} ↗</a>` : esc(r.section_cite || "[no source yet]");
     src = `<dt>CHECKED</dt><dd>${esc(fmtDay(r.verified_on))} · ${daysAgo(r.verified_on)}${r.auto_status === "match" && r.auto_checked_on ? ` · page unchanged ${esc(fmtDay(r.auto_checked_on))}` : ""}${age > STALE_DAYS ? ` <i class="tag recheck">RE-CHECK DUE</i>` : ""}</dd>
-      <dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}${st === "Not verified" ? "NO VERIFIED RULE ON FILE · " : ""}SOURCE</dt><dd class="cite">${cite}</dd>`;
+      <dt>${permission ? "PERMISSION STATED BY YOU, NOT VERIFIED · " : ""}${st === "Not verified" ? "NO VERIFIED RULE ON FILE · " : ""}SOURCE</dt><dd class="cite">${cite}</dd>${orderOnly(r, top) ? `<dd class="oo">Ban rests on the district order (unit page silent)</dd>` : ""}`;
   } else {
     const owner = top ? (top.owner || (r && r.landowner) || "unknown") : "unknown";
     src = `<dt>MAP DATA</dt><dd>Boundaries CPAD ${esc(MAP.meta.cpad || "")} · FAA grid ${esc([].concat(MAP.meta.faa_effective || [])[0] || "")}</dd>
