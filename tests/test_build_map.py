@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 52)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + la-verne (wave 3) + santa-cruz-v3 (wave 3b)
+        self.assertGreaterEqual(n, 52)  # 52 from #65, plus every later retirement (each must still name a live successor)
 
 
 class WeeklyPacificDateTest(unittest.TestCase):
