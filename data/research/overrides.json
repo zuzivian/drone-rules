@@ -1,6 +1,14 @@
 {
  "_doc": "Reviewer corrections applied by scripts/merge_research.py, so research JSONL files stay verbatim. Per row id: null or {\"drop\": true, \"why\": ...} skips the row; \"drop_units\" removes units another row already covers; \"rename_units\" maps a research name to the exact CPAD UNIT_NAME; \"set\" overrides fields. Checked against data/raw/cpad_norcal.geojson.gz (CPAD 2026a, fetched 2026-12-04). \"no_manager_copy\" (read by scripts/build_map.py): {owner rule id: {manager rule id: why}} stops a managing-agency copy (takeoff or fly-over) where the manager rule's own scope doesn't cover that owner's land. \"aerodrome_spot\" (read by scripts/build_map.py): {OSM aerodrome area id: {spot rule id: {\"decision\": \"draw\" | \"exclude\", \"why\": ...}}} signs off a new OSM airport outline (not in osm_bay_airports.json) that overlaps a Permitted or Permit-needed spot; until then the outline is left out and the weekly report lists it. \"units_order_only\" (read by scripts/build_map.py): {rule id: {\"units\": [exact CPAD unit names], \"why\": ...}} marks units of a Prohibited rule whose own page is silent, so the verdict strip notes that the ban rests on the cited order only; it never changes a verdict.",
  "rows": {
+  "pa-city-parks": {
+   "drop": true,
+   "why": "superseded by pa-city-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
+  "pv-parks": {
+   "drop": true,
+   "why": "superseded by pv-parks-v2 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
+  },
   "sp-santa-cruz-district-v3": {
    "drop": true,
    "why": "superseded by sp-santa-cruz-district-v4 (merge_research.py appends ids not in rules.csv, so a retired id needs a drop to stay retired)"
