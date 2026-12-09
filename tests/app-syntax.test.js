@@ -101,3 +101,28 @@ test("S10 the source strip sits between the verdict headline and its explanation
   const css = fs.readFileSync(path.join(ROOT, "app", "app.css"), "utf8");
   assert.match(css, /@media \(max-height:720px\)/);
 });
+
+test("S11 'Ban rests on the district order (unit page silent)' shows for exactly the 5 silent Santa Cruz units, never the other 9", () => {
+  const src = fs.readFileSync(path.join(ROOT, "app", "app.js"), "utf8");
+  const def = src.match(/^const orderOnly = (\(r, top\) => .*);$/m);
+  assert.ok(def, "orderOnly helper");
+  const orderOnly = new Function(`return ${def[1]}`)();
+  const vm = require("vm"), ctx = { window:{} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "app", "map-data.js"), "utf8"), ctx);
+  const r = ctx.window.MAP.rules["sp-santa-cruz-district-v4"];
+  assert.ok(r, "v4 in the index");
+  assert.equal(r.takeoff_landing, "Prohibited");
+  // The index drops unit_match; the 14 units are Henry Cowell (v4's own page) plus the 13 that freshness 3c checked.
+  const checked = fs.readFileSync(path.join(ROOT, "research", "freshness_3c_checks.jsonl"), "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l).unit);
+  const units = ["Henry Cowell Redwoods State Park", ...checked];
+  assert.equal(new Set(units).size, 14);
+  const silent = ["Lighthouse Field State Beach", "Twin Lakes State Beach", "The Forest of Nisene Marks State Park",
+                  "Rancho San Andr\u00e9s Castro Adobe", "Santa Cruz Mission State Historic Park"];
+  for (const u of units) assert.equal(orderOnly(r, { name:u }), silent.includes(u), u);
+  assert.equal(units.filter(u => orderOnly(r, { name:u })).length, 5);
+  assert.equal(orderOnly(r, null), false); assert.equal(orderOnly(undefined, { name:silent[0] }), false);
+  // Only rules that carry the list ever show it.
+  assert.deepEqual(Object.entries(ctx.window.MAP.rules).filter(([, x]) => x.units_order_only).map(([k]) => k), ["sp-santa-cruz-district-v4"]);
+  // The note sits in the researched strip after the source; the verdict word and class come from the caller, untouched.
+  assert.match(src, /<dd class="cite">\$\{cite\}<\/dd>\$\{orderOnly\(r, top\) \? `<dd class="oo">Ban rests on the district order \(unit page silent\)<\/dd>` : ""\}/);
+});
