@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 52)  # 52 retired ids (2 GGNRA ones never merged, their why says so) + la-verne (wave 3) + santa-cruz-v3 (wave 3b)
+        self.assertGreaterEqual(n, 52)  # 52 from #65, plus every later retirement (each must still name a live successor)
 
 
 class WeeklyPacificDateTest(unittest.TestCase):
@@ -940,6 +940,18 @@ class PageEditedRetrofitTest(unittest.TestCase):
         spec.loader.exec_module(wk)
         for i in self.EDITED:  # no extension: freshness counts from verified_on
             self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
+
+
+class RetireDuplicatesTest(unittest.TestCase):
+    """Wave 5 C (Sinny 2026-12-09): six unmapped rows (no CPAD keys, no spot) are retired with drops so merge_research.py
+    can't re-append them; none of them mapped land, so no area changes."""
+    def test_retired(self):
+        live = {r["id"] for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        for rid in ("sv-baylands", "scc-parks", "marin-osd", "mountain-view-parks", "san-francisco-city-land",
+                    "livermore-raymond-road-model-aircraft-facility"):
+            self.assertNotIn(rid, live); self.assertTrue(ov[rid]["drop"], rid)
+            self.assertIn("merge_research.py appends ids not in rules.csv", ov[rid]["why"], rid)
 
 
 class AboutStatsTest(unittest.TestCase):
