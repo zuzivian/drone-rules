@@ -1044,6 +1044,31 @@ class OverpassMirrorsTest(unittest.TestCase):
         self.assertEqual(calls, [u.split("/")[2] for u in wk.OVERPASS_MIRRORS])
 
 
+class FreshnessWave5rTest(unittest.TestCase):
+    """Freshness wave 5r (2026-12-09; Sinny rulings 2026-12-09). Olompali: Bay Area District statement on a park page,
+    Prohibited (medium). Atherton: Holbrook-Palmer keeps Prohibited, now quoting the adopted Ord. 623; the town-wide row
+    stays Not verified. BLM: 43 CFR 8341.1(a) doesn't name drones, so no change. Cloudflare-blocked rows unchanged."""
+    def test_rulings(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        self.assertNotIn("sp-olompali", rows); self.assertTrue(ov["sp-olompali"]["drop"])
+        o = rows["sp-olompali-v2"]
+        self.assertEqual((o["takeoff_landing"], o["confidence"], o["agency_match"], o["unit_match"], o["scope"]),
+                         ("Prohibited", "medium", "California Department of Parks and Recreation", "Olompali State Historic Park", ""))
+        self.assertIn("order PDF not read; quote is the District's statement on a park page", o["flags"])
+        h = rows["atherton-holbrook"]
+        self.assertEqual((h["takeoff_landing"], h["unit_match"], h["verified_on"]), ("Prohibited", "Holbrook-Palmer Recreation Park", "2026-12-09"))
+        self.assertIn("No person shall operate any Model UAS in Holbrook-Palmer Park.", h["quote"])
+        self.assertTrue(h["flags"].startswith("commercial (civil) UAS: Town permit."))
+        self.assertNotIn("atherton-holbrook-palmer", rows)
+        for rid in ("atherton-parks", "blm-general", "city-benicia-parks", "city-san-rafael-parks", "marin-county-parks",
+                    "el-cerrito-parks", "sp-pacheco"):
+            self.assertEqual(rows[rid]["takeoff_landing"], "Not verified", rid)
+            self.assertIn("Freshness 5r (2026-12-09)", rows[rid]["flags"], rid)
+        self.assertIn("Bears Ears", rows["blm-general"]["flags"])
+        self.assertEqual(rows["city-benicia-parks"]["verified_on"], "2026-12-09")
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
