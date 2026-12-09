@@ -21,17 +21,17 @@
  "cautions": 195,
  "coverage": "union",
  "managed_by_inference": {
-  "Prohibited": 820,
+  "Prohibited": 832,
   "Permit needed": 964
  },
- "overflight_from_manager": 67,
+ "overflight_from_manager": 55,
  "tiles": 1342,
  "tiles_total_kb": 64918,
  "tile_max_kb": 615,
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 817,
+ "index_kb": 818,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -78,5 +78,5 @@
  "cpad_acres": 50092894,
  "acres_with_researched_rule_pct": 97.5,
  "acres_with_definite_cited_rule_pct": 64.3,
- "agencies_with_researched_rule": 322
+ "agencies_with_researched_rule": 323
 }

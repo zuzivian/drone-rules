@@ -558,6 +558,11 @@ NO_MANAGER_COPY = json.loads(_OV.read_text()).get("no_manager_copy", {}) if _OV.
 # (as before outlines were fetched, the FAA reference point still gives the advisory), so a model field mis-tagged as an
 # aerodrome never silently loses its answer.
 AERODROME_SPOT = json.loads(_OV.read_text()).get("aerodrome_spot", {}) if _OV.exists() else {}
+UNITS_ORDER_ONLY = json.loads(_OV.read_text()).get("units_order_only", {}) if _OV.exists() else {}
+# Manager-copy scope rule (the SFPUC lesson): an owner's rule reaches only the land its own scope covers. {owner rule id:
+# {managing agency (CPAD MNG_AGNCY): {"use": rule id, "why": ...}}}: on that owner's land managed by that agency, the build
+# uses "use" as the owner's rule instead (e.g. a city park ordinance that doesn't reach regional-park-district land).
+OWNER_RULE_BY_MANAGER = json.loads(_OV.read_text()).get("owner_rule_by_manager", {}) if _OV.exists() else {}
 REVIEWED_AIRPORTS = "osm_bay_airports.json"  # outlines already in the map before the NorCal/SoCal cells (2026-12-08)
 
 
@@ -790,6 +795,22 @@ def main(argv=None):
     rows = list(csv.DictReader(open(ROOT / "data" / "rules.csv", newline="")))
     check_rule_rows(rows)
     rules = {r["id"]: r for r in rows}
+    for orid, by_mgr in OWNER_RULE_BY_MANAGER.items():
+        for mg, spec in by_mgr.items():
+            if orid not in rules or spec["use"] not in rules:
+                raise SystemExit(f"overrides.json owner_rule_by_manager: unknown rule {orid} or {spec['use']}")
+    # Units whose own page is silent: the verdict strip says the ban rests on the cited order (overrides.json units_order_only).
+    for rid, spec in UNITS_ORDER_ONLY.items():
+        r = rules.get(rid)
+        if r is None:
+            raise SystemExit(f"overrides.json units_order_only: unknown rule {rid}")
+        if r["takeoff_landing"] != "Prohibited":
+            raise SystemExit(f"overrides.json units_order_only: {rid} is {r['takeoff_landing']}, not Prohibited")
+        listed = {u.strip() for u in (r.get("unit_match") or "").split("|") if u.strip()}
+        missing = [u for u in spec["units"] if u not in listed]
+        if missing:
+            raise SystemExit(f"overrides.json units_order_only: {rid} unit_match lacks {missing}")
+        r["units_order_only"] = " | ".join(spec["units"])
     if WILDERNESS_RULE not in rules:
         raise SystemExit(f"rules.csv needs the '{WILDERNESS_RULE}' row (designated Wilderness overlay)")
     by_unit, by_agency, clashes = {}, {}, []
@@ -870,6 +891,9 @@ def main(argv=None):
             rid = nlcs_rule(nlcs_areas, by_unit, ag, outer)
             nlcs_holdings += bool(rid)
         rid = rid or agency_rule(by_agency.get(ag, []), county)
+        alt = OWNER_RULE_BY_MANAGER.get(rid, {}).get((p.get("MNG_AGNCY") or "").strip()) if rid else None
+        if alt:
+            rid = alt["use"]
         if not rid:
             # Owner not researched: if another agency manages this land (CPAD MNG_AGNCY) and that agency's rule here says
             # Prohibited or Permit needed, apply it, labeled as the managing agency's rule. Never a Permitted / "yes".
