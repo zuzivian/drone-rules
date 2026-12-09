@@ -876,7 +876,8 @@ test("U46 wave 5: one live version per district row; special-event text is not a
   assert.equal(sc.takeoff_landing, "Prohibited");
   assert.equal(sc.section_cite, "Santa Cruz District Superintendent's Order No. 715-001-17 (2017)");
   assert.match(sc.source_url, /^https:\/\/www\.parks\.ca\.gov\//);
-  assert.match(sc.flags, /^Replaces sp-santa-cruz-district-v3/);
+  assert.match(sc.flags, /^Unit pages checked 2026-12-08: 8 state the ban directly; 5 are silent/);  // freshness 3c evidence split
+  assert.match(sc.flags, /Replaces sp-santa-cruz-district-v3/);
   assert.match(sc.flags, /PDF is a scan with no extractable text/);
   assert.ok(!sc.unit_match.includes("Castle Rock State Park") && !sc.unit_match.includes("Sunset State Beach"), "units with their own rows keep them");
   assert.ok(!sc.unit_match.includes("Thornton State Beach"), "not on the district page");

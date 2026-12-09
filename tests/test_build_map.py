@@ -894,7 +894,7 @@ class MergeResearchNoArgTest(unittest.TestCase):
                 self.assertIn(m.group(1).rstrip("-"), live, rid)
                 self.assertNotIn(rid, live, rid)
                 n += 1
-        self.assertEqual(n, 53)  # 52 retired ids (2 GGNRA never merged) + la-verne (wave 3) + santa-cruz-v3 (3b) + fremont-parks (4/4b)
+        self.assertEqual(n, 55)  # 52 retired ids (2 GGNRA never merged) + la-verne (3) + santa-cruz-v3 (3b) + fremont, 2 Shoreline (4/4b)
 
 
 class WeeklyPacificDateTest(unittest.TestCase):
@@ -1317,6 +1317,60 @@ class FreshnessWave3bTest(unittest.TestCase):
         self.assertEqual(len([u for u in v4["unit_match"].split(" | ") if u]), 14)
         self.assertEqual((v4["takeoff_landing"], v4["verified_on"]), ("Prohibited", "2026-12-08"))
         self.assertIn("Henry Cowell Redwoods State Park is closed to the use of Model Aircraft", v4["quote"])
+
+
+class FreshnessWave3cTest(unittest.TestCase):
+    """Freshness wave 3c (2026-12-08): the 13 other Santa Cruz District unit pages. 8 state the ban, 5 are silent. Sinny:
+    all 14 stay Prohibited under -v4 (silence never reads as allowed); v4's flags carry the evidence split, naming the 5
+    silent units by their exact CPAD names."""
+    SILENT = ["Lighthouse Field State Beach", "Twin Lakes State Beach", "The Forest of Nisene Marks State Park",
+              "Rancho San Andrés Castro Adobe", "Santa Cruz Mission State Historic Park"]
+
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        v4 = rows["sp-santa-cruz-district-v4"]
+        self.assertEqual(v4["takeoff_landing"], "Prohibited")
+        self.assertTrue(v4["flags"].startswith("Unit pages checked 2026-12-08: 8 state the ban directly; 5 are silent ("))
+        units = [u.strip() for u in v4["unit_match"].split("|") if u.strip()]
+        self.assertEqual(len(units), 14)
+        checks = [json.loads(l) for l in open(REPO / "research" / "freshness_3c_checks.jsonl") if l.strip()]
+        self.assertEqual(sorted(c["unit"] for c in checks if c["result"] == "silent"), sorted(self.SILENT))
+        for u in self.SILENT:
+            self.assertIn(u, units); self.assertIn(u, v4["flags"])
+        o = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]["sp-santa-cruz-district-v4"]["set"]
+        self.assertTrue(v4["flags"].startswith(o["flags_prefix"]))   # same result from the JSONL path
+
+
+class FreshnessWave4Test(unittest.TestCase):
+    """Freshness waves 4/4b (2026-12-08; Sinny rulings 2026-12-09). Fremont: FMC 12.20.060(y) ban, Prohibited (medium),
+    the two reads disagree on the exception (4c pending). Shoreline: the city page names drones verbatim (rule 9fb47a20),
+    Prohibited (medium) on mountain-view-shoreline-v2 with the exact CPAD unit name; mv-shoreline (unmapped) retired.
+    FAA safety guidance is never a land rule: Contra Costa and Livermore stay Not verified with a flag."""
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        for gone in ("fremont-parks", "mountain-view-shoreline", "mv-shoreline"):
+            self.assertNotIn(gone, rows)
+        f = rows["fremont-parks-v2"]
+        self.assertEqual((f["takeoff_landing"], f["confidence"], f["agency_match"], f["unit_match"], f["scope"]),
+                         ("Prohibited", "medium", "Fremont, City of", "", ""))
+        self.assertEqual(f["quote"], "Launch, land, or operate a drone within any park or recreation area.")
+        self.assertTrue(f["flags"].startswith("Waves 4 and 4b disagree on (y)'s exception"))
+        m = rows["mountain-view-shoreline-v2"]
+        self.assertEqual((m["takeoff_landing"], m["confidence"], m["agency_match"], m["unit_match"]),
+                         ("Prohibited", "medium", "Mountain View, City of", "Shoreline at Mountain View Park"))
+        self.assertTrue(m["quote"].startswith("Prohibited: Drones"))
+        self.assertTrue(m["flags"].startswith("Council action pending, recheck after 8 Dec."))
+        self.assertIn("38.9(d)", m["section_cite"])
+        for i in ("contra-costa-county", "livermore-city-parks"):
+            self.assertEqual((rows[i]["takeoff_landing"], rows[i]["quote"], rows[i]["verified_on"]), ("Not verified", "", "2026-12-08"))
+            self.assertTrue(rows[i]["flags"].startswith("2026-12-08: the agency's drone page states FAA recreational guidelines only"))
+        for i in ("pao-airport", "usace-general", "solano-county-parks"):
+            self.assertEqual(rows[i]["verified_on"], "2026-12-08")
+        # The unreadable and "gone" rows of wave 4 keep their answers.
+        c4 = [json.loads(l) for l in open(REPO / "research" / "freshness_4_checks.jsonl") if l.strip()]
+        for c in c4:
+            if c["result"] in ("unreadable", "gone") and c["id"] in rows:
+                self.assertNotEqual(rows[c["id"]]["takeoff_landing"], "Permitted", c["id"])
 
 
 class FreshnessWave1Test(unittest.TestCase):
