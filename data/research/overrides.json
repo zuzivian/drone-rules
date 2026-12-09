@@ -7,9 +7,10 @@
   },
   "sp-santa-cruz-district-v4": {
    "set": {
-    "unit_match": "Henry Cowell Redwoods State Park | Wilder Ranch State Park | Natural Bridges State Beach | Lighthouse Field State Beach | Twin Lakes State Beach | New Brighton State Beach | The Forest of Nisene Marks State Park | Manresa State Beach | Rancho San Andrés Castro Adobe | Santa Cruz Mission State Historic Park | Seacliff State Beach | Bean Hollow State Beach | Gray Whale Cove State Beach | Pigeon Point Light Station State Historic Park"
+    "unit_match": "Henry Cowell Redwoods State Park | Wilder Ranch State Park | Natural Bridges State Beach | Lighthouse Field State Beach | Twin Lakes State Beach | New Brighton State Beach | The Forest of Nisene Marks State Park | Manresa State Beach | Rancho San Andrés Castro Adobe | Santa Cruz Mission State Historic Park | Seacliff State Beach | Bean Hollow State Beach | Gray Whale Cove State Beach | Pigeon Point Light Station State Historic Park",
+    "flags_prefix": "Unit pages checked 2026-12-08: 8 state the ban directly; 5 are silent (Lighthouse Field State Beach, Twin Lakes State Beach, The Forest of Nisene Marks State Park, Rancho San Andrés Castro Adobe, Santa Cruz Mission State Historic Park), whose ban rests on the district order only. "
    },
-   "why": "unit_match copied byte-for-byte from sp-santa-cruz-district-v3: the research row joined the same 14 units with '||' (the brief's escaped markdown table), so the CPAD keys stay verbatim; coverage unchanged"
+   "why": "unit_match copied byte-for-byte from sp-santa-cruz-district-v3: the research row joined the same 14 units with '||' (the brief's escaped markdown table), so the CPAD keys stay verbatim; coverage unchanged; flags_prefix (freshness 3c, Sinny 2026-12-08): unit-page evidence split, 5 silent units rest on the district order only"
   },
   "city-la-verne-parks": {
    "drop": true,

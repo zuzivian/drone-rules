@@ -1319,6 +1319,28 @@ class FreshnessWave3bTest(unittest.TestCase):
         self.assertIn("Henry Cowell Redwoods State Park is closed to the use of Model Aircraft", v4["quote"])
 
 
+class FreshnessWave3cTest(unittest.TestCase):
+    """Freshness wave 3c (2026-12-08): the 13 other Santa Cruz District unit pages. 8 state the ban, 5 are silent. Sinny:
+    all 14 stay Prohibited under -v4 (silence never reads as allowed); v4's flags carry the evidence split, naming the 5
+    silent units by their exact CPAD names."""
+    SILENT = ["Lighthouse Field State Beach", "Twin Lakes State Beach", "The Forest of Nisene Marks State Park",
+              "Rancho San Andrés Castro Adobe", "Santa Cruz Mission State Historic Park"]
+
+    def test_integration(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        v4 = rows["sp-santa-cruz-district-v4"]
+        self.assertEqual(v4["takeoff_landing"], "Prohibited")
+        self.assertTrue(v4["flags"].startswith("Unit pages checked 2026-12-08: 8 state the ban directly; 5 are silent ("))
+        units = [u.strip() for u in v4["unit_match"].split("|") if u.strip()]
+        self.assertEqual(len(units), 14)
+        checks = [json.loads(l) for l in open(REPO / "research" / "freshness_3c_checks.jsonl") if l.strip()]
+        self.assertEqual(sorted(c["unit"] for c in checks if c["result"] == "silent"), sorted(self.SILENT))
+        for u in self.SILENT:
+            self.assertIn(u, units); self.assertIn(u, v4["flags"])
+        o = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]["sp-santa-cruz-district-v4"]["set"]
+        self.assertTrue(v4["flags"].startswith(o["flags_prefix"]))   # same result from the JSONL path
+
+
 class FreshnessWave1Test(unittest.TestCase):
     """Freshness re-check wave 1 (2026-12-07): unchanged rows re-dated, changed rows replaced by -v2."""
     def test_integration(self):
