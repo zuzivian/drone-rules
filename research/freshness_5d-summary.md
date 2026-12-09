@@ -1,0 +1,29 @@
+# Freshness check, wave 5d — summary (checked 2026-12-08)
+
+2026-12-08 17:52 PT, Muse runner: freshness wave 5, part 4 of 4 (input lines 43-56) — found 4, none 9, unreadable 1. SF Port Code Sec. 2.7 and UC systemwide UAS pre-approval are in force; Mountain View Shoreline bans drones by name and MVCC Sec. 38.9(d) bars motor-driven airplanes in parks; Benicia Ch. 12.28 unreadable (Code Publishing). Wave 5 complete: 56 rows, 14 found.
+
+## Summary
+
+Counts: found 4, none 9, unreadable 1 (14 total).
+- san-francisco-city-land (found): SF Port Code Sec. 2.7 (Ord. 92-00) — no launching or landing any airplane, helicopter, parachute, hang glider, hot air balloon or any other machine/apparatus of aviation in any Port park without written permission of the Executive Director; Port Code Sec. 1.1 defines 'park' as Port public-access areas only, not Rec & Park land (spot-verified verbatim from the Board ordinance PDF).
+- university-of-california-lands (found): UCOP UAS Safety FAQ 1 — all UAS usage on UC property, for UC business or by UC-owned UAS must be pre-approved and documented by the designated UAS campus point of contact; systemwide, covers UCSF Mount Sutro Open Space Reserve; UC Drone Web App flight request for UC students, staff and faculty (spot-verified verbatim).
+- mountain-view-shoreline (found): City Shoreline rules page — "Prohibited: Drones, domesticated animals or barbeques within Shoreline at Mountain View. (Section 38)"; MVCC Ch. 38 Art. I itself has no 'drone' term; city manager may permit otherwise-restricted activities under Sec. 38.18(n) (spot-verified verbatim; same text as wave 4b).
+- mountain-view-parks (found): MVCC Sec. 38.9(d) — "Using motor-driven airplanes except in designated areas", applies to any park or recreational facility; chapter has no 'drone'/'unmanned'/'remote-controlled' term, so the motor-driven-airplane provision is the applicable model-aircraft rule (spot-verified verbatim).
+- sfpuc-watershed-lands (none): Peninsula Watershed Management Plan (Spring 2002) searched in full; only 'aircraft' hit is SFO fuel-ejection notification, not a drone rule. SFPUC UAS policy governs agency/contractor use only.
+- valley-water-lands (none): Water Resources Protection Ordinance (Ord. 2025-02, adopted Aug 12, 2025) searched in full; no 'drone' or 'aircraft' term. County Ord. Code Div. B2 Sec. B2-1 bars aircraft on Valley Water reservoirs but is county-adopted, reservoirs only.
+- scv-habitat-agency-reserves (none): Habitat Plan Conditions Implementation Guide (Oct 2015) searched; no drone/unmanned/aircraft/model-airplane term. Recreation is per-Reserve-Unit plans under Condition 9.
+- south-san-francisco-parks (none): SSFMC Ch. 10.36 Secs. 10.36.010-10.36.280 read in full; no drone/unmanned/aircraft/airplane/model-aircraft provision; current through 2026-10-04.
+- san-carlos-parks (none): SCMC Ch. 12.12 searched in full; no drone/UAS/unmanned/model-aircraft/aircraft term; current through 2026-10-23.
+- millbrae-parks (none): MMC Ch. 5.30 as published is only definitions (5.30.010) and hours (5.30.020); no drone provision; current through 2026-10-04.
+- sunnyvale-parks (none): SMC Ch. 9.62 searched; no drone/model/unmanned hits; no post-2024 City drone ordinance found. Baylands Park is county-owned/city-managed and the county permit rule is a county rule, not a City adoption.
+- milpitas-parks (none): MMC Title V Ch. 9 searched in full; no drone/UAS/electric model-aircraft provision. Closest is V-9-3.03 gas-fueled model planes, which is fuel-powered only, not a drone rule; current through 2026-10-19.
+- campbell-parks (none): CMC Ch. 13.04 searched; no drone/unmanned hits (only model rockets in 13.04.060, permit via County Fire). General Rules and Regulations and the Park Use Policy also have no drone/UAS term.
+- city-benicia-parks (unreadable): Benicia Municipal Code Ch. 12.28 text could not be opened from the official publisher (Code Publishing landing page exposes no chapter links); code current through Ord. 24-08 (Dec 17, 2024).
+
+JUDGEMENT: Wave 5 part 4 closes the wave: 4 of 14 found, and the wave total is 14 found of 56 — the two strongest finds are systemwide (UC pre-approval on all UC property) and the Port of SF Sec. 2.7, which is the only row covering a whole waterfront jurisdiction rather than a parks chapter.
+JUDGEMENT: The Mountain View pair is a split result worth flagging to the reviewer: Shoreline bans drones by name on the city's rules page while the parks chapter only bars 'motor-driven airplanes' (Sec. 38.9(d)), and a Nov 10, 2026 council report proposes amendments clarifying remote-controlled vehicle and motor-driven aircraft rules with second reading set Dec 8, 2026 — the map should re-check MVCC Ch. 38 after that reading.
+JUDGEMENT: Benicia is the one unreadable row and the likeliest to flip on re-read: Ch. 12.28 exists but its text was unreachable from Code Publishing; a direct Municode/Code Publishing chapter read (or the city's own parks ordinance PDF) is worth one retry, not a re-file; the Milpitas gas-fueled-model-plane clause and the Sunnyvale county-Baylands permit rule are the two closest non-drone provisions and should not be cited as drone rules.
+
+Relay edits (Fleet Ops): none. Checks (14 lines, one per listed id, ids verified against the 5d request's id list and freshness-5-input.jsonl lines 43-56) appended verbatim to freshness_5_checks.jsonl and this summary saved verbatim from the single part ("minny-fresh5d part 1 of 1" label dropped). No private names or emails found; official park, place and facility names kept as published (rules.md, Sinny 8 Dec). Quotes unaltered; official agency document URLs kept verbatim (rules.md line 229). Reviewer note (Fleet Ops, not an edit): the runner's "wave total is 14 found of 56" does not match the four part files, which sum to 25 found (10 + 5 + 6 + 4); see freshness_5-summary.md.
+
+Source: Minny (Muse) Sheet row(s) 1240-1241, 17:50 PT, relayed by Fleet Ops.
