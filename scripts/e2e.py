@@ -128,19 +128,31 @@ with sync_playwright() as p:
     page.screenshot(path=f"{SHOTS}/e2e-home.png")
     ok(page.locator("#intro-spots li").count() >= 2, "home lists places you can fly")
 
-    with section("GPS at Rinconada Park (Palo Alto city park, rule not…"):
-        # GPS at Rinconada Park (Palo Alto city park, rule not verified)
+    with section("GPS at Rinconada Park (Palo Alto city park, permit needed)"):
+        # GPS at Rinconada Park: Palo Alto city parks are Permit needed since freshness wave 5 (PAMC 22.04.200(a), designated
+        # areas only), so the sign says "Only with permission", never a plain yes.
         page.click("#btn-locate")
         page.wait_for_selector(".verdict")
         ok("Rinconada" in page.locator("#sheet h2").inner_text(), "GPS lands in Rinconada Park")
-        ok(verdict(page).startswith("Not verified"), "Rinconada verdict is Not verified, not allowed")
+        ok(verdict(page).startswith("Only with permission"), "Rinconada verdict is permit needed, not a plain yes")
+        ok(page.locator(".celebrate").count() == 0, "no celebration on permit needed")
+        ok(page.locator(".verdict.v-cond").count() == 1, "Rinconada sign is conditional (v-cond)")
+        sign_ok(page, "Rinconada")
+        page.screenshot(path=f"{SHOTS}/e2e-gps-rinconada.png")
+
+    with section("Not verified sign (Lincoln Park, Los Altos: no verified rule)"):
+        # The Not verified sign, at a city park whose rule is still Not verified (los-altos-parks).
+        page.goto(BASE + "?lat=37.37775&long=-122.11888", wait_until="networkidle")
+        page.wait_for_selector(".verdict")
+        ok("Lincoln Park" in page.locator("#sheet h2").inner_text(), "deep link lands in Lincoln Park (Los Altos)")
+        ok(verdict(page).startswith("Not verified"), "Lincoln Park verdict is Not verified, not allowed")
         ok(page.locator(".celebrate").count() == 0, "no celebration on Not verified")
         card = page.locator("section.vcard")
         ctext = card.inner_text()
-        ok("Not verified never means allowed." in ctext and "TREAT AS NO" in ctext, "Rinconada sign: safety line and TREAT AS NO tag")
-        ok(card.locator(".v-yes").count() == 0 and "\u2713" not in ctext, "Rinconada sign: nothing green, no check mark")
-        sign_ok(page, "Rinconada")
-        page.screenshot(path=f"{SHOTS}/e2e-gps-rinconada.png")
+        ok("Not verified never means allowed." in ctext and "TREAT AS NO" in ctext, "Not verified sign: safety line and TREAT AS NO tag")
+        ok(card.locator(".v-yes").count() == 0 and "\u2713" not in ctext, "Not verified sign: nothing green, no check mark")
+        sign_ok(page, "Lincoln Park")
+        page.screenshot(path=f"{SHOTS}/e2e-not-verified.png")
 
     with section("Deep links"):
         # Deep links: prohibited, club site with 0 ft conflict, club site in uncontrolled airspace
