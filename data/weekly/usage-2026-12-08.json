@@ -1,0 +1,70 @@
+{
+ "week_ending": "2026-12-08",
+ "sessions": 14,
+ "devices": 2,
+ "returning_devices": 0,
+ "new_devices": 2,
+ "checks": 40,
+ "plans": 0,
+ "cards": 0,
+ "spot_clicks": 0,
+ "directions": 0,
+ "searches": 0,
+ "shares": 0,
+ "finder_opens": 8,
+ "ask_landowner": 0,
+ "permission_mode": 0,
+ "verdicts": {
+  "no": 3,
+  "unk": 30,
+  "cond": 6,
+  "yes": 1
+ },
+ "pilot_types": {
+  "rec": 61,
+  "107": 1
+ },
+ "top_areas": [
+  [
+   "none",
+   26
+  ],
+  [
+   "spot-sacrc-union-city",
+   2
+  ],
+  [
+   "cpad-89444",
+   2
+  ],
+  [
+   "cpad-78805",
+   1
+  ],
+  [
+   "cpad-77161",
+   1
+  ],
+  [
+   "cpad-181326",
+   1
+  ],
+  [
+   "cpad-74352",
+   1
+  ],
+  [
+   "cpad-51508",
+   1
+  ],
+  [
+   "cpad-51814",
+   1
+  ],
+  [
+   "cpad-41185",
+   1
+  ]
+ ],
+ "reports": 0
+}
