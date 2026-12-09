@@ -1,5 +1,45 @@
 [
  {
+  "id": "lah-byrne",
+  "last_checked": "2026-10-29",
+  "lapses_on": "2027-04-27",
+  "days_left": 140,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "los-gatos-parks",
+  "last_checked": "2026-10-31",
+  "lapses_on": "2027-04-29",
+  "days_left": 142,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-bothe-napa-valley",
+  "last_checked": "2026-10-31",
+  "lapses_on": "2027-04-29",
+  "days_left": 142,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-candlestick-point",
+  "last_checked": "2026-10-31",
+  "lapses_on": "2027-04-29",
+  "days_left": 142,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-jack-london",
+  "last_checked": "2026-10-31",
+  "lapses_on": "2027-04-29",
+  "days_left": 142,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
   "id": "sunnyvale-parks",
   "last_checked": "2026-10-31",
   "lapses_on": "2027-04-29",
@@ -248,6 +288,14 @@
   "auto_status": "error"
  },
  {
+  "id": "ccwd-los-vaqueros",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
   "id": "city-carlsbad-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
@@ -312,12 +360,108 @@
   "auto_status": "missing-quote"
  },
  {
+  "id": "sp-big-basin",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-butano",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-castle-rock",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-mount-diablo",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-mt-tam",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-portola-redwoods",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-robert-louis-stevenson",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-samuel-p-taylor",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-sugarloaf-ridge",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "sp-trione-annadel",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
   "id": "usfws-don-edwards",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
   "days_left": 178,
   "status": "Prohibited",
   "auto_status": "error"
+ },
+ {
+  "id": "alameda-bill-osborne-field",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 179,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "atherton-holbrook",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 179,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "blm-central-coast-cotoni-coast-dairies",
@@ -384,6 +528,14 @@
   "auto_status": "blocked"
  },
  {
+  "id": "saratoga-parks",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 179,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
   "id": "scc-parks-coyote-creek-model-airfield-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
@@ -408,12 +560,28 @@
   "auto_status": "blocked"
  },
  {
+  "id": "sp-armstrong-redwoods",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 179,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
   "id": "sp-austin-creek-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
   "days_left": 179,
   "status": "Prohibited",
   "auto_status": "missing-quote"
+ },
+ {
+  "id": "sp-china-camp",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 179,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "sp-fort-ross-v2",
@@ -430,6 +598,14 @@
   "days_left": 179,
   "status": "Prohibited",
   "auto_status": "missing-quote"
+ },
+ {
+  "id": "sp-kruse-rhododendron",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 179,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "sp-salt-point-v2",
@@ -454,22 +630,6 @@
   "days_left": 179,
   "status": "Prohibited",
   "auto_status": "missing-quote"
- },
- {
-  "id": "alameda-bill-osborne-field",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "atherton-holbrook",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
  },
  {
   "id": "belmont-parks-v2",
@@ -533,14 +693,6 @@
   "lapses_on": "2027-06-06",
   "days_left": 180,
   "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "ccwd-los-vaqueros",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
   "auto_status": "match"
  },
  {
@@ -920,14 +1072,6 @@
   "auto_status": "match"
  },
  {
-  "id": "lah-byrne",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "lassen-volcanic-norcal",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
@@ -937,14 +1081,6 @@
  },
  {
   "id": "lava-beds-norcal",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "los-gatos-parks",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
   "days_left": 180,
@@ -1208,14 +1344,6 @@
   "auto_status": "match"
  },
  {
-  "id": "saratoga-parks",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "scwrca",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
@@ -1336,14 +1464,6 @@
   "auto_status": "match"
  },
  {
-  "id": "sp-armstrong-redwoods",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "sp-bay-area-district",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
@@ -1360,22 +1480,6 @@
   "auto_status": "match"
  },
  {
-  "id": "sp-big-basin",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-bothe-napa-valley",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "sp-burleigh-murray-v2",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
@@ -1384,39 +1488,7 @@
   "auto_status": "match"
  },
  {
-  "id": "sp-butano",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-candlestick-point",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "sp-carnegie-svra",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-castle-rock",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-china-camp",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
   "days_left": 180,
@@ -1448,23 +1520,7 @@
   "auto_status": "match"
  },
  {
-  "id": "sp-jack-london",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "sp-kenneth-hahn-sra",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-kruse-rhododendron",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
   "days_left": 180,
@@ -1497,22 +1553,6 @@
  },
  {
   "id": "sp-montara-v2",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-mount-diablo",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-mt-tam",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
   "days_left": 180,
@@ -1560,31 +1600,7 @@
   "auto_status": "match"
  },
  {
-  "id": "sp-portola-redwoods",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "sp-ripley-desert-woodland-sp",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-robert-louis-stevenson",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-samuel-p-taylor",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
   "days_left": 180,
@@ -1640,14 +1656,6 @@
   "auto_status": "match"
  },
  {
-  "id": "sp-sugarloaf-ridge",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "sp-sunset-sb",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
@@ -1665,14 +1673,6 @@
  },
  {
   "id": "sp-tomo-kahni-shp",
-  "last_checked": "2026-12-08",
-  "lapses_on": "2027-06-06",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-trione-annadel",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
   "days_left": 180,
