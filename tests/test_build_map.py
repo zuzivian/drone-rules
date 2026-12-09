@@ -942,6 +942,47 @@ class PageEditedRetrofitTest(unittest.TestCase):
             self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
 
 
+class FreshnessWave5Test(unittest.TestCase):
+    """Freshness wave 5 (2026-12-08; Sinny rulings 2026-12-09, rule 0260261a). Palo Alto, Portola Valley and Santa Rosa:
+    code covers drones with a designated-areas or permit exception, so Permit needed. Antioch: 'other flying model', no
+    exception, so Prohibited. Redwood City, Napa and Los Altos Hills (town-wide) stay Not verified with the code in flags."""
+    def test_rulings(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        main_keys = {"pa-city-parks": "Palo Alto, City of", "pv-parks": "Portola Valley, Town of | Portola Valley, City of",
+                     "antioch-parks": "Antioch, City of", "city-santa-rosa-parks": "Santa Rosa, City of"}
+        want = {"pa-city-parks": "Permit needed", "pv-parks": "Permit needed", "antioch-parks": "Prohibited",
+                "city-santa-rosa-parks": "Permit needed"}
+        for old, st in want.items():
+            self.assertNotIn(old, rows); self.assertTrue(ov[old]["drop"], old)
+            r = rows[old + "-v2"]
+            self.assertEqual((r["takeoff_landing"], r["confidence"], r["verified_on"]), (st, "medium", "2026-12-08"), old)
+            self.assertEqual((r["agency_match"], r["unit_match"], r["scope"]), (main_keys[old], "", ""), old)  # CPAD keys verbatim
+            self.assertTrue(r["flags"].startswith("REPLACES " + old), old)
+        self.assertEqual(rows["antioch-parks-v2"]["quote"], "No person shall operate any motor-driven airplane, rocket or other flying model in a park.")
+        self.assertIn('"Motorized models, including aerial systems (13-24.034)"', rows["city-santa-rosa-parks-v2"]["quote"])
+        self.assertIn("13-24.034", rows["city-santa-rosa-parks-v2"]["section_cite"])
+        self.assertIn("Policy text not located", rows["pv-parks-v2"]["flags"])
+        for rid, needle in (("redwood-city-parks", "powered model airplanes"), ("city-napa-parks", "No person shall fly motorized model airplanes"),
+                            ("lah-parks", "Purissima Park Riding Arena")):
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["verified_on"]), ("Not verified", "2026-12-08"), rid)
+            self.assertTrue(r["flags"].startswith("Freshness 5 (2026-12-08), Sinny ruling 2026-12-09: Not verified"), rid)
+            self.assertIn(needle, r["flags"], rid)
+        # Manager copies (Sinny 2026-12-09): none on Corteva Wetlands Preserve (private, a preserve, not a named park);
+        # the USBR-owned Antioch Community Park keeps the Prohibited copy, flagged.
+        o = json.loads((REPO / "data" / "research" / "overrides.json").read_text())
+        self.assertIn("antioch-parks-v2", o["no_manager_copy"]["auto-private-landowner"])
+        line = next(l for l in (REPO / "app" / "map-data.js").read_text().splitlines() if l.startswith("window.MAP = "))
+        mrules = json.loads(line[len("window.MAP = "):].rstrip().rstrip(";"))["rules"]
+        self.assertFalse([k for k in mrules if k.startswith("mgr-antioch-parks-v2-private")])
+        self.assertIn("mgr-antioch-parks-v2-united-states-bureau-of-reclamation-nv", mrules)
+        detail = json.loads((REPO / "app" / "rules-detail.json").read_text())
+        self.assertTrue(detail["mgr-antioch-parks-v2-united-states-bureau-of-reclamation-nv"]["flags"].startswith(
+            "Federally owned (USBR), city-managed; city ordinance applies as park manager"))
+        self.assertIn("mgr-city-santa-rosa-parks-v2-wright-elementary-school-district", mrules)  # J.X. Wilson Park: "managed ... as a City park"
+
+
 class OwnerRuleByManagerTest(unittest.TestCase):
     """overrides.json owner_rule_by_manager: on an owner's land that a given agency manages, the build uses another rule as
     the owner's (the manager-copy scope rule). A spec naming a rule that doesn't exist must fail the build. The live swap
@@ -959,6 +1000,16 @@ class OwnerRuleByManagerTest(unittest.TestCase):
                 Fixture(extra_rows=[own, nv]).build()
         finally:
             bm.OWNER_RULE_BY_MANAGER = saved
+
+    def test_manager_copy_keys_must_name_rules(self):
+        for attr in ("NO_MANAGER_COPY", "MANAGER_COPY_FLAGS"):
+            saved = getattr(bm, attr)
+            try:
+                setattr(bm, attr, {"auto-test-owner": {"missing-rule": "test"}})
+                with self.assertRaises(SystemExit):
+                    Fixture().build()
+            finally:
+                setattr(bm, attr, saved)
 
 
 class AboutStatsTest(unittest.TestCase):
