@@ -31,7 +31,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 820,
+ "index_kb": 821,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -46,8 +46,8 @@
  ],
  "search_entries": 17046,
  "areas_by_status": {
-  "Not verified": 85143,
-  "Prohibited": 32313,
+  "Not verified": 85141,
+  "Prohibited": 32315,
   "Permit needed": 13489,
   "Permitted": 32101
  },
