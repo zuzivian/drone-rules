@@ -918,6 +918,30 @@ class WeeklyPacificDateTest(unittest.TestCase):
         self.assertLessEqual(check_day, research_day)
 
 
+class PageEditedRetrofitTest(unittest.TestCase):
+    """Rule (c) applied to the 2026-12-08 run (#68): its check marked 26 edited pages "match" with the old rule. 22 are now
+    page-edited (no freshness extension until re-verified); the 4 that freshness-3 re-verified after that check in real
+    time (check 05:48Z, research ~07:08Z, both 2026-12-07 PT) stay match."""
+    EXCL = {"sp-seacliff", "sp-angel-island", "blm-cedar-roughs-wilderness", "jmlt-harvey-ranch"}
+    EDITED = {"lah-byrne", "sp-mt-tam", "atherton-holbrook", "sp-butano", "sp-castle-rock", "sp-portola-redwoods", "sp-big-basin",
+              "sp-mount-diablo", "sp-armstrong-redwoods", "sp-kruse-rhododendron", "sp-trione-annadel", "sp-samuel-p-taylor",
+              "sp-china-camp", "sp-candlestick-point", "sp-sugarloaf-ridge", "sp-jack-london", "sp-bothe-napa-valley",
+              "sp-robert-louis-stevenson", "ccwd-los-vaqueros", "alameda-bill-osborne-field", "los-gatos-parks", "saratoga-parks"}
+
+    def test_retrofit(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.assertEqual(len(self.EDITED), 22)
+        for i in self.EDITED:
+            self.assertEqual(rows[i]["auto_status"], "page-edited", i)
+        for i in self.EXCL:
+            self.assertEqual(rows[i]["auto_status"], "match", i)
+        spec = importlib.util.spec_from_file_location("weekly_rf", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        for i in self.EDITED:  # no extension: freshness counts from verified_on
+            self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
