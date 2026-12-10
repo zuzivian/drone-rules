@@ -1089,8 +1089,8 @@ class FreshnessWave7Test(unittest.TestCase):
         self.assertTrue(rows["santa-clarita-open-space-v2"]["flags"].startswith(
             "City's trail page says 'Drones, RC airplanes and helicopters are not allowed'; no City Manager-designated drone area found."))
         for rid, c in checks.items():
-            if rid in ("county-san-luis-obispo-parks", "santa-clarita-open-space", "fremont-parks"):
-                continue
+            if rid in ("county-san-luis-obispo-parks", "santa-clarita-open-space", "fremont-parks") or rid not in rows:
+                continue  # rid not in rows: superseded later (Palo Alto open space -v2 -> -v3, J3 follow-up)
             self.assertEqual(rows[rid]["takeoff_landing"], "Not verified", rid)
             self.assertIn("Freshness 7 (", rows[rid]["flags"], rid)
             if c["result"] == "unreadable":
@@ -1103,6 +1103,24 @@ class FreshnessWave7Test(unittest.TestCase):
             "Federally owned (BLM), county-managed; County park regulations apply as park manager"))
         self.assertTrue(detail["mgr-county-san-luis-obispo-parks-v2-monterey-county-of"]["flags"].startswith(
             "Owned by Monterey County, managed by SLO County Parks; SLO park regulations apply as park manager"))
+
+
+class PaloAltoOpenSpaceTest(unittest.TestCase):
+    """J3 follow-up to wave 7 (Sinny 2026-12-10): PAMC 22.04.200(a) covers 'a park and open space lands', so the three Palo
+    Alto open-space unit rows go Not verified -> Permit needed on the wave-5 verbatim quote (wave 7 showed no repeal)."""
+    def test_v3(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        city = rows["pa-city-parks-v2"]
+        for base, unit in (("pa-openspace-arastradero", "Enid Pearson-Arastradero Preserve"), ("pa-openspace-baylands", "Baylands Preserve"),
+                           ("pa-openspace-other", "Esther Clark Park")):
+            self.assertTrue(ov[base + "-v2"]["drop"]); self.assertNotIn(base + "-v2", rows)
+            r = rows[base + "-v3"]
+            self.assertEqual((r["takeoff_landing"], r["confidence"], r["agency_match"], r["unit_match"]),
+                             ("Permit needed", "medium", "Palo Alto, City of", unit), base)
+            self.assertEqual(r["quote"], city["quote"])
+            self.assertIn("'No remote-controlled devices.'", r["flags"])
+            self.assertIn("showed no repeal of § 22.04.200(a)", r["flags"])
 
 
 class AboutStatsTest(unittest.TestCase):
@@ -1590,20 +1608,29 @@ class FreshnessWave2Test(unittest.TestCase):
         self.assertEqual(rows["oakland-city-property-v2"]["takeoff_landing"], "Not verified")  # Film Office page only
         # Palo Alto: a preserve page that states the ban keeps it; film-policy-only bans are Not verified.
         self.assertEqual(rows["pa-openspace-foothills-v2"]["takeoff_landing"], "Prohibited")
-        for rid in ("pa-openspace-arastradero-v2", "pa-openspace-baylands-v2", "pa-openspace-other-v2"):
-            self.assertEqual(rows[rid]["takeoff_landing"], "Not verified", rid)
+        # (Their film-policy-only reads stayed Not verified; the J3 follow-up, 2026-12-10, superseded them with -v3 rows on the
+        # city code, PAMC 22.04.200(a), not on the film policy.)
+        for rid in ("pa-openspace-arastradero", "pa-openspace-baylands", "pa-openspace-other"):
+            self.assertNotIn(rid + "-v2", rows)
+            self.assertEqual(rows[rid + "-v3"]["section_cite"][:39], "Palo Alto Municipal Code § 22.04.200(a)", rid)
         # Blocked rows are left as they were, for wave 3.
         for rid in ("morgan-hill-parks", "los-gatos-parks", "lah-byrne"):
             self.assertEqual(checks[rid]["result"], "blocked"); self.assertLess(rows[rid]["verified_on"], "2026-11-01", rid)
         # The duplicate Coyote Creek club row is retired; the county-sourced v2 row is the single record.
         self.assertNotIn("sccmas-coyote-creek", rows); self.assertIn("scc-parks-coyote-creek-model-airfield-v2", rows)
+        ov_rows = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
         for rid, c in checks.items():
             if c["result"] == "unchanged" and rid != "sccmas-coyote-creek":
                 self.assertGreaterEqual(rows[rid]["verified_on"], c["checked_on"], rid)  # a later wave may re-verify it
             if c["result"] in ("changed", "gone") and rid not in ("sp-bothe-napa-valley", "sp-jack-london", "sp-candlestick-point"):
-                self.assertNotIn(rid, rows); self.assertIn(c["replacement_id"], rows)
-                old_map = (rows[c["replacement_id"]]["agency_match"], rows[c["replacement_id"]]["scope"])
-                self.assertFalse(old_map[0].startswith(("City of", "Town of")), c["replacement_id"])  # CPAD names kept
+                self.assertNotIn(rid, rows)
+                rep = c["replacement_id"]
+                while rep not in rows:  # a later wave may supersede the replacement too: follow the drop's "superseded by"
+                    m = re.search(r"superseded by ([a-z0-9-]+)", (ov_rows.get(rep) or {}).get("why", ""))
+                    self.assertTrue(m, f"{rid}: replacement {rep} is gone with no successor")
+                    rep = m.group(1)
+                old_map = (rows[rep]["agency_match"], rows[rep]["scope"])
+                self.assertFalse(old_map[0].startswith(("City of", "Town of")), rep)  # CPAD names kept
         self.assertEqual(bm.CITY_RULE["Menlo Park"], "mp-city-parks-v2")
 
 
