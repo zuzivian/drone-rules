@@ -1197,6 +1197,12 @@
  "manager_copy_flags": {
   "usbr-general-v2": {
    "antioch-parks-v2": "Federally owned (USBR), city-managed; city ordinance applies as park manager (Sinny ruling 2026-12-09)."
+  },
+  "blm-socal-v2": {
+   "county-san-luis-obispo-parks-v2": "Federally owned (BLM), county-managed; County park regulations apply as park manager (Sinny ruling 2026-12-10)."
+  },
+  "auto-monterey-county-of": {
+   "county-san-luis-obispo-parks-v2": "Owned by Monterey County, managed by SLO County Parks; SLO park regulations apply as park manager (Sinny ruling 2026-12-10)."
   }
  }
 }

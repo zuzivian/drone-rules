@@ -1098,6 +1098,11 @@ class FreshnessWave7Test(unittest.TestCase):
         for sp in ("sp-central-valley-district", "sp-morro-bay", "sp-cambria-smp"):
             self.assertTrue(rows[sp]["flags"].startswith("Freshness 7 (2026-12-09): allowance stated; no district order checked."), sp)
         self.assertEqual(rows["fremont-parks"]["agency_match"], "")  # untouched: owner rule on EBRPD-managed Fremont land
+        detail = json.loads((REPO / "app" / "rules-detail.json").read_text())
+        self.assertTrue(detail["mgr-county-san-luis-obispo-parks-v2-united-states-bureau-of-land-management-nv"]["flags"].startswith(
+            "Federally owned (BLM), county-managed; County park regulations apply as park manager"))
+        self.assertTrue(detail["mgr-county-san-luis-obispo-parks-v2-monterey-county-of"]["flags"].startswith(
+            "Owned by Monterey County, managed by SLO County Parks; SLO park regulations apply as park manager"))
 
 
 class AboutStatsTest(unittest.TestCase):
