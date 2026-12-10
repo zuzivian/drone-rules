@@ -1069,6 +1069,37 @@ class FreshnessWave5rTest(unittest.TestCase):
         self.assertEqual(rows["city-benicia-parks"]["verified_on"], "2026-12-09")
 
 
+class FreshnessWave7Test(unittest.TestCase):
+    """Freshness wave 7 (2026-12-09/10; Sinny rulings 2026-12-10): second-pass code search on 126 Not verified rows. Only
+    SLO County parks (posted regulations name drones: Prohibited) and Santa Clarita (SCMC 14.06.210(E), designated-areas
+    exception: Permit needed, flagged) change; film/rental rules, State Parks allowances and secondary-source quotes stay
+    Not verified with a flag."""
+    def test_rulings(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        checks = {c["id"]: c for c in map(json.loads, open(REPO / "research" / "freshness_7_checks.jsonl"))}
+        self.assertEqual(len(checks), 126)
+        for old, st, keys in (("county-san-luis-obispo-parks", "Prohibited", ("San Luis Obispo, County of", "", "county:San Luis Obispo")),
+                              ("santa-clarita-open-space", "Permit needed", ("Santa Clarita, City of", "", "county:Los Angeles"))):
+            self.assertNotIn(old, rows); self.assertTrue(ov[old]["drop"], old)
+            r = rows[old + "-v2"]
+            self.assertEqual((r["takeoff_landing"], r["confidence"]), (st, "medium"), old)
+            self.assertEqual((r["agency_match"], r["unit_match"], r["scope"]), keys, old)
+        self.assertEqual(rows["county-san-luis-obispo-parks-v2"]["quote"], "12. Drone use is not permitted at County Parks.")
+        self.assertTrue(rows["santa-clarita-open-space-v2"]["flags"].startswith(
+            "City's trail page says 'Drones, RC airplanes and helicopters are not allowed'; no City Manager-designated drone area found."))
+        for rid, c in checks.items():
+            if rid in ("county-san-luis-obispo-parks", "santa-clarita-open-space", "fremont-parks"):
+                continue
+            self.assertEqual(rows[rid]["takeoff_landing"], "Not verified", rid)
+            self.assertIn("Freshness 7 (", rows[rid]["flags"], rid)
+            if c["result"] == "unreadable":
+                self.assertNotEqual(rows[rid]["verified_on"], c["checked_on"], rid)
+        for sp in ("sp-central-valley-district", "sp-morro-bay", "sp-cambria-smp"):
+            self.assertTrue(rows[sp]["flags"].startswith("Freshness 7 (2026-12-09): allowance stated; no district order checked."), sp)
+        self.assertEqual(rows["fremont-parks"]["agency_match"], "")  # untouched: owner rule on EBRPD-managed Fremont land
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
@@ -1498,9 +1529,10 @@ class FreshnessWave4Test(unittest.TestCase):
         self.assertTrue(m["quote"].startswith("Prohibited: Drones"))
         self.assertTrue(m["flags"].startswith("Council action pending, recheck after 8 Dec."))
         self.assertIn("38.9(d)", m["section_cite"])
-        for i in ("contra-costa-county", "livermore-city-parks"):
-            self.assertEqual((rows[i]["takeoff_landing"], rows[i]["quote"], rows[i]["verified_on"]), ("Not verified", "", "2026-12-08"))
-            self.assertTrue(rows[i]["flags"].startswith("2026-12-08: the agency's drone page states FAA recreational guidelines only"))
+        for i in ("contra-costa-county", "livermore-city-parks"):  # a later wave may re-date them (wave 7: contra-costa "none")
+            self.assertEqual((rows[i]["takeoff_landing"], rows[i]["quote"]), ("Not verified", ""))
+            self.assertGreaterEqual(rows[i]["verified_on"], "2026-12-08")
+            self.assertIn("2026-12-08: the agency's drone page states FAA recreational guidelines only", rows[i]["flags"])  # later waves prefix their own note
         for i in ("pao-airport", "usace-general", "solano-county-parks"):
             self.assertEqual(rows[i]["verified_on"], "2026-12-08")
         # The unreadable and "gone" rows of wave 4 keep their answers.
