@@ -1134,6 +1134,24 @@ class AboutStatsTest(unittest.TestCase):
         self.assertEqual(got["researched_pct"], f"{fx.sizes['acres_with_researched_rule_pct']:g}%")
         self.assertEqual(got["definite_pct"], f"{fx.sizes['acres_with_definite_cited_rule_pct']:g}%")
         self.assertEqual(got["wilderness"], str(fx.sizes["wilderness_areas"]))
+        # Mapped areas by verdict: the same counts as sizes.json "areas_by_status" (no hand-typed numbers).
+        by = fx.sizes["areas_by_status"]
+        self.assertEqual(got["areas_total"], f"{fx.sizes['areas']:,}")
+        for k, st in bm.VERDICT_STATS:
+            self.assertEqual(got[k], f"{by.get(st, 0):,}", k)
+
+    def test_live_about_page_matches_the_build(self):
+        """The committed About page carries the committed build's numbers (rebuilding rewrites both together)."""
+        html = (REPO / "app" / "about.html").read_text()
+        got = dict(re.findall(r"<!--stat:([a-z_]+)-->(.*?)<!--/stat-->", html))
+        sizes = json.loads((REPO / "data" / "weekly" / "sizes.json").read_text())
+        self.assertEqual(got["areas_total"], f"{sizes['areas']:,}")
+        for k, st in bm.VERDICT_STATS:
+            self.assertEqual(got[k], f"{sizes['areas_by_status'].get(st, 0):,}", k)
+        self.assertEqual(sum(int(got[k].replace(",", "")) for k, _ in bm.VERDICT_STATS), sizes["areas"])
+        self.assertEqual(got["researched_pct"], f"{sizes['acres_with_researched_rule_pct']:g}%")
+        self.assertEqual(got["definite_pct"], f"{sizes['acres_with_definite_cited_rule_pct']:g}%")
+        self.assertIn("<h2>What changed this week</h2>", html)
 
 
 class StatewideTest(unittest.TestCase):
