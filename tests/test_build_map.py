@@ -968,9 +968,10 @@ class FreshnessWave5Test(unittest.TestCase):
         for old, st in want.items():
             self.assertNotIn(old, rows); self.assertTrue(ov[old]["drop"], old)
             r = rows[old + "-v2"]
-            self.assertEqual((r["takeoff_landing"], r["confidence"], r["verified_on"]), (st, "medium", "2026-12-08"), old)
+            self.assertEqual((r["takeoff_landing"], r["confidence"]), (st, "medium"), old)
+            self.assertGreaterEqual(r["verified_on"], "2026-12-08", old)  # a later verbatim re-read may re-date it (wave 8)
             self.assertEqual((r["agency_match"], r["unit_match"], r["scope"]), (main_keys[old], "", ""), old)  # CPAD keys verbatim
-            self.assertTrue(r["flags"].startswith("REPLACES " + old), old)
+            self.assertIn("REPLACES " + old, r["flags"], old)  # later waves prefix their own note
         self.assertEqual(rows["antioch-parks-v2"]["quote"], "No person shall operate any motor-driven airplane, rocket or other flying model in a park.")
         self.assertIn('"Motorized models, including aerial systems (13-24.034)"', rows["city-santa-rosa-parks-v2"]["quote"])
         self.assertIn("13-24.034", rows["city-santa-rosa-parks-v2"]["section_cite"])
@@ -1121,6 +1122,35 @@ class PaloAltoOpenSpaceTest(unittest.TestCase):
             self.assertEqual(r["quote"], city["quote"])
             self.assertIn("'No remote-controlled devices.'", r["flags"])
             self.assertIn("showed no repeal of § 22.04.200(a)", r["flags"])
+
+
+class FreshnessWave8Test(unittest.TestCase):
+    """Freshness wave 8 (2026-12-11; Sinny rulings K1-K8): third try on unreadable rows. Roseville (RMC 8.02.200(A)(11),
+    'apparatus for aviation (manned or unmanned)', permit) -> Permit needed; the SW Riverside Multi-Species Reserve gets its
+    own Permit-needed unit row and mwd-socal-reserves narrows to Lake Mathews (Not verified). Marin County parks' 'aircraft
+    of any nature' stays Not verified (Redwood City precedent); Santa Rosa v2 is kept with the conflict flagged."""
+    def test_rulings(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        ov = json.loads((REPO / "data" / "research" / "overrides.json").read_text())["rows"]
+        self.assertNotIn("city-roseville-parks", rows); self.assertTrue(ov["city-roseville-parks"]["drop"])
+        r = rows["city-roseville-parks-v2"]
+        self.assertEqual((r["takeoff_landing"], r["confidence"], r["agency_match"], r["unit_match"], r["scope"]),
+                         ("Permit needed", "medium", "Roseville, City of", "", "county:Placer"))
+        self.assertIn("(manned or unmanned)", r["quote"])
+        sw = rows["mwd-socal-reserves-sw-riverside"]
+        self.assertEqual((sw["takeoff_landing"], sw["agency_match"], sw["unit_match"]),
+                         ("Permit needed", "Riverside County Habitat Conservation Agency", "Southwestern Riverside County Multi-Species Reserve"))
+        self.assertIn("drones", sw["quote"])
+        lm = rows["mwd-socal-reserves"]
+        self.assertEqual((lm["takeoff_landing"], lm["unit_match"]), ("Not verified", "Lake Mathews - Estelle Mountain Reserve"))
+        self.assertEqual(rows["marin-county-parks"]["takeoff_landing"], "Not verified")
+        self.assertIn("aircraft of any nature", rows["marin-county-parks"]["flags"])
+        sr = rows["city-santa-rosa-parks-v2"]
+        self.assertEqual(sr["takeoff_landing"], "Permit needed"); self.assertIn("CONFLICT kept, not downgraded", sr["flags"])
+        for rid in ("county-riverside-filming", "martinez-parks", "city-san-marcos-parks", "county-orange-parks", "city-long-beach-parks"):
+            self.assertEqual(rows[rid]["takeoff_landing"], "Not verified", rid)
+            self.assertIn("Freshness 8 (2026-12-11)", rows[rid]["flags"], rid)
+        self.assertTrue(rows["hoopa-valley-tribe"]["flags"].startswith("Tribal code not found to address UAS"))
 
 
 class AboutStatsTest(unittest.TestCase):

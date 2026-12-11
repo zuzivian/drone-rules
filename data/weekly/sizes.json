@@ -31,7 +31,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 827,
+ "index_kb": 828,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -46,9 +46,9 @@
  ],
  "search_entries": 17046,
  "areas_by_status": {
-  "Not verified": 84714,
+  "Not verified": 84255,
   "Prohibited": 32468,
-  "Permit needed": 13763,
+  "Permit needed": 14222,
   "Permitted": 32101
  },
  "nlcs_holdings": 14,
