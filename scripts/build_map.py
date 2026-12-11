@@ -1417,7 +1417,21 @@ def page_stats(cpad_feats, rules, areas, auto, reg):
     return {"researched_pct": f"{cov['acres_with_researched_rule_pct']:g}%", "definite_pct": f"{cov['acres_with_definite_cited_rule_pct']:g}%",
             "agencies": f"{cov['agencies_with_researched_rule']:,}", "counties": str(len(reg["counties"])),
             "wilderness": str(sum(1 for a in areas if a["kind"] == "wilderness")),
-            "first_checked": fmt(dates[0] if dates else ""), "last_checked": fmt(dates[-1] if dates else "")}
+            "first_checked": fmt(dates[0] if dates else ""), "last_checked": fmt(dates[-1] if dates else ""),
+            **area_verdict_stats(areas, rules)}
+
+
+VERDICT_STATS = (("areas_prohibited", "Prohibited"), ("areas_permit", "Permit needed"), ("areas_permitted", "Permitted"),
+                 ("areas_not_verified", "Not verified"))
+
+
+def area_verdict_stats(areas, rules):
+    """Mapped areas by takeoff verdict for the About page, counted exactly as sizes.json "areas_by_status" (one per area)."""
+    n = {}
+    for a in areas:
+        st = rules[a["rule"]]["takeoff_landing"]
+        n[st] = n.get(st, 0) + 1
+    return {"areas_total": f"{len(areas):,}", **{k: f"{n.get(st, 0):,}" for k, st in VERDICT_STATS}}
 
 
 def dt_date(s):
