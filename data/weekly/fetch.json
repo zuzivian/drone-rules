@@ -1,164 +1,182 @@
 {
  "osm_paloalto.json": {
-  "status": "error",
-  "error": "HTTP Error 502: Bad Gateway",
+  "status": "updated",
   "old": 233,
-  "fetched_at": ""
+  "new": 234,
+  "bytes": 1146504,
+  "fetched_at": "2026-12-14"
+ },
+ "osm_norcal_airports.json.gz": {
+  "status": "partial",
+  "old": 0,
+  "new": 42,
+  "bytes": 92484,
+  "fetched_at": "2026-12-14",
+  "cells": "6/56",
+  "cells_fetched": 6,
+  "cells_failed": 3,
+  "cell_errors": [
+   "35_-121: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: not JSON: b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHT",
+   "35_-118: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: not JSON: b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHT",
+   "36_-120: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: not JSON: b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHT"
+  ]
+ },
+ "osm_socal_airports.json.gz": {
+  "status": "partial",
+  "old": 0,
+  "new": 108,
+  "bytes": 251241,
+  "fetched_at": "2026-12-14",
+  "cells": "8/25",
+  "cells_fetched": 8,
+  "cells_failed": 1,
+  "cell_errors": [
+   "33_-119: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: not JSON: b'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHT"
+  ]
  },
  "cpad_holdings.geojson": {
   "status": "unchanged",
   "old": 237,
   "new": 237,
   "bytes": 592947,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "stanford_lands.geojson": {
   "status": "unchanged",
   "old": 24,
   "new": 24,
   "bytes": 129709,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "faa_uasfm.geojson": {
   "status": "updated",
   "old": 187,
   "new": 187,
-  "bytes": 217774,
-  "fetched_at": "2026-12-08"
+  "bytes": 217766,
+  "fetched_at": "2026-12-14"
  },
  "faa_nsufr.geojson": {
-  "status": "updated",
+  "status": "unchanged",
   "old": 5,
   "new": 5,
   "bytes": 5253,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "faa_fria.geojson": {
-  "status": "updated",
-  "old": 17,
+  "status": "unchanged",
+  "old": 18,
   "new": 18,
   "bytes": 13530,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "cpad_norcal.geojson.gz": {
   "status": "unchanged",
   "old": 80145,
   "new": 80145,
   "bytes": 54829508,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "faa_uasfm_norcal.geojson.gz": {
   "status": "updated",
   "old": 16672,
   "new": 16672,
   "bytes": 6546533,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "faa_nsufr_norcal.geojson": {
   "status": "unchanged",
   "old": 80,
   "new": 80,
   "bytes": 800612,
-  "fetched_at": "2026-12-08"
- },
- "osm_norcal_airports.json.gz": {
-  "status": "error-optional",
-  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
-  "old": 0,
-  "fetched_at": ""
+  "fetched_at": "2026-12-14"
  },
  "counties_norcal.geojson.gz": {
-  "status": "unchanged",
+  "status": "updated",
   "old": 48,
   "new": 48,
-  "bytes": 5025363,
-  "fetched_at": "2026-12-08"
+  "bytes": 5026524,
+  "fetched_at": "2026-12-14"
  },
  "faa_airports_norcal.geojson": {
   "status": "unchanged",
   "old": 521,
   "new": 521,
   "bytes": 301339,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "wilderness_norcal.geojson.gz": {
   "status": "unchanged",
   "old": 162,
   "new": 162,
   "bytes": 40904748,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "county_pop.json": {
   "status": "unchanged",
   "old": 58,
   "new": 58,
   "bytes": 1117,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "blm_nlcs_norcal.geojson": {
   "status": "unchanged",
   "old": 1,
   "new": 1,
   "bytes": 5286,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "cpad_socal.geojson.gz": {
   "status": "unchanged",
   "old": 82628,
   "new": 82628,
   "bytes": 46932402,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "faa_uasfm_socal.geojson.gz": {
   "status": "updated",
   "old": 16015,
   "new": 16015,
   "bytes": 6283855,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "faa_nsufr_socal.geojson": {
   "status": "unchanged",
   "old": 136,
   "new": 136,
   "bytes": 1590421,
-  "fetched_at": "2026-12-08"
- },
- "osm_socal_airports.json.gz": {
-  "status": "error-optional",
-  "error": "overpass: overpass-api.de: HTTP Error 502: Bad Gateway | overpass.kumi.systems: Expecting value: line 1 column 1 (char 0) | overpass.private.coffee: Expecting value: line 1 column 1 (char 0) | overpas",
-  "old": 0,
-  "fetched_at": ""
+  "fetched_at": "2026-12-14"
  },
  "counties_socal.geojson.gz": {
-  "status": "unchanged",
+  "status": "updated",
   "old": 10,
   "new": 10,
-  "bytes": 754530,
-  "fetched_at": "2026-12-08"
+  "bytes": 754964,
+  "fetched_at": "2026-12-14"
  },
  "faa_airports_socal.geojson": {
   "status": "unchanged",
   "old": 486,
   "new": 486,
   "bytes": 283059,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "wilderness_socal.geojson.gz": {
   "status": "unchanged",
   "old": 141,
   "new": 141,
   "bytes": 31679343,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "blm_nlcs_socal.geojson": {
   "status": "unchanged",
   "old": 1,
   "new": 1,
   "bytes": 5286,
-  "fetched_at": "2026-12-08"
+  "fetched_at": "2026-12-14"
  },
  "games.json": {
-  "status": "kept-old",
-  "new": 0
+  "status": "updated",
+  "new": 6,
+  "source": "gostanford.com"
  }
 }

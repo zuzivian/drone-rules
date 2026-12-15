@@ -2,19 +2,19 @@
  "region": "ca",
  "counties": 58,
  "cpad_holdings": 162773,
- "areas": 163046,
+ "areas": 163162,
  "agencies": 1262,
  "unresearched_agencies": 1034,
  "wilderness_areas": 176,
- "osm_airports": 51,
+ "osm_airports": 167,
  "osm_airports_file": [
   "osm_bay_airports.json",
   "osm_norcal_airports.json.gz",
   "osm_socal_airports.json.gz"
  ],
- "uncontrolled_airports": 387,
- "uncontrolled_from_faa_points": 357,
- "uncontrolled_outline_plus_point": 30,
+ "uncontrolled_airports": 413,
+ "uncontrolled_from_faa_points": 292,
+ "uncontrolled_outline_plus_point": 95,
  "advisory_outlines": "outline",
  "aerodrome_spot_conflicts": [],
  "faa_cells": 28826,
@@ -25,13 +25,13 @@
   "Permit needed": 972
  },
  "overflight_from_manager": 55,
- "tiles": 1342,
- "tiles_total_kb": 64918,
+ "tiles": 1344,
+ "tiles_total_kb": 64998,
  "tile_max_kb": 615,
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 828,
+ "index_kb": 842,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -44,9 +44,9 @@
   "search/southcoast.json",
   "search/valley.json"
  ],
- "search_entries": 17046,
+ "search_entries": 17157,
  "areas_by_status": {
-  "Not verified": 84255,
+  "Not verified": 84371,
   "Prohibited": 32468,
   "Permit needed": 14222,
   "Permitted": 32101

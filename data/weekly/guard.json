@@ -1,1 +1,1 @@
-{"auto_deploy": false, "review_needed": true, "reasons": ["osm_paloalto.json", "games.json"]}
+{"auto_deploy": true, "review_needed": true, "reasons": []}
