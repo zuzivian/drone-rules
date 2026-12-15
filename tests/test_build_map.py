@@ -928,18 +928,28 @@ class PageEditedRetrofitTest(unittest.TestCase):
               "sp-china-camp", "sp-candlestick-point", "sp-sugarloaf-ridge", "sp-jack-london", "sp-bothe-napa-valley",
               "sp-robert-louis-stevenson", "ccwd-los-vaqueros", "alameda-bill-osborne-field", "los-gatos-parks", "saratoga-parks"}
 
+    RUN = "2026-12-08"  # the check that saw the edits
+
     def test_retrofit(self):
+        """The snapshot holds only while a row still carries that check: every later weekly check rewrites auto_status
+        (e.g. 2026-12-15 found atherton-holbrook's new Ord. 623 source 'missing-quote'). After that, rule (c) itself is
+        checked: no extension unless 'match', and an edited row is 'match' again only once re-verified after the edit."""
         rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
         self.assertEqual(len(self.EDITED), 22)
-        for i in self.EDITED:
-            self.assertEqual(rows[i]["auto_status"], "page-edited", i)
-        for i in self.EXCL:
-            self.assertEqual(rows[i]["auto_status"], "match", i)
         spec = importlib.util.spec_from_file_location("weekly_rf", REPO / "scripts" / "weekly.py")
         wk = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(wk)
-        for i in self.EDITED:  # no extension: freshness counts from verified_on
-            self.assertEqual(wk.last_checked(rows[i]), rows[i]["verified_on"], i)
+        for i in self.EDITED:
+            r = rows[i]
+            if r["auto_checked_on"] == self.RUN:
+                self.assertEqual(r["auto_status"], "page-edited", i)
+            elif r["auto_status"] == "match":
+                self.assertGreater(r["verified_on"], self.RUN, f"{i}: 'match' again without re-verification after the edit")
+            if r["auto_status"] != "match":  # no extension: freshness counts from verified_on
+                self.assertEqual(wk.last_checked(r), r["verified_on"], i)
+        for i in self.EXCL:
+            if rows[i]["auto_checked_on"] == self.RUN:
+                self.assertEqual(rows[i]["auto_status"], "match", i)
 
 
 class RetireDuplicatesTest(unittest.TestCase):
