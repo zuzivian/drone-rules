@@ -1,90 +1,5 @@
 [
  [
-  "redwood-city-parks",
-  "baseline",
-  "https://gocodebook.com/library/us/ca/redwood-city/chapter-25-parks-and-recreation-areas/article-i-parks/division-1-in-general"
- ],
- [
-  "sp-olompali-v2",
-  "match",
-  "https://www.parks.ca.gov/?page_id=469"
- ],
- [
-  "city-roseville-parks-v2",
-  "match",
-  "https://ecode360.com/42757595"
- ],
- [
-  "county-san-luis-obispo-parks-v2",
-  "match",
-  "https://slocountyparks.com/wp-content/uploads/2026/10/Standard-County-Park-Regulations.R9.2026.pdf"
- ],
- [
-  "mwd-socal-reserves-sw-riverside",
-  "blocked",
-  "https://rivcoparks.org/sw-rivco-multi-species-reserve"
- ],
- [
-  "santa-clarita-open-space-v2",
-  "match",
-  "https://ecode360.com/48592052#48592052"
- ],
- [
-  "pa-openspace-arastradero-v3",
-  "blocked",
-  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
- ],
- [
-  "pa-openspace-baylands-v3",
-  "blocked",
-  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
- ],
- [
-  "pa-openspace-other-v3",
-  "blocked",
-  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
- ],
- [
-  "city-la-verne-parks-v2",
-  "match",
-  "https://ecode360.com/49586808"
- ],
- [
-  "sp-santa-cruz-district-v4",
-  "match",
-  "https://www.parks.ca.gov/?page_id=546"
- ],
- [
-  "fremont-parks-v2",
-  "blocked",
-  "https://www.codepublishing.com/CA/Fremont/html/Fremont12/Fremont1220.html"
- ],
- [
-  "mountain-view-shoreline-v2",
-  "blocked",
-  "https://www.mountainview.gov/our-city/departments/community-services/shoreline-at-mountain-view/use-guidelines-and-permits"
- ],
- [
-  "antioch-parks-v2",
-  "blocked",
-  "https://codelibrary.amlegal.com/codes/antioch/latest/antioch_ca/0-0-0-30826"
- ],
- [
-  "city-santa-rosa-parks-v2",
-  "missing-quote",
-  "https://gocodebook.com/library/us/ca/santa-rosa/title-13-streets-sidewalks-and-public-places/chapter-13-24-parks/article-i-regulation-of-certain-activities"
- ],
- [
-  "pa-city-parks-v2",
-  "blocked",
-  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
- ],
- [
-  "pv-parks-v2",
-  "blocked",
-  "https://www.portolavalley.net/home/showpublisheddocument/6209/637725870511730000"
- ],
- [
   "stanford",
   "blocked",
   "https://doresearch.stanford.edu/policies/research-policy-handbook/environmental-health-and-safety/operation-unmanned-flying-vehicles"
@@ -170,6 +85,11 @@
   "https://ecode360.com/44000696"
  ],
  [
+  "redwood-city-parks",
+  "unchanged",
+  "https://gocodebook.com/library/us/ca/redwood-city/chapter-25-parks-and-recreation-areas/article-i-parks/division-1-in-general"
+ ],
+ [
   "usfws-don-edwards",
   "error",
   "https://www.fws.gov/refuge/don-edwards-san-francisco-bay/what-we-do/laws-regulations"
@@ -201,7 +121,7 @@
  ],
  [
   "sfds-treasure-island",
-  "page-edited",
+  "page-edited-pending",
   "https://www.modelaircraft.org/club/sf-drone-school"
  ],
  [
@@ -308,6 +228,11 @@
   "sp-robert-louis-stevenson",
   "page-edited",
   "https://www.parks.ca.gov/?page_id=472"
+ ],
+ [
+  "sp-olompali-v2",
+  "page-edited",
+  "https://www.parks.ca.gov/?page_id=469"
  ],
  [
   "sp-lake-del-valle",
@@ -446,7 +371,7 @@
  ],
  [
   "hayward-city",
-  "changed",
+  "unchanged",
   "http://www.hayward-ca.gov/police-department/transparency/uas-drone"
  ],
  [
@@ -486,7 +411,7 @@
  ],
  [
   "pleasanton-parks",
-  "changed",
+  "unchanged",
   "https://www.cityofpleasantonca.gov/your-community/parks-trails/"
  ],
  [
@@ -536,7 +461,7 @@
  ],
  [
   "sonoma-ag-open-space",
-  "changed",
+  "unchanged",
   "https://www.sonomaopenspace.org/outings-events/"
  ],
  [
@@ -566,7 +491,7 @@
  ],
  [
   "city-napa-parks",
-  "changed",
+  "unchanged",
   "https://www.cityofnapa.org/996/Parks-Use-Rules-and-Regulations"
  ],
  [
@@ -576,12 +501,12 @@
  ],
  [
   "city-san-rafael-parks",
-  "changed",
+  "unchanged",
   "https://sanrafael.gov/park-use-policy"
  ],
  [
   "city-vallejo-parks",
-  "baseline",
+  "unchanged",
   "https://www.vallejo.gov/residents/newcomers_visitors/parks_recreations"
  ],
  [
@@ -596,12 +521,12 @@
  ],
  [
   "city-benicia-parks",
-  "changed",
+  "unchanged",
   "https://ecode360.com/49795025"
  ],
  [
   "napa-land-trust",
-  "changed",
+  "unchanged",
   "https://napalandtrust.org/explore-the-land/land-trust-public-access/"
  ],
  [
@@ -611,7 +536,7 @@
  ],
  [
   "audubon-canyon-ranch",
-  "changed",
+  "unchanged",
   "https://www.allhandsecology.org/martin-griffin-preserve/"
  ],
  [
@@ -656,7 +581,7 @@
  ],
  [
   "south-san-francisco-parks",
-  "changed",
+  "unchanged",
   "https://gocodebook.com/library/us/ca/south-san-francisco/title-10-public-peace-morals-and-safety/chapter-10.36-public-parks"
  ],
  [
@@ -666,7 +591,7 @@
  ],
  [
   "millbrae-parks",
-  "changed",
+  "unchanged",
   "https://gocodebook.com/library/us/ca/millbrae/title-5-public-welfare-morals-and-conduct/chapter-5.30-parks-and-recreational-facilities"
  ],
  [
@@ -681,7 +606,7 @@
  ],
  [
   "sunnyvale-baylands-rc-field",
-  "page-edited",
+  "page-edited-pending",
   "https://www.modelaircraft.org/site/bayside-rc-club-sunnyvale-baylands-park"
  ],
  [
@@ -691,7 +616,7 @@
  ],
  [
   "milpitas-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/milpitas/title-v-public-health-safety-and-welfare/chapter-9-parks"
  ],
  [
@@ -701,7 +626,7 @@
  ],
  [
   "gilroy-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/gilroy/chapter-18-public-parks"
  ],
  [
@@ -816,7 +741,7 @@
  ],
  [
   "county-sacramento-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://ecode360.com/44030859#44030859"
  ],
  [
@@ -846,7 +771,7 @@
  ],
  [
   "county-fresno-parks",
-  "changed",
+  "unchanged",
   "https://www.fresnocountyca.gov/Departments/Public-Works-and-Planning/divisions-of-public-works-and-planning/resources-and-parks-division/parks"
  ],
  [
@@ -911,7 +836,7 @@
  ],
  [
   "mwd-delta-islands",
-  "page-edited",
+  "page-edited-pending",
   "https://www.mwdh2o.com/securing-our-imported-supplies/state-water-project/sacramento-san-joaquin-delta/"
  ],
  [
@@ -1021,7 +946,7 @@
  ],
  [
   "hoopa-valley-tribe",
-  "changed",
+  "unchanged",
   "https://www.hoopa-nsn.gov/forms-documents/tribal-titles-and-codes/"
  ],
  [
@@ -1033,6 +958,11 @@
   "kaweah-delta-wcd",
   "missing-quote",
   "https://kdwcd.com/"
+ ],
+ [
+  "city-roseville-parks-v2",
+  "match",
+  "https://ecode360.com/42757595"
  ],
  [
   "cal-poly-swanton-pacific-ranch",
@@ -1185,6 +1115,11 @@
   "https://carpinteria.granicus.com/MetaViewer.php?view_id=2&clip_id=1000&meta_id=68318"
  ],
  [
+  "county-san-luis-obispo-parks-v2",
+  "match",
+  "https://slocountyparks.com/wp-content/uploads/2026/10/Standard-County-Park-Regulations.R9.2026.pdf"
+ ],
+ [
   "county-kern-parks",
   "blocked",
   "https://www.kerncounty.com/government/parks/facilities/neighborhood-parks"
@@ -1206,7 +1141,7 @@
  ],
  [
   "wrcrca",
-  "page-edited",
+  "page-edited-pending",
   "https://www.wrc-rca.org/managing-rca-conserved-lands/"
  ],
  [
@@ -1228,6 +1163,11 @@
   "mwd-socal-reserves",
   "match",
   "https://www.rchca.us/184/Public-Access"
+ ],
+ [
+  "mwd-socal-reserves-sw-riverside",
+  "blocked",
+  "https://rivcoparks.org/sw-rivco-multi-species-reserve"
  ],
  [
   "uc-nature-reserves-norcal-v3",
@@ -1310,6 +1250,11 @@
   "https://mrca.ca.gov/parks/mrca-ordinance/"
  ],
  [
+  "santa-clarita-open-space-v2",
+  "match",
+  "https://ecode360.com/48592052#48592052"
+ ],
+ [
   "burbank-parks",
   "match",
   "https://www.burbankca.gov/documents/d/police-department/bmc_-_drones"
@@ -1341,7 +1286,7 @@
  ],
  [
   "city-escondido-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://ecode360.com/43260354"
  ],
  [
@@ -1411,12 +1356,12 @@
  ],
  [
   "usfs-applewhite-campground",
-  "page-edited",
+  "page-edited-pending",
   "http://www.fs.usda.gov/r05/sanbernardino/recreation/applewhite-campground"
  ],
  [
   "usfs-baylis-park",
-  "page-edited",
+  "page-edited-pending",
   "https://www.fs.usda.gov/r05/sanbernardino/recreation/opportunities/picnicking"
  ],
  [
@@ -1476,7 +1421,7 @@
  ],
  [
   "sd-dieguito-river-park",
-  "page-edited",
+  "page-edited-pending",
   "https://sdrp.org/general-park-rules/"
  ],
  [
@@ -1541,7 +1486,7 @@
  ],
  [
   "city-oceanside-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/oceanside/chapter-20-offenses-miscellaneous-1/article-ii-public-and-private-property-3"
  ],
  [
@@ -1656,7 +1601,7 @@
  ],
  [
   "city-santa-barbara-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://ecode360.com/44105945"
  ],
  [
@@ -1776,7 +1721,7 @@
  ],
  [
   "city-west-covina-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://corpuslaw.us/city/CA-WESTCOVINA/ordinances/16-18-unlawful-acts"
  ],
  [
@@ -1786,7 +1731,7 @@
  ],
  [
   "city-redlands-parks",
-  "page-edited",
+  "page-edited-pending",
   "https://corpuslaw.us/city/CA-REDLANDS/ordinances/12.44.210-games"
  ],
  [
@@ -1841,7 +1786,7 @@
  ],
  [
   "city-pomona-parks",
-  "changed",
+  "unchanged",
   "https://corpuslaw.us/city/CA-POMONA/chapters/38-public-conduct-in-parks"
  ],
  [
@@ -1961,7 +1906,7 @@
  ],
  [
   "sp-mclaughlin-eastshore-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://www.ebparks.org/about-us/whats-new/news/enjoy-your-new-drones-just-not-parks-0"
  ],
  [
@@ -1981,12 +1926,12 @@
  ],
  [
   "oakland-city-property-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://www.oaklandca.gov/topics/filming-with-drones-in-oakland"
  ],
  [
   "dublin-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/dublin/title-5-public-welfare/chapter-5.100-parks-and-recreation-areas-and-facilities"
  ],
  [
@@ -1996,22 +1941,37 @@
  ],
  [
   "pa-openspace-foothills-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://www.paloalto.gov/Departments/Community-Services/Parks-Open-Space-Golf-Division/Neighborhood-Parks/Foothills-Nature-Preserve"
  ],
  [
+  "pa-openspace-arastradero-v3",
+  "blocked",
+  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
+ ],
+ [
+  "pa-openspace-baylands-v3",
+  "blocked",
+  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
+ ],
+ [
+  "pa-openspace-other-v3",
+  "blocked",
+  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
+ ],
+ [
   "pacifica-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/pacifica/title-4-public-safety/chapter-10-parks-beaches-and-recreation-facilities/article-1-regulation-of-public-beaches-parks-parking-areas-and-recreation-facilities"
  ],
  [
   "belmont-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/belmont/chapter-16-parks-and-recreation-1/article-ii-use-regulations-3"
  ],
  [
   "daly-city-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/daly-city/title-12-streets-sidewalks-and-public-places/chapter-12.36-parks-and-recreational-areas"
  ],
  [
@@ -2021,27 +1981,67 @@
  ],
  [
   "san-bruno-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/san-bruno/title-9-parks-and-recreation/chapter-9.20-use-regulations"
  ],
  [
   "foster-city-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/foster-city/title-12-public-property/chapter-12.36-general-park-and-building-rules-and-regulations"
  ],
  [
   "half-moon-bay-parks-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://gocodebook.com/library/us/ca/half-moon-bay/title-9-public-peace-morals-and-welfare/part-iii-offenses-against-public-health-and-safety/chapter-9.13-park-and-beach-regulations"
  ],
  [
   "mp-bedwell-v2",
-  "page-edited",
+  "page-edited-pending",
   "https://www.menlopark.gov/Parks/Bedwell-Bayfront-Park"
  ],
  [
   "mp-city-parks-v2",
   "match",
   "https://ecode360.com/47071727"
+ ],
+ [
+  "city-la-verne-parks-v2",
+  "match",
+  "https://ecode360.com/49586808"
+ ],
+ [
+  "sp-santa-cruz-district-v4",
+  "page-edited",
+  "https://www.parks.ca.gov/?page_id=546"
+ ],
+ [
+  "fremont-parks-v2",
+  "blocked",
+  "https://www.codepublishing.com/CA/Fremont/html/Fremont12/Fremont1220.html"
+ ],
+ [
+  "mountain-view-shoreline-v2",
+  "blocked",
+  "https://www.mountainview.gov/our-city/departments/community-services/shoreline-at-mountain-view/use-guidelines-and-permits"
+ ],
+ [
+  "antioch-parks-v2",
+  "blocked",
+  "https://codelibrary.amlegal.com/codes/antioch/latest/antioch_ca/0-0-0-30826"
+ ],
+ [
+  "city-santa-rosa-parks-v2",
+  "missing-quote",
+  "https://gocodebook.com/library/us/ca/santa-rosa/title-13-streets-sidewalks-and-public-places/chapter-13-24-parks/article-i-regulation-of-certain-activities"
+ ],
+ [
+  "pa-city-parks-v2",
+  "blocked",
+  "https://codelibrary.amlegal.com/codes/paloalto/latest/paloalto_ca/0-0-0-83694"
+ ],
+ [
+  "pv-parks-v2",
+  "blocked",
+  "https://www.portolavalley.net/home/showpublisheddocument/6209/637725870511730000"
  ]
 ]
