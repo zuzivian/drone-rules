@@ -85,22 +85,22 @@ jobs:
           git add -A data app
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           if [ "${{ steps.guard.outputs.auto_deploy }}" = "true" ]; then
-            git commit -m "Weekly data refresh $(date -u +%F)"
+            git commit -m "Weekly data refresh $(TZ=America/Los_Angeles date +%F)"
             git push
             if [ -n "$HOOK" ]; then curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy triggered"; fi
           else
-            BR="weekly/$(date -u +%F)"
+            BR="weekly/$(TZ=America/Los_Angeles date +%F)"
             git checkout -b "$BR"
-            git commit -m "Weekly data refresh $(date -u +%F) (held for review)"
+            git commit -m "Weekly data refresh $(TZ=America/Los_Angeles date +%F) (held for review)"
             git push -u origin "$BR"
-            gh pr create --title "Weekly data refresh $(date -u +%F) (held)" --body-file "data/weekly/$(date -u +%F).md"
+            gh pr create --title "Weekly data refresh $(TZ=America/Los_Angeles date +%F) (held)" --body-file "data/weekly/$(TZ=America/Los_Angeles date +%F).md"
           fi
 
       - name: Summary issue
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh label create weekly --color 1849a9 --description "Weekly maintenance report" 2>/dev/null || true
-          gh issue create --title "Weekly check $(date -u +%F)" --label weekly --body-file "data/weekly/$(date -u +%F).md"
+          gh issue create --title "Weekly check $(TZ=America/Los_Angeles date +%F)" --label weekly --body-file "data/weekly/$(TZ=America/Los_Angeles date +%F).md"
 
       - uses: actions/upload-artifact@v4
         if: always()
