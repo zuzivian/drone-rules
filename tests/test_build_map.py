@@ -1201,6 +1201,26 @@ class FreshnessWave9Test(unittest.TestCase):
         self.assertIn("powered by internal combustion, electricity", sm["quote"]); self.assertIn("2857CCS", sm["section_cite"])
 
 
+class FreshnessWave10Test(unittest.TestCase):
+    """Freshness wave 10 (2026-12-18): Cosumnes CSD (Ord. 15 § 3.17(A), names drones, Administrator permit), Cordova RPD
+    (district park rules, drones, set-aside areas), Sunrise RPD (Sacramento County Code 9.36.068) and Cypress (CMC 17-72(14),
+    drones, designated areas) -> Permit needed. Model-airplane-only, glider-only, gas-only, 'model crafts of any kind',
+    noise, port-zone, citywide operating rules, a rental policy and a proposed regulation are not built."""
+    def test_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        want = {"cosumnes-csd-parks": "Consumnes Community Services District", "cordova-rpd-parks": "Cordova Recreation and Park District",
+                "sunrise-rpd-parks": "Sunrise Recreation and Park District", "city-cypress-parks": "Cypress, City of"}
+        for rid, ag in want.items():
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["agency_match"], r["unit_match"], r["confidence"], r["verified_on"]),
+                             ("Permit needed", ag, "", "medium", "2026-12-18"), rid)
+            self.assertIn("drones", r["quote"], rid)
+            self.assertTrue(r["flags"].startswith("REPLACES auto-"), rid)
+        held = ("Valley-Wide", "Brentwood, City of", "Costa Mesa, City of", "Folsom, City of", "Davis, City of", "Tracy, City of",
+                "Manteca, City of", "Stockton, City of", "Encinitas, City of", "Lake Forest, City of", "California State Coastal Conservancy")
+        self.assertFalse([r["id"] for r in rows.values() if any(h in r["agency_match"] for h in held)])
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
