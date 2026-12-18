@@ -1181,6 +1181,21 @@ class FreshnessWave9Test(unittest.TestCase):
             self.assertIn(q, r["quote"], rid)
             self.assertTrue(r["flags"].startswith("REPLACES auto-"), rid)
             self.assertEqual(r["verified_on"], "2026-12-17", rid)
+        ag = rows["city-agoura-hills-parks"]
+        self.assertEqual((ag["takeoff_landing"], ag["agency_match"], ag["unit_match"]), ("Prohibited", "Agoura Hills, City of", ""))
+        self.assertIn("(AHMC 4910)", ag["quote"]); self.assertIn("code text not read", ag["flags"])
+        units = {"community-park": "Chino Hills Community Park", "grand-avenue": "Grand Avenue Park", "veterans": "Veterans Park",
+                 "english-springs": "English Springs Park", "mccoy": "McCoy Equestrian Center"}
+        for slug, unit in units.items():
+            r = rows["city-chino-hills-" + slug]
+            self.assertEqual((r["takeoff_landing"], r["agency_match"], r["unit_match"]), ("Prohibited", "Chino Hills, City of", unit))
+        # K2: no new agency-level allowance until the current code text is read. The only Permitted row stays the
+        # SoCal wave 3 unit list, which names none of the five excepted parks.
+        permitted = [r for r in rows.values() if r["agency_match"] == "Chino Hills, City of" and r["takeoff_landing"] == "Permitted"]
+        self.assertEqual([r["id"] for r in permitted], ["city-chino-hills-parks"])
+        listed = {u.strip() for u in permitted[0]["unit_match"].split("|")}
+        self.assertFalse(listed & set(units.values()))
+        self.assertFalse([r for r in rows.values() if r["agency_match"] == "Santa Monica, City of"])
 
 
 class AboutStatsTest(unittest.TestCase):
