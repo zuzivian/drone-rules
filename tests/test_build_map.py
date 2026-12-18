@@ -1163,6 +1163,26 @@ class FreshnessWave8Test(unittest.TestCase):
         self.assertTrue(rows["hoopa-valley-tribe"]["flags"].startswith("Tribal code not found to address UAS"))
 
 
+class FreshnessWave9Test(unittest.TestCase):
+    """Freshness wave 9 (2026-12-17): four unresearched public agencies get sourced code rows. LA Rec and Parks (LAMC
+    63.44(B)(8), 'aircraft or powered models thereof', set-aside areas), Paramount (PMC 9.32.220(K), names drones,
+    designated areas) and Southgate RPD (Sacramento County Code 9.36.068, names drones) -> Permit needed; Rolling Hills
+    Estates (RHEMC 8.36.040, powered model aircraft citywide, no exception) -> Prohibited. No researched Not-verified rows
+    were added for auto agencies (that would switch off managing-agency copies)."""
+    def test_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        want = {"city-los-angeles-rap-parks": ("Permit needed", "Los Angeles Department of Recreation and Parks, City of", "powered models"),
+                "city-paramount-parks": ("Permit needed", "Paramount, City of", "drones"),
+                "southgate-rpd-parks": ("Permit needed", "Southgate Recreation and Park District", "drones"),
+                "city-rolling-hills-estates": ("Prohibited", "Rolling Hills Estates, City of", "electric motor or fueled engine")}
+        for rid, (st, ag, q) in want.items():
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["agency_match"], r["unit_match"], r["confidence"]), (st, ag, "", "medium"), rid)
+            self.assertIn(q, r["quote"], rid)
+            self.assertTrue(r["flags"].startswith("REPLACES auto-"), rid)
+            self.assertEqual(r["verified_on"], "2026-12-17", rid)
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
