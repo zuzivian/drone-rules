@@ -1,7 +1,7 @@
 /* Can I launch here? Palo Alto map beta. Plain JS, no build step. */
 "use strict";
 window.__initialSearch = location.search; // check() rewrites the URL; plan.js needs the original (card links)
-const REPORT_TO = "natwong@stanford.edu"; // where "Report a problem" emails go
+const REPORT_TO = ""; // optional project inbox for "Email photo"; empty hides that button (reports still go to /api/report)
 const STALE_DAYS = 90;    // show "re-check due" after this
 const EXPIRE_DAYS = 180;  // after this, "Permitted" is shown as Not verified
 const EDGE_M = 40;        // warn when this close to a boundary (or GPS accuracy, if worse)
@@ -808,11 +808,12 @@ $("#report-send").onclick = async e => {
     const res = await fetch("/api/report", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(reportPayload(f)) });
     if (!res.ok) throw new Error(res.status);
     log("report", { st:f.get("kind").slice(0, 16) });
-    $("#report-status").textContent = "Thanks, it's in. To add a photo of the sign, use Email photo.";
+    $("#report-status").textContent = REPORT_TO ? "Thanks, it's in. To add a photo of the sign, use Email photo." : "Thanks, it's in.";
   } catch (err) {
-    $("#report-status").textContent = "Couldn't send (offline?). Use Email photo instead, or Copy text.";
+    $("#report-status").textContent = REPORT_TO ? "Couldn't send (offline?). Use Email photo instead, or Copy text." : "Couldn't send (offline?). Use Copy text and try again later.";
   }
 };
+if (!REPORT_TO) { $("#report-email").hidden = true; $("#report-photo-tip").hidden = true; }
 $("#report-email").onclick = () => {
   const form = $("#report-form");
   if (!form.reportValidity()) return;
