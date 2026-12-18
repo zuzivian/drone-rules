@@ -4,7 +4,7 @@
  "cpad_holdings": 162773,
  "areas": 163162,
  "agencies": 1262,
- "unresearched_agencies": 1034,
+ "unresearched_agencies": 1029,
  "wilderness_areas": 176,
  "osm_airports": 167,
  "osm_airports_file": [
@@ -22,16 +22,16 @@
  "coverage": "union",
  "managed_by_inference": {
   "Prohibited": 930,
-  "Permit needed": 972
+  "Permit needed": 2055
  },
  "overflight_from_manager": 55,
  "tiles": 1344,
- "tiles_total_kb": 64998,
+ "tiles_total_kb": 64999,
  "tile_max_kb": 615,
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 842,
+ "index_kb": 846,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -46,9 +46,9 @@
  ],
  "search_entries": 17157,
  "areas_by_status": {
-  "Not verified": 84371,
-  "Prohibited": 32468,
-  "Permit needed": 14222,
+  "Not verified": 83034,
+  "Prohibited": 32494,
+  "Permit needed": 15533,
   "Permitted": 32101
  },
  "nlcs_holdings": 14,
@@ -59,7 +59,7 @@
   "California State Lands Commission": 34,
   "Fresno, County of": 2,
   "Long Beach, City of": 1,
-  "Los Angeles - Department of Water and Power, City of": 60,
+  "Los Angeles - Department of Water and Power, City of": 51,
   "Monterey County Water Resources Agency": 2,
   "National Audubon Society": 61,
   "Orange, County of": 2,
@@ -77,5 +77,5 @@
  "cpad_acres": 50092894,
  "acres_with_researched_rule_pct": 97.5,
  "acres_with_definite_cited_rule_pct": 64.3,
- "agencies_with_researched_rule": 329
+ "agencies_with_researched_rule": 336
 }
