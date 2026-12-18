@@ -648,6 +648,48 @@ function renderLand(list, origin) {
     </li>`).join("")}</ul>`;
 }
 
+// ---------- near me ----------
+// Every named area near you with its answer (Not verified included), from the local search index only: no third-party
+// calls. Your location is asked for only on tap, used once here and never stored or logged.
+const NEAR_KM = 25, NEAR_SHOW = 10;
+const NEAR_LABEL = { "Prohibited":"No", "Permit needed":"Permit needed", "Permitted":"Allowed", "Not verified":"Not verified" };
+function nearList(origin) {
+  const seen = new Set(), out = [];
+  const rows = ROWS.map(e => ({ e, d:km(origin, { lat:e[1], lon:e[2] }) })).filter(x => x.d <= NEAR_KM).sort((a, b) => a.d - b.d);
+  for (const { e, d } of rows) {
+    if (out.length >= NEAR_SHOW) break;
+    if (seen.has(e[0])) continue;
+    seen.add(e[0]);
+    const sts = [...new Set([e[3]].concat(e[6] || []).map(id => statusOf(MAP.rules[id])))];
+    out.push({ name:e[0], lat:e[1], lon:e[2], d, st:sts.length === 1 ? sts[0] : "Not verified", varies:sts.length > 1,
+               sub:[e[5], e[4] && `${e[4]} County`].filter(Boolean).join(" · ") });
+  }
+  return out;
+}
+async function renderNear(pos, note) {
+  await loadIndex();
+  const c = map.getCenter(), origin = pos || { lat:c.lat, lon:c.lng }, list = nearList(origin);
+  const ref = pos ? "you" : "the map center";
+  $("#sheet-body").innerHTML = `${HILLS}<h2>Near me</h2>
+    <p class="muted">${note ? esc(note) + " " : ""}Named parks and open spaces within ${Math.round(NEAR_KM * 0.621371)} mi of ${ref}, nearest first, with each landowner's answer.</p>
+    ${list.length ? `<ul class="spots">${list.map(x => `<li>
+      <span class="nm"><span class="badge b-${dash(x.st)}">${x.varies ? "Varies" : NEAR_LABEL[x.st] || "Not verified"}</span> ${esc(x.name)}</span>
+      <span class="req">${esc(x.sub)}${x.varies ? ". Rules vary by part: check the exact spot." : x.st === "Not verified" ? ". Not verified. Don't launch yet." : "."}</span>
+      <span class="go">${mi(x.d)}<a href="#" data-land="${x.lat},${x.lon}">Check spot</a></span>
+    </li>`).join("")}</ul>` : `<p class="muted">No named areas within ${Math.round(NEAR_KM * 0.621371)} mi of ${ref}.</p>`}
+    <p class="fine">Not verified never means allowed. Straight-line distances. ${pos ? "Your location was used once on this phone and is not saved or sent." : ""}</p>`;
+  $("#sheet").scrollTop = 0;
+  if (list.length) map.fitBounds(L.latLngBounds([[origin.lat, origin.lon], ...list.slice(0, 3).map(x => [x.lat, x.lon])]).pad(0.15), { animate:false });
+  log("near", { how:pos ? "gps" : "center", n:list.length });
+}
+function openNear() {
+  if (!navigator.geolocation) return renderNear(null, "Location isn't available in this browser.");
+  $("#sheet-body").innerHTML = `${HILLS}<h2>Near me</h2><p class="muted">Getting your location…</p>`;
+  navigator.geolocation.getCurrentPosition(p => renderNear({ lat:p.coords.latitude, lon:p.coords.longitude }),
+    err => renderNear(null, err.code === 1 ? "Location is off for this site, so this list is around the map center." : "Couldn't get your location, so this list is around the map center."),
+    { enableHighAccuracy:false, timeout:15000, maximumAge:60000 });
+}
+
 // ---------- search ----------
 // Region-wide name index (search.json, or one file per county group when it gets big: MAP.meta.search) loads on first use.
 // Search entry: [name, lat, lon, rid, place, type, other rids?]. A split unit (several owners' rules) never shows
@@ -767,6 +809,7 @@ document.addEventListener("click", e => {
   if (e.target.id === "btn-copy-ask" && last) { navigator.clipboard.writeText(last.askBody || "").then(() => { e.target.textContent = "Copied"; }, () => {}); log("ask", { how:"copy" }); }
   const ask = e.target.closest("[data-ask]"); if (ask) log("ask", { how:ask.dataset.ask });
   if (e.target.closest("#btn-finder, [data-finder]")) openFinder();
+  if (e.target.id === "btn-near") openNear();
   const f = e.target.closest("[data-filter]"); if (f) { finderFilter = f.dataset.filter; openFinder(true); }
   const rt = e.target.closest("#btn-route, [data-route]"); if (rt && window.Route) Route.enter(rt.id === "btn-route" ? last : null);
 });

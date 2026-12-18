@@ -1,6 +1,6 @@
 /* Offline support: app shell and data are cached on install; map tiles you have viewed are kept for later.
    Bump VERSION whenever app files or data change so phones pick up the new rules. */
-const VERSION = "fbd3539ebe";
+const VERSION = "9bcfee708a";
 const SHELL = ["./", "index.html", "app.js", "plan.js", "route-core.js", "route.js", "app.css", "data.js", "map-data.js", "rules-detail.json", "about.html", "list.html",
   "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css"];
 const TILE_CACHE = "tiles-v1", MAX_TILES = 600;
