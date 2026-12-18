@@ -154,6 +154,30 @@ with sync_playwright() as p:
         sign_ok(page, "Lincoln Park")
         page.screenshot(path=f"{SHOTS}/e2e-not-verified.png")
 
+    with section("Near me (location on tap, local index only, nothing stored)"):
+        # The context grants geolocation at Rinconada (Palo Alto). Nearest named areas with every answer, Not verified included.
+        page.goto(BASE, wait_until="networkidle")
+        n0 = page.evaluate("() => performance.getEntriesByType('resource').length")
+        page.click("#btn-near")
+        page.wait_for_selector("#sheet ul.spots li")
+        ok("Near me" in page.locator("#sheet h2").inner_text(), "Near me view opens")
+        n = page.locator("#sheet ul.spots li").count()
+        ok(1 <= n <= 10, f"Near me lists 1-10 named areas ({n})")
+        rows = page.evaluate("() => [...document.querySelectorAll('#sheet ul.spots li')].map(li => [li.querySelector('.badge').textContent, li.querySelector('.req').textContent])")
+        ok(all(b in ("No", "Permit needed", "Allowed", "Not verified", "Varies") for b, _ in rows), f"Near me badges are the four answers or Varies: {sorted({b for b, _ in rows})}")
+        ok(all("Don't launch yet" in r for b, r in rows if b == "Not verified"), "every Not verified row says Don't launch yet")
+        ok(any(b == "Not verified" for b, _ in rows) or n < 10, "Not verified areas are listed, not hidden")
+        stext = page.locator("#sheet").inner_text()
+        ok("Not verified never means allowed." in stext and "not saved or sent" in stext, "Near me: safety line and the location-privacy line")
+        # No third-party calls from this view: every fetch/XHR it made is same-origin (map tiles are images, not counted).
+        calls = page.evaluate("n0 => performance.getEntriesByType('resource').slice(n0).filter(e => ['fetch','xmlhttprequest','beacon'].includes(e.initiatorType)).map(e => e.name)", n0)
+        ok(all(c.startswith(BASE.rstrip('/')) or c.startswith('/') for c in calls), f"Near me makes only same-origin fetches: {[c for c in calls if not c.startswith(BASE.rstrip('/'))][:3]}")
+        ok(page.evaluate("() => !/37\\.44|-122\\.14/.test(JSON.stringify(localStorage))"), "the location is not written to localStorage")
+        page.screenshot(path=f"{SHOTS}/e2e-near-me.png")
+        page.locator("#sheet ul.spots li a[data-land]").first.click()
+        page.wait_for_selector(".verdict")
+        sign_ok(page, "Near me > Check spot")
+
     with section("Deep links"):
         # Deep links: prohibited, club site with 0 ft conflict, club site in uncontrolled airspace
         cases = [("Foothills", "?lat=37.35270&long=-122.17300", "No."),
