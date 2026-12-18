@@ -17,7 +17,7 @@ Ask every interviewee: "Who else should I talk to?" Snowball is the fastest path
 ## Script (25 minutes)
 
 Intro (1 min)
-"Thanks for doing this. I'm a Stanford GSB student and former air defense officer, and I'm trying to understand how pilots figure out where they can legally fly around here. I'm not selling anything. Is it OK if I take notes?"
+"Thanks for doing this. I'm [one-line intro], and I'm trying to understand how pilots figure out where they can legally fly around here. I'm not selling anything. Is it OK if I take notes?"
 
 Warm up (3 min)
 1. What do you fly, and what for? How often in a typical month?
@@ -55,7 +55,7 @@ What to listen for (decision signals)
 
 ### 1. Stanford Flight Club Slack (#fly-day or #tornadrone)
 
-Hey all, Nat here (GSB '28, new to the club). I'm digging into a question that's bugged me since I started flying around here: how do you figure out if you're allowed to take off from a given park? Stanford, Shoreline, Midpen and the city parks all seem to have different rules, and the federal apps don't show most of them.
+Hey all, [name] here ([one-line intro]). I'm digging into a question that's bugged me since I started flying around here: how do you figure out if you're allowed to take off from a given park? Stanford, Shoreline, Midpen and the city parks all seem to have different rules, and the federal apps don't show most of them.
 
 If you fly drones, I'd love 20 minutes to hear how you check before a flight and any time you got stopped or weren't sure. Coffee on me at [place]. Reply here or DM me. Thanks!
 
@@ -65,12 +65,12 @@ Subject: 20 minutes on where you fly?
 
 Hi [name],
 
-I'm Nat, a first-year at the GSB and a former air defense officer. I'm researching how drone pilots on the Peninsula figure out where they can legally take off and land, since most local park rules don't show up in B4UFLY or Aloft.
+I'm [name], [one-line intro]. I'm researching how drone pilots on the Peninsula figure out where they can legally take off and land, since most local park rules don't show up in B4UFLY or Aloft.
 
 Since the club is the sanctioned way to fly on campus, you all probably know this better than anyone. Would you, or a couple of your members, be up for a 20 minute chat in the next two weeks? I'm happy to share what I've found so far on local rules in return.
 
 Thanks,
-Nat
+[name]
 
 ### 3. Real estate / inspection pilots (cold email or LinkedIn)
 
@@ -80,12 +80,12 @@ Hi [name],
 
 I saw your aerial work on [listing or project] in [city]. Really sharp shots.
 
-I'm a Stanford MBA student and former air defense officer researching how Part 107 pilots deal with local launch rules around the Bay Area: parks, open space districts, campuses. Would you be open to a 20 minute call? I'm not selling anything. I want to hear what you check before a job and what happens when a spot turns out to be off limits.
+I'm [one-line intro], researching how Part 107 pilots deal with local launch rules around the Bay Area: parks, open space districts, campuses. Would you be open to a 20 minute call? I'm not selling anything. I want to hear what you check before a job and what happens when a spot turns out to be off limits.
 
 Happy to work around your schedule, and I'll share a summary of the local rules I've compiled.
 
 Thanks,
-Nat Wong
+[name]
 [phone or calendar link]
 
 ### 4. Follow-up (5 days, no reply)

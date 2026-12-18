@@ -4,7 +4,7 @@ These are the parts automation can't do: asking people for permission, records o
 
 ## 1. Flight Club field day (Slack, #fly-day)
 
-Hey all, Nat here. I've been building a free map that answers "can I take off here, and where's the nearest place I can?" for the Palo Alto area, with the actual rule and source for every park: launch.natwong.dev
+Hey all, [name] here. I've been building a free map that answers "can I take off here, and where's the nearest place I can?" for the Palo Alto area, with the actual rule and source for every park: launch.natwong.dev
 
 Would anyone be up for testing it with me at the next Fly Day? 15 minutes on your phone: open it where you'd normally think about flying, try "Plan a flight", and tell me what's confusing or wrong. I'll bring [snacks / coffee]. If you can't make it, even a "Report a problem" from the app helps a lot.
 
@@ -22,7 +22,7 @@ Hi,
 I'm a Stanford student building a free public guide to where drone pilots can legally take off and land around Palo Alto. Could you send me the current text of Palo Alto Municipal Code section 22.04.200 ("Models, kites"), including the ordinance number and date it was last amended? I'd also like to know whether the Community Services Director has designated any areas where model aircraft may be flown under subsection (a).
 
 Thank you,
-Nat Wong
+[name]
 [phone]
 
 **Same request, adjust the section:**
@@ -38,9 +38,9 @@ Nat Wong
 
 Hi [name],
 
-I'm a GSB MBA1 building a free, non-commercial map that tells drone pilots whether local rules allow takeoff and landing at a spot, with a citation for each answer. It never says "allowed" without a primary source, and it marks everything else "not verified."
+I'm [one-line intro], building a free, non-commercial map that tells drone pilots whether local rules allow takeoff and landing at a spot, with a citation for each answer. It never says "allowed" without a primary source, and it marks everything else "not verified."
 
 Would you be willing to spend 30 minutes reviewing the disclaimer and how answers are worded? The current text is at launch.natwong.dev/about.html. I'm mainly worried about [liability if an answer is wrong / how to phrase "allowed"].
 
 Thanks,
-Nat
+[name]
