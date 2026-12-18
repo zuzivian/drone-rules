@@ -1195,7 +1195,10 @@ class FreshnessWave9Test(unittest.TestCase):
         self.assertEqual([r["id"] for r in permitted], ["city-chino-hills-parks"])
         listed = {u.strip() for u in permitted[0]["unit_match"].split("|")}
         self.assertFalse(listed & set(units.values()))
-        self.assertFalse([r for r in rows.values() if r["agency_match"] == "Santa Monica, City of"])
+        # 9b: current SMMC 4.55.110 read on the publisher; powered 'model plane', designated-area exception.
+        sm = rows["city-santa-monica-parks"]
+        self.assertEqual((sm["takeoff_landing"], sm["agency_match"], sm["unit_match"]), ("Permit needed", "Santa Monica, City of", ""))
+        self.assertIn("powered by internal combustion, electricity", sm["quote"]); self.assertIn("2857CCS", sm["section_cite"])
 
 
 class AboutStatsTest(unittest.TestCase):
