@@ -1287,6 +1287,27 @@ class IndexHeadroomTest(unittest.TestCase):
         self.assertIn("D._history", (REPO / "app" / "app.js").read_text())
 
 
+class FreshnessWave13Test(unittest.TestCase):
+    """Freshness wave 13 (2026-12-19): Pleasant Valley RPD (Ord. 8 § 211, UAS banned on District Lands) and the Port of
+    Los Angeles (its 'No Drone Zone' page citing LAMC 63.44(B)(8)) -> Prohibited; the Arcata Marsh & Wildlife Sanctuary
+    unit (AMC 3851(D)) -> Prohibited; Orange, Alhambra, Watsonville and the Puente Hills HPA's other units -> Permit needed;
+    five named Del Mar parks/beaches (DMMC 9.40.050(C)) -> Permit needed. Puente Hills Preserve keeps its Prohibited row."""
+    def test_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        want = {"pleasant-valley-rpd-parks": "Prohibited", "port-of-los-angeles-land": "Prohibited", "city-arcata-marsh": "Prohibited",
+                "city-orange-parks": "Permit needed", "city-alhambra-parks": "Permit needed", "city-watsonville-parks": "Permit needed",
+                "puente-hills-hpa-other": "Permit needed", "city-del-mar-seagrove": "Permit needed", "city-del-mar-city-beach": "Permit needed"}
+        for rid, st in want.items():
+            self.assertEqual(rows[rid]["takeoff_landing"], st, rid)
+            self.assertTrue(rows[rid]["flags"].startswith("REPLACES auto-"), rid)
+        self.assertEqual(rows["puente-hills-habitat"]["takeoff_landing"], "Prohibited")
+        self.assertEqual(rows["city-arcata-marsh"]["unit_match"], "Arcata Marsh & Wildlife Sanctuary")
+        self.assertNotIn("omwd-elfin-forest", rows)
+        self.assertIn("Freshness 13 (2026-12-19)", rows["olivenhain-mwd"]["flags"])
+        held = {"Tustin, City of", "Placentia, City of", "Buena Park, City of", "Jurupa Community Services District"}
+        self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
