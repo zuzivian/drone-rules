@@ -745,7 +745,11 @@ def compact_rule(r, rules=None):
     return keep
 
 
-AUTO_EXPAND = ("(function(){var R0=window.MAP.rules,C=['auto_checked_on','auto_status','source_hash','pilot_confirmed_on','pilot_reports','lat','lon','spot'];"
+AUTO_EXPAND = ("(function(){"
+               # federal cautions: detail and source text are shipped once in caution_text and referenced by index
+               "var T=window.MAP.caution_text||[];(window.MAP.cautions||[]).forEach(function(c){if('dt' in c){c.detail=T[c.dt];delete c.dt;}"
+               "if('su' in c){c.source_url=T[c.su];delete c.su;}});delete window.MAP.caution_text;"
+               "var R0=window.MAP.rules,C=['auto_checked_on','auto_status','source_hash','pilot_confirmed_on','pilot_reports','lat','lon','spot'];"
                # managing-agency copies: base rule's fields, then the copy's own (landowner, labels, overflight), flags prefixed
                "for(var j in R0){var x=R0[j];if(!x.derived_from||!R0[x.derived_from])continue;var b=R0[x.derived_from],y={};for(var f0 in b)y[f0]=b[f0];"
                "for(var f1 in x)y[f1]=x[f1];C.forEach(function(c){y[c]='';});y.radius_m='0';"
@@ -1229,10 +1233,19 @@ def main(argv=None):
     used = sorted(used | {rules[k]["derived_from"] for k in used if rules[k].get("derived_from")})  # copies need their base
     detail = {}  # rule id -> display text, shipped in app/rules-detail.json (loaded with the first tiles)
     tfr_area = [round(bbox[0] - 0.3, 2), round(bbox[1] - 0.3, 2), round(bbox[2] + 0.3, 2), round(bbox[3] + 0.3, 2)]
+    ctext, cidx, cshipped = [], {}, []
+    for c in cautions:  # 193 federal areas share 3 detail texts and 1 source URL: ship each string once
+        c = dict(c)
+        for f, short in (("detail", "dt"), ("source_url", "su")):
+            if isinstance(c.get(f), str):
+                v = c.pop(f)
+                if v not in cidx:
+                    cidx[v] = len(ctext); ctext.append(v)
+                c[short] = cidx[v]
+        cshipped.append(c)
     out = {
-        "cautions": cautions, "uncontrolled_airports": uncontrolled_apts, "rules": index_rules(rules, used, detail), "spots": spots,
+        "cautions": cshipped, "caution_text": ctext, "uncontrolled_airports": uncontrolled_apts, "rules": index_rules(rules, used, detail), "spots": spots,
         "games": json.load(open(ROOT / "data" / "games.json")) if (ROOT / "data" / "games.json").exists() else [],
-        "history": {k: v for k, v in rule_history().items() if k in used},
         "counties": coverage,
         "meta": {"osm_fetched": "2026-10-31", "cpad": "2026a", "faa_effective": sorted(e for e in eff if e), "bbox": bbox,
                  "tile": TILE, "tiles": meta_tiles, "search": search_files, "tfr_area": tfr_area,
@@ -1254,6 +1267,8 @@ def main(argv=None):
         js = "window.MAP = " + json.dumps(out, separators=(",", ":")) + ";\n" + AUTO_EXPAND
         advisory_outlines = "rectangle"
     (ROOT / "app" / "map-data.js").write_text(js)
+    # Change history is shown only in a tapped answer, so it ships with the display text (loaded with the first tiles).
+    detail["_history"] = {k: v for k, v in rule_history().items() if k in used}
     (ROOT / "app" / "rules-detail.json").write_text(json.dumps(detail, separators=(",", ":"), ensure_ascii=False))
     # The TFR proxy filters the FAA feed to the same area (plus 0.3 degrees).
     (ROOT / "api" / "_area.json").write_text(json.dumps(tfr_area) + "\n")
