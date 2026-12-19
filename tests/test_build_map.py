@@ -1236,10 +1236,31 @@ class FreshnessWave11Test(unittest.TestCase):
             self.assertEqual((r["takeoff_landing"], r["agency_match"], r["unit_match"], r["confidence"]), ("Permit needed", ag, "", "medium"), rid)
             self.assertIn(q, r["quote"], rid)
             self.assertTrue(r["flags"].startswith("REPLACES auto-"), rid)
-        held = {"Garden Grove, City of", "Cerritos, City of", "South Pasadena, City of", "Fountain Valley, City of", "Brea, City of",
+        held = {"Garden Grove, City of", "Cerritos, City of", "South Pasadena, City of", "Fountain Valley, City of",
                 "Yorba Linda, City of", "San Dimas, City of", "La Habra, City of", "Industry, City of"}
+        # Brea left this list when wave 12 read the current code (city-brea-parks).
         self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
         self.assertFalse([r["id"] for r in rows.values() if r["agency_match"] == "California State Coastal Conservancy" and "Pedro Point" in r["unit_match"]])
+
+
+class FreshnessWave12Test(unittest.TestCase):
+    """Freshness wave 12 (2026-12-19): San Joaquin River Conservancy (14 CCR 25016.11, in force 4-1-2026), Monterey Park
+    (MPMC 12.04.150, remote controlled flying vehicles, city manager permit) and Brea (BCC 12.00.050(A)(10), drones, posted
+    areas) -> Permit needed. Model-airplane/craft-only wording, event-only and citywide operating rules, posted-rule
+    exhibits, an unconfirmed recodification packet and a ranch plan hosted by a friends group are not built."""
+    def test_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        want = {"sjrc-units": ("San Joaquin River Conservancy", "drone"), "city-monterey-park-parks": ("Monterey Park, City of", "remote controlled"),
+                "city-brea-parks": ("Brea, City of", "drones")}
+        for rid, (ag, q) in want.items():
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["agency_match"], r["unit_match"], r["confidence"]), ("Permit needed", ag, "", "medium"), rid)
+            self.assertIn(q, r["quote"], rid)
+            self.assertTrue(r["flags"].startswith("REPLACES auto-"), rid)
+        held = {"Laguna Niguel, City of", "La Canada Flintridge, City of", "Downey, City of", "Indio, City of", "Norwalk, City of",
+                "Cambria Community Services District", "Beverly Hills, City of", "Covina, City of", "Oakley, City of", "Lakewood, City of",
+                "Culver City, City of"}
+        self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
 
 
 class AboutStatsTest(unittest.TestCase):
