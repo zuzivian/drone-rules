@@ -145,6 +145,9 @@ with sync_playwright() as p:
         page.goto(BASE + "?lat=37.37775&long=-122.11888", wait_until="networkidle")
         page.wait_for_selector(".verdict")
         ok("Lincoln Park" in page.locator("#sheet h2").inner_text(), "deep link lands in Lincoln Park (Los Altos)")
+        # Change history ships in rules-detail.json (_history), not the index; the answer still shows it.
+        ok(page.evaluate("() => !!(MAP.history && MAP.history['los-altos-parks']) && document.querySelector('#sheet').textContent.includes('History')"),
+           "rule history loads from rules-detail.json and shows in the answer")
         ok(verdict(page).startswith("Not verified"), "Lincoln Park verdict is Not verified, not allowed")
         ok(page.locator(".celebrate").count() == 0, "no celebration on Not verified")
         card = page.locator("section.vcard")

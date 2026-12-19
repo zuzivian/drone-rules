@@ -130,7 +130,14 @@ class Fixture:
             if v.get("auto") == "yes":
                 v.setdefault("id", k)
         expand_derived(self.map["rules"])
+        ct = self.map.pop("caution_text", [])  # as the map-data.js loader does: caution text back from its index
+        for c in self.map["cautions"]:
+            if "dt" in c:
+                c["detail"] = ct[c.pop("dt")]
+            if "su" in c:
+                c["source_url"] = ct[c.pop("su")]
         self.detail = json.loads((self.dir / "app" / "rules-detail.json").read_text())
+        self.map["history"] = self.detail.get("_history", {})  # as the app does once tiles load
         for k, d in self.detail.items():  # as the app does once tiles load
             if k in self.map["rules"]:
                 self.map["rules"][k].update(d)
@@ -1261,6 +1268,23 @@ class FreshnessWave12Test(unittest.TestCase):
                 "Cambria Community Services District", "Beverly Hills, City of", "Covina, City of", "Oakley, City of", "Lakewood, City of",
                 "Culver City, City of"}
         self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
+
+
+class IndexHeadroomTest(unittest.TestCase):
+    """2026-12-19: index headroom without raising the 860 KB cap. Rule change history moves to rules-detail.json
+    (_history, shown only in a tapped answer, loaded with the first tiles), and the federal cautions' repeated detail
+    and source text ship once in caution_text, expanded by the map-data.js loader."""
+    def test_index_layout(self):
+        s = (REPO / "app" / "map-data.js").read_text()
+        raw = json.loads(s[len("window.MAP = "):s.index(";\n")])
+        self.assertNotIn("history", raw)
+        self.assertTrue(raw["caution_text"])
+        self.assertEqual(len(raw["caution_text"]), len(set(raw["caution_text"])))
+        self.assertFalse([c["id"] for c in raw["cautions"] if "detail" in c or "source_url" in c])
+        self.assertIn("c.detail=T[c.dt]", s)
+        detail = json.loads((REPO / "app" / "rules-detail.json").read_text())
+        self.assertTrue(detail["_history"])
+        self.assertIn("D._history", (REPO / "app" / "app.js").read_text())
 
 
 class AboutStatsTest(unittest.TestCase):

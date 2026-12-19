@@ -155,11 +155,11 @@ function ensureShapes(ids) {
     return loadedShapes.get(id);
   }));
 }
-// Rule display text (quotes, caveats, permit steps, cites) lives in rules-detail.json, merged into MAP.rules the first
+// Rule display text (quotes, caveats, permit steps, cites) and change history (_history) live in rules-detail.json, merged into MAP.rules the first
 // time any tiles load. Every answer waits for tiles, so the text is always there before it is shown.
 let detailLoad = null;
 const ensureDetails = () => detailLoad || (detailLoad = getJson("rules-detail.json")
-  .then(D => { for (const k in D) if (MAP.rules[k]) Object.assign(MAP.rules[k], D[k]); })
+  .then(D => { if (D._history) MAP.history = D._history; for (const k in D) if (MAP.rules[k]) Object.assign(MAP.rules[k], D[k]); })
   .catch(() => { detailLoad = null; }));
 function ensureTiles(keys) {
   return Promise.all([ensureDetails(), ...keys.map(k => {
