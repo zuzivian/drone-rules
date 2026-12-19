@@ -1221,6 +1221,27 @@ class FreshnessWave10Test(unittest.TestCase):
         self.assertFalse([r["id"] for r in rows.values() if any(h in r["agency_match"] for h in held)])
 
 
+class FreshnessWave11Test(unittest.TestCase):
+    """Freshness wave 11 (2026-12-18): Conejo RPD (Ordinance Manual 2024-1 § 213(c), drones/UAS, GM permission), Rancho Simi
+    RPD (Ord. 3 Rule 62, drones, designated areas) and Visalia (VMC 12.32.165, remote-controlled flying vehicles, City
+    Manager places) -> Permit needed. Airplane-only or 'crafts' wording, citywide operating rules, an old ordinance copy,
+    a parks-page sign and the Coastal Conservancy's unadopted § 13787 are not built."""
+    def test_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        want = {"conejo-rpd-parks": ("Conejo Recreation and Park District", "drones"),
+                "rancho-simi-rpd-parks": ("Rancho Simi Recreation and Park District", "drones"),
+                "city-visalia-parks": ("Visalia, City of", "flying vehicles")}
+        for rid, (ag, q) in want.items():
+            r = rows[rid]
+            self.assertEqual((r["takeoff_landing"], r["agency_match"], r["unit_match"], r["confidence"]), ("Permit needed", ag, "", "medium"), rid)
+            self.assertIn(q, r["quote"], rid)
+            self.assertTrue(r["flags"].startswith("REPLACES auto-"), rid)
+        held = {"Garden Grove, City of", "Cerritos, City of", "South Pasadena, City of", "Fountain Valley, City of", "Brea, City of",
+                "Yorba Linda, City of", "San Dimas, City of", "La Habra, City of", "Industry, City of"}
+        self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
+        self.assertFalse([r["id"] for r in rows.values() if r["agency_match"] == "California State Coastal Conservancy" and "Pedro Point" in r["unit_match"]])
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
