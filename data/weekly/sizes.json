@@ -4,7 +4,7 @@
  "cpad_holdings": 162773,
  "areas": 163162,
  "agencies": 1262,
- "unresearched_agencies": 1006,
+ "unresearched_agencies": 1003,
  "wilderness_areas": 176,
  "osm_airports": 167,
  "osm_airports_file": [
@@ -21,7 +21,7 @@
  "cautions": 195,
  "coverage": "union",
  "managed_by_inference": {
-  "Prohibited": 939,
+  "Prohibited": 960,
   "Permit needed": 2119
  },
  "overflight_from_manager": 101,
@@ -31,7 +31,7 @@
  "shapes": 95,
  "shapes_total_kb": 3355,
  "shape_max_kb": 292,
- "index_kb": 775,
+ "index_kb": 776,
  "search": [
   "search/bay.json",
   "search/central.json",
@@ -46,9 +46,9 @@
  ],
  "search_entries": 17157,
  "areas_by_status": {
-  "Not verified": 81717,
-  "Permit needed": 16651,
-  "Prohibited": 32693,
+  "Not verified": 81692,
+  "Permit needed": 16643,
+  "Prohibited": 32726,
   "Permitted": 32101
  },
  "nlcs_holdings": 14,
@@ -79,5 +79,5 @@
  "cpad_acres": 50092894,
  "acres_with_researched_rule_pct": 97.5,
  "acres_with_definite_cited_rule_pct": 64.4,
- "agencies_with_researched_rule": 363
+ "agencies_with_researched_rule": 366
 }

@@ -1318,7 +1318,9 @@ class FreshnessWave14Test(unittest.TestCase):
         self.assertEqual((rows["city-moorpark-parks"]["takeoff_landing"], rows["city-moorpark-parks"]["confidence"]), ("Permit needed", "medium"))
         self.assertEqual((rows["fmfcd-basins"]["takeoff_landing"], rows["fmfcd-basins"]["confidence"]), ("Prohibited", "low"))
         self.assertIn("drones", rows["city-moorpark-parks"]["quote"]); self.assertIn("remote controlled model aircraft", rows["fmfcd-basins"]["quote"])
-        held = {"Bellflower, City of", "Apple Valley Recreation and Park District", "Tulare, City of", "Rialto, City of",
+        bf = rows["city-bellflower-parks"]  # Sinny ruling 2026-12-20
+        self.assertEqual((bf["takeoff_landing"], bf["confidence"]), ("Prohibited", "medium")); self.assertIn("not airborne-specific", bf["flags"])
+        held = {"Apple Valley Recreation and Park District", "Tulare, City of", "Rialto, City of",
                 "United States Department of Defense", "Temple City, City of", "Seal Beach, City of", "Goleta, City of"}
         self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
 
