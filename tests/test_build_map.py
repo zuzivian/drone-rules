@@ -1308,6 +1308,21 @@ class FreshnessWave13Test(unittest.TestCase):
         self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
 
 
+class FreshnessWave14Test(unittest.TestCase):
+    """Freshness wave 14 (2026-12-19): Moorpark (MMC 12.16.180(A), drones, designated and posted areas) -> Permit needed;
+    Fresno Metropolitan Flood Control District basins (§ 5.1010(b), remote controlled model aircraft, no exception) ->
+    Prohibited (low: joint-use agreements take precedence at some basin parks). Model-airplane-only wording, 'aircraft'
+    without 'unmanned', a shelter-reservation copy (Rialto) and an Army installation policy (Presidio) are not built."""
+    def test_rows(self):
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.assertEqual((rows["city-moorpark-parks"]["takeoff_landing"], rows["city-moorpark-parks"]["confidence"]), ("Permit needed", "medium"))
+        self.assertEqual((rows["fmfcd-basins"]["takeoff_landing"], rows["fmfcd-basins"]["confidence"]), ("Prohibited", "low"))
+        self.assertIn("drones", rows["city-moorpark-parks"]["quote"]); self.assertIn("remote controlled model aircraft", rows["fmfcd-basins"]["quote"])
+        held = {"Bellflower, City of", "Apple Valley Recreation and Park District", "Tulare, City of", "Rialto, City of",
+                "United States Department of Defense", "Temple City, City of", "Seal Beach, City of", "Goleta, City of"}
+        self.assertFalse([r["id"] for r in rows.values() if {a.strip() for a in r["agency_match"].split("|")} & held])
+
+
 class AboutStatsTest(unittest.TestCase):
     def test_about_page_numbers_come_from_the_build(self):
         fx = Fixture().build()
