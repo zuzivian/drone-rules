@@ -1,0 +1,70 @@
+{
+ "week_ending": "2026-12-21",
+ "sessions": 3,
+ "devices": 2,
+ "returning_devices": 1,
+ "new_devices": 1,
+ "checks": 34,
+ "plans": 0,
+ "cards": 0,
+ "spot_clicks": 1,
+ "directions": 0,
+ "searches": 1,
+ "shares": 0,
+ "finder_opens": 1,
+ "ask_landowner": 0,
+ "permission_mode": 0,
+ "verdicts": {
+  "no": 12,
+  "unk": 20,
+  "cond": 1,
+  "yes": 1
+ },
+ "pilot_types": {
+  "rec": 40,
+  "107": 0
+ },
+ "top_areas": [
+  [
+   "none",
+   18
+  ],
+  [
+   "cpad-79419",
+   1
+  ],
+  [
+   "cpad-185817",
+   1
+  ],
+  [
+   "cpad-168715",
+   1
+  ],
+  [
+   "cpad-79566",
+   1
+  ],
+  [
+   "cpad-185387",
+   1
+  ],
+  [
+   "cpad-75897",
+   1
+  ],
+  [
+   "cpad-169196",
+   1
+  ],
+  [
+   "cpad-47746",
+   1
+  ],
+  [
+   "cpad-116680",
+   1
+  ]
+ ],
+ "reports": 0
+}

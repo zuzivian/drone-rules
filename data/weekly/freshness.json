@@ -3,7 +3,7 @@
   "id": "lah-byrne",
   "last_checked": "2026-10-29",
   "lapses_on": "2027-04-27",
-  "days_left": 134,
+  "days_left": 127,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -11,7 +11,7 @@
   "id": "stanford",
   "last_checked": "2026-10-29",
   "lapses_on": "2027-04-27",
-  "days_left": 134,
+  "days_left": 127,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -19,7 +19,7 @@
   "id": "sfds-treasure-island",
   "last_checked": "2026-10-30",
   "lapses_on": "2027-04-28",
-  "days_left": 135,
+  "days_left": 128,
   "status": "Permit needed",
   "auto_status": "page-edited"
  },
@@ -27,7 +27,7 @@
   "id": "los-gatos-parks",
   "last_checked": "2026-10-31",
   "lapses_on": "2027-04-29",
-  "days_left": 136,
+  "days_left": 129,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -35,7 +35,7 @@
   "id": "sp-bothe-napa-valley",
   "last_checked": "2026-10-31",
   "lapses_on": "2027-04-29",
-  "days_left": 136,
+  "days_left": 129,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -43,7 +43,7 @@
   "id": "sp-candlestick-point",
   "last_checked": "2026-10-31",
   "lapses_on": "2027-04-29",
-  "days_left": 136,
+  "days_left": 129,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -51,7 +51,7 @@
   "id": "sp-jack-london",
   "last_checked": "2026-10-31",
   "lapses_on": "2027-04-29",
-  "days_left": 136,
+  "days_left": 129,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -59,7 +59,7 @@
   "id": "city-modesto-parks",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -67,7 +67,7 @@
   "id": "county-sacramento-parks",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Permit needed",
   "auto_status": "page-edited"
  },
@@ -75,7 +75,7 @@
   "id": "county-san-bernardino-parks",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -83,7 +83,7 @@
   "id": "county-san-diego-parks",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -91,23 +91,47 @@
   "id": "county-san-joaquin-parks",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Permit needed",
   "auto_status": "blocked"
+ },
+ {
+  "id": "devils-postpile-norcal",
+  "last_checked": "2026-12-04",
+  "lapses_on": "2027-06-02",
+  "days_left": 163,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "lava-beds-norcal",
+  "last_checked": "2026-12-04",
+  "lapses_on": "2027-06-02",
+  "days_left": 163,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "san-joaquin-river-conservancy",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "blocked"
+ },
+ {
+  "id": "sequoia-kings-canyon-norcal",
+  "last_checked": "2026-12-04",
+  "lapses_on": "2027-06-02",
+  "days_left": 163,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "slc-mono-lake-tufa",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Permit needed",
   "auto_status": "page-edited"
  },
@@ -115,7 +139,7 @@
   "id": "sp-allensworth",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -123,7 +147,7 @@
   "id": "sp-bay-area-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -131,7 +155,7 @@
   "id": "sp-colorado-desert-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -139,7 +163,7 @@
   "id": "sp-gold-fields-prairie-city-svra",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -147,7 +171,7 @@
   "id": "sp-inland-empire-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -155,7 +179,7 @@
   "id": "sp-monterey-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -163,7 +187,7 @@
   "id": "sp-monterey-district-v4",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -171,7 +195,7 @@
   "id": "sp-north-coast-redwoods-district-v4",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Permit needed",
   "auto_status": "error"
  },
@@ -179,7 +203,7 @@
   "id": "sp-northern-buttes-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -187,7 +211,7 @@
   "id": "sp-orange-coast-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -195,7 +219,7 @@
   "id": "sp-san-diego-coast-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -203,7 +227,7 @@
   "id": "sp-sierra-district-v3",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -211,7 +235,7 @@
   "id": "sp-sunset-sb",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -219,15 +243,23 @@
   "id": "sp-tehachapi-district",
   "last_checked": "2026-12-04",
   "lapses_on": "2027-06-02",
-  "days_left": 170,
+  "days_left": 163,
   "status": "Prohibited",
   "auto_status": "error"
+ },
+ {
+  "id": "usfws-norcal",
+  "last_checked": "2026-12-04",
+  "lapses_on": "2027-06-02",
+  "days_left": 163,
+  "status": "Prohibited",
+  "auto_status": "missing-quote"
  },
  {
   "id": "city-bakersfield-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "unreadable"
  },
@@ -235,7 +267,7 @@
   "id": "city-chula-vista-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -243,7 +275,7 @@
   "id": "city-escondido-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -251,7 +283,7 @@
   "id": "city-monrovia-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -259,7 +291,7 @@
   "id": "city-oceanside-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -267,7 +299,7 @@
   "id": "city-riverside-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "unreadable"
  },
@@ -275,7 +307,7 @@
   "id": "glendale-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -283,7 +315,7 @@
   "id": "la-city-parks",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -291,7 +323,7 @@
   "id": "rancho-simi-rpd",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Permitted",
   "auto_status": "error"
  },
@@ -299,7 +331,7 @@
   "id": "sd-dieguito-river-park",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -307,7 +339,7 @@
   "id": "sp-onyx-ranch-svra",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -315,7 +347,7 @@
   "id": "sp-saddleback-butte",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -323,7 +355,7 @@
   "id": "sp-san-timoteo-canyon",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -331,7 +363,7 @@
   "id": "sp-silver-strand-sb",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -339,7 +371,7 @@
   "id": "sp-tule-elk-sr",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -347,7 +379,7 @@
   "id": "sp-wildwood-canyon",
   "last_checked": "2026-12-05",
   "lapses_on": "2027-06-03",
-  "days_left": 171,
+  "days_left": 164,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -355,7 +387,7 @@
   "id": "ccwd-los-vaqueros",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -363,7 +395,7 @@
   "id": "city-carlsbad-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "unreadable"
  },
@@ -371,7 +403,7 @@
   "id": "city-lancaster-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -379,7 +411,7 @@
   "id": "city-oxnard-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "unreadable"
  },
@@ -387,7 +419,7 @@
   "id": "city-palmdale-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -395,7 +427,7 @@
   "id": "city-rancho-palos-verdes-parks-v2",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "unreadable"
  },
@@ -403,7 +435,7 @@
   "id": "city-san-bernardino-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -411,7 +443,7 @@
   "id": "city-santa-barbara-parks",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -419,15 +451,39 @@
   "id": "county-orange-parks-bob-swenson-field",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Permit needed",
   "auto_status": "error"
+ },
+ {
+  "id": "smc-edgewood",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 165,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "smc-huddart",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 165,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
+ },
+ {
+  "id": "smc-parks",
+  "last_checked": "2026-12-06",
+  "lapses_on": "2027-06-04",
+  "days_left": 165,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "sp-ano-nuevo-v2",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -435,7 +491,7 @@
   "id": "sp-big-basin",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -443,7 +499,7 @@
   "id": "sp-butano",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -451,7 +507,7 @@
   "id": "sp-castle-rock",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -459,7 +515,7 @@
   "id": "sp-mount-diablo",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -467,7 +523,7 @@
   "id": "sp-mt-tam",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -475,7 +531,7 @@
   "id": "sp-portola-redwoods",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -483,7 +539,7 @@
   "id": "sp-robert-louis-stevenson",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -491,7 +547,7 @@
   "id": "sp-samuel-p-taylor",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -499,7 +555,7 @@
   "id": "sp-sugarloaf-ridge",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -507,7 +563,7 @@
   "id": "sp-tomales-bay-v2",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -515,7 +571,7 @@
   "id": "sp-trione-annadel",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -523,7 +579,7 @@
   "id": "usfws-don-edwards",
   "last_checked": "2026-12-06",
   "lapses_on": "2027-06-04",
-  "days_left": 172,
+  "days_left": 165,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -531,7 +587,7 @@
   "id": "alameda-bill-osborne-field",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -539,7 +595,7 @@
   "id": "belmont-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -547,7 +603,7 @@
   "id": "blm-central-coast-cotoni-coast-dairies",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "missing-quote"
  },
@@ -555,7 +611,7 @@
   "id": "city-chino-hills-parks",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permitted",
   "auto_status": "unreadable"
  },
@@ -563,7 +619,7 @@
   "id": "daly-city-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -571,7 +627,7 @@
   "id": "danville-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -579,7 +635,7 @@
   "id": "dublin-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -587,15 +643,23 @@
   "id": "ebrc-livermore",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "missing-quote"
+ },
+ {
+  "id": "epa-cooley-landing",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 166,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "foster-city-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -603,7 +667,7 @@
   "id": "half-moon-bay-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -611,7 +675,7 @@
   "id": "jmlt-harvey-ranch",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -619,7 +683,7 @@
   "id": "larpd-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "error"
  },
@@ -627,7 +691,7 @@
   "id": "mp-bedwell-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -635,7 +699,7 @@
   "id": "pa-openspace-foothills-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -643,7 +707,7 @@
   "id": "pacifica-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -651,7 +715,7 @@
   "id": "sacrc-union-city",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "missing-quote"
  },
@@ -659,7 +723,7 @@
   "id": "san-bruno-parks-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -667,7 +731,7 @@
   "id": "santa-clara-city-parks",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -675,7 +739,7 @@
   "id": "saratoga-parks",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -683,7 +747,7 @@
   "id": "scc-parks-coyote-creek-model-airfield-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "missing-quote"
  },
@@ -691,7 +755,7 @@
   "id": "sf-ggp-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "missing-quote"
  },
@@ -699,7 +763,7 @@
   "id": "sp-angel-island",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permit needed",
   "auto_status": "page-edited"
  },
@@ -707,7 +771,7 @@
   "id": "sp-armstrong-redwoods",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -715,7 +779,7 @@
   "id": "sp-austin-creek-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "missing-quote"
  },
@@ -723,7 +787,7 @@
   "id": "sp-burleigh-murray-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -731,7 +795,7 @@
   "id": "sp-china-camp",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -739,7 +803,7 @@
   "id": "sp-fort-ross-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "missing-quote"
  },
@@ -747,7 +811,7 @@
   "id": "sp-half-moon-bay-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -755,7 +819,7 @@
   "id": "sp-henry-coe-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "missing-quote"
  },
@@ -763,7 +827,7 @@
   "id": "sp-kruse-rhododendron",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -771,7 +835,7 @@
   "id": "sp-mclaughlin-eastshore-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -779,7 +843,7 @@
   "id": "sp-montara-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -787,7 +851,7 @@
   "id": "sp-pescadero-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -795,7 +859,7 @@
   "id": "sp-pomponio-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -803,15 +867,23 @@
   "id": "sp-salt-point-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "missing-quote"
+ },
+ {
+  "id": "sp-san-bruno-mountain",
+  "last_checked": "2026-12-07",
+  "lapses_on": "2027-06-05",
+  "days_left": 166,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "sp-san-gregorio-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "page-edited"
  },
@@ -819,7 +891,7 @@
   "id": "sp-seacliff",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Permitted",
   "auto_status": "page-edited"
  },
@@ -827,7 +899,7 @@
   "id": "sp-sonoma-coast-v2",
   "last_checked": "2026-12-07",
   "lapses_on": "2027-06-05",
-  "days_left": 173,
+  "days_left": 166,
   "status": "Prohibited",
   "auto_status": "missing-quote"
  },
@@ -835,7 +907,7 @@
   "id": "city-santa-rosa-parks-v2",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Permit needed",
   "auto_status": "missing-quote"
  },
@@ -843,7 +915,7 @@
   "id": "fremont-parks-v2",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -851,7 +923,7 @@
   "id": "mountain-view-shoreline-v2",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -859,7 +931,7 @@
   "id": "pa-openspace-arastradero-v3",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -867,7 +939,7 @@
   "id": "pa-openspace-baylands-v3",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -875,7 +947,7 @@
   "id": "pa-openspace-other-v3",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -883,7 +955,7 @@
   "id": "pv-parks-v2",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -891,7 +963,7 @@
   "id": "solano-county-parks",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -899,7 +971,7 @@
   "id": "sunnyvale-parks",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Not verified",
   "auto_status": "blocked"
  },
@@ -907,7 +979,7 @@
   "id": "usace-general",
   "last_checked": "2026-12-08",
   "lapses_on": "2027-06-06",
-  "days_left": 174,
+  "days_left": 167,
   "status": "Prohibited",
   "auto_status": "missing-quote"
  },
@@ -915,15 +987,23 @@
   "id": "atherton-holbrook",
   "last_checked": "2026-12-09",
   "lapses_on": "2027-06-07",
-  "days_left": 175,
+  "days_left": 168,
   "status": "Prohibited",
   "auto_status": "missing-quote"
+ },
+ {
+  "id": "sp-olompali-v2",
+  "last_checked": "2026-12-09",
+  "lapses_on": "2027-06-07",
+  "days_left": 168,
+  "status": "Prohibited",
+  "auto_status": "page-edited"
  },
  {
   "id": "antioch-parks-v2",
   "last_checked": "2026-12-11",
   "lapses_on": "2027-06-09",
-  "days_left": 177,
+  "days_left": 170,
   "status": "Prohibited",
   "auto_status": "blocked"
  },
@@ -931,7 +1011,7 @@
   "id": "mcosd-preserves-v2",
   "last_checked": "2026-12-11",
   "lapses_on": "2027-06-09",
-  "days_left": 177,
+  "days_left": 170,
   "status": "Prohibited",
   "auto_status": "unreadable"
  },
@@ -939,7 +1019,7 @@
   "id": "mwd-socal-reserves-sw-riverside",
   "last_checked": "2026-12-11",
   "lapses_on": "2027-06-09",
-  "days_left": 177,
+  "days_left": 170,
   "status": "Permit needed",
   "auto_status": "blocked"
  },
@@ -947,111 +1027,23 @@
   "id": "pa-city-parks-v2",
   "last_checked": "2026-12-11",
   "lapses_on": "2027-06-09",
-  "days_left": 177,
+  "days_left": 170,
   "status": "Permit needed",
   "auto_status": "blocked"
- },
- {
-  "id": "blm-bishop-alabama-hills",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "blm-california-coastal-nm",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "blm-carrizo-plain",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "blm-cedar-roughs-wilderness",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
  },
  {
   "id": "burlingame-parks-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "cal-poly-swanton-pacific-ranch",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "catalina-conservancy-drones",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "ccwd-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "cdfw-ecological-reserves",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "cdfw-ecological-reserves-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "cdfw-wildlife-areas",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "cdfw-wildlife-areas-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "city-huntington-beach-parks",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1059,7 +1051,7 @@
   "id": "city-la-verne-parks-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Permit needed",
   "auto_status": "match"
  },
@@ -1067,7 +1059,7 @@
   "id": "city-palm-springs-parks",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1075,175 +1067,15 @@
   "id": "city-rancho-cucamonga-parks",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "city-roseville-parks-v2",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "city-walnut-parks-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "concord-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "cosca",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "county-los-angeles-beaches",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "county-los-angeles-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "county-riverside-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "county-san-luis-obispo-parks-v2",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "county-santa-barbara-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "county-santa-cruz-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "county-stanislaus-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "county-ventura-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "cupertino-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "death-valley-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "devils-postpile-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "ebmud-foothills",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "ebmud-watershed",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "ebrpd-coyote-hills",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "ebrpd-mission-peak",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "ebrpd-tilden",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "epa-cooley-landing",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1251,79 +1083,23 @@
   "id": "ggnra-fort-funston-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Permitted",
-  "auto_status": "match"
- },
- {
-  "id": "ggnra-general",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "ggnra-tick-point-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Permitted",
-  "auto_status": "match"
- },
- {
-  "id": "hard-deerview-park",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "hard-eden-greenway",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "hard-five-canyons-park",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "hard-kennedy-park",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "hard-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "hard-san-lorenzo-community-park",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "helix-lake-jennings",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Permit needed",
   "auto_status": "match"
  },
@@ -1331,47 +1107,15 @@
   "id": "la-county-flood-control",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "lassen-volcanic-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "lava-beds-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "midpen-district",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "midpen-rsa",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "midpen-windy-hill-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1379,15 +1123,7 @@
   "id": "mmwd-watershed-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "morgan-hill-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1395,47 +1131,15 @@
   "id": "mp-city-parks-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "mrca",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "mwd-dvl-skinner",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-cabrillo",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-castle-mountains",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-channel-islands",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1443,327 +1147,23 @@
   "id": "nps-john-muir-nhs-v2",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-joshua-tree",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-mojave",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-muir-woods",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "nps-samo-paramount-ranch",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permitted",
-  "auto_status": "match"
- },
- {
-  "id": "nps-santa-monica-mountains",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "olivenhain-mwd",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "osa-coyote-valley",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "pinnacles-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "pore",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "presidio-drones",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "puente-hills-habitat",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "redwood-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "rsa-model-field",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "san-mateo-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "santa-clara-county-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "santa-clarita-open-space-v2",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "scwrca",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "sdsu-field-stations",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "sequoia-kings-canyon-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "smc-edgewood",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "smc-huddart",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "smc-parks",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "smmc",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Permit needed",
-  "auto_status": "match"
- },
- {
-  "id": "solano-land-trust",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sonoma-regional-parks-v2",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-angeles-district",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-benicia-sra",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-carnegie-svra",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-diablo-range-district-v3",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-franks-tract",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-kenneth-hahn-sra",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-lake-del-valle",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-marsh-creek",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-nicholas-flat",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-oceano-dunes-district",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-olompali-v2",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-placerita-canyon-sp",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "sp-ripley-desert-woodland-sp",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-san-bruno-mountain",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1771,7 +1171,7 @@
   "id": "sp-san-elijo-sb",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1779,15 +1179,7 @@
   "id": "sp-santa-cruz-district-v4",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
-  "id": "sp-sonoma-mendocino-coast-district-v4",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1795,7 +1187,7 @@
   "id": "sp-tomo-kahni-shp",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1803,7 +1195,7 @@
   "id": "sweetwater-loveland-reservoir",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
-  "days_left": 180,
+  "days_left": 173,
   "status": "Prohibited",
   "auto_status": "match"
  },
@@ -1811,86 +1203,974 @@
   "id": "sweetwater-reservoir",
   "last_checked": "2026-12-14",
   "lapses_on": "2027-06-12",
+  "days_left": 173,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-agoura-hills-parks",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "error"
+ },
+ {
+  "id": "city-chino-hills-community-park",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "error"
+ },
+ {
+  "id": "city-chino-hills-english-springs",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "error"
+ },
+ {
+  "id": "city-chino-hills-grand-avenue",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "error"
+ },
+ {
+  "id": "city-chino-hills-mccoy",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "error"
+ },
+ {
+  "id": "city-chino-hills-veterans",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "error"
+ },
+ {
+  "id": "city-los-angeles-rap-parks",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-rolling-hills-estates",
+  "last_checked": "2026-12-17",
+  "lapses_on": "2027-06-15",
+  "days_left": 176,
+  "status": "Prohibited",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-cypress-parks",
+  "last_checked": "2026-12-18",
+  "lapses_on": "2027-06-16",
+  "days_left": 177,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-visalia-parks",
+  "last_checked": "2026-12-18",
+  "lapses_on": "2027-06-16",
+  "days_left": 177,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-alhambra-parks",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-del-mar-city-beach",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-del-mar-north-beach",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-del-mar-powerhouse",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-del-mar-scripps-bluff",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-del-mar-seagrove",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "city-orange-parks",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "missing-quote"
+ },
+ {
+  "id": "city-watsonville-parks",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "missing-quote"
+ },
+ {
+  "id": "olivenhain-mwd",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "port-of-los-angeles-land",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Prohibited",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "sjrc-units",
+  "last_checked": "2026-12-19",
+  "lapses_on": "2027-06-17",
+  "days_left": 178,
+  "status": "Permit needed",
+  "auto_status": "blocked"
+ },
+ {
+  "id": "blm-bishop-alabama-hills",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "blm-california-coastal-nm",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Prohibited",
   "auto_status": "match"
  },
  {
+  "id": "blm-carrizo-plain",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "blm-cedar-roughs-wilderness",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "cal-poly-swanton-pacific-ranch",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "catalina-conservancy-drones",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "ccwd-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "cdfw-ecological-reserves",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "cdfw-ecological-reserves-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "cdfw-wildlife-areas",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "cdfw-wildlife-areas-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-arcata-marsh",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-bellflower-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-brea-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-monterey-park-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-moorpark-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-paramount-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-roseville-parks-v2",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "city-santa-monica-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "concord-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "conejo-rpd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "cordova-rpd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "cosca",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "cosumnes-csd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-los-angeles-beaches",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-los-angeles-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-riverside-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-san-luis-obispo-parks-v2",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-santa-barbara-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-santa-cruz-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-stanislaus-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "county-ventura-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "cupertino-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "death-valley-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "ebmud-foothills",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "ebmud-watershed",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "ebrpd-coyote-hills",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "ebrpd-mission-peak",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "ebrpd-tilden",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "ggnra-general",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "hard-deerview-park",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "hard-eden-greenway",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "hard-five-canyons-park",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "hard-kennedy-park",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "hard-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "hard-san-lorenzo-community-park",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "lassen-volcanic-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "midpen-district",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "midpen-rsa",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "morgan-hill-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "mrca",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-cabrillo",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-castle-mountains",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-channel-islands",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-joshua-tree",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-mojave",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-muir-woods",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-samo-paramount-ranch",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permitted",
+  "auto_status": "match"
+ },
+ {
+  "id": "nps-santa-monica-mountains",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "osa-coyote-valley",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "pinnacles-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "pleasant-valley-rpd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "pore",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "presidio-drones",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "puente-hills-habitat",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "puente-hills-hpa-other",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "rancho-simi-rpd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "redwood-norcal",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "rsa-model-field",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "san-mateo-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "santa-clara-county-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "santa-clarita-open-space-v2",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "scwrca",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "smmc",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "solano-land-trust",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sonoma-regional-parks-v2",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "southgate-rpd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-angeles-district",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-benicia-sra",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-carnegie-svra",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-diablo-range-district-v3",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-franks-tract",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-kenneth-hahn-sra",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-lake-del-valle",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-marsh-creek",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-nicholas-flat",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-oceano-dunes-district",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-placerita-canyon-sp",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sp-sonoma-mendocino-coast-district-v4",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Prohibited",
+  "auto_status": "match"
+ },
+ {
+  "id": "sunrise-rpd-parks",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
+  "days_left": 180,
+  "status": "Permit needed",
+  "auto_status": "match"
+ },
+ {
   "id": "uc-nature-reserves-norcal-v3",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "uc-santa-cruz-campus-natural-reserve",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "usace-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "usfs-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Permitted",
   "auto_status": "match"
  },
  {
   "id": "usfs-socal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Permitted",
   "auto_status": "match"
  },
  {
-  "id": "usfws-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
-  "days_left": 180,
-  "status": "Prohibited",
-  "auto_status": "match"
- },
- {
   "id": "wca",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Permit needed",
   "auto_status": "match"
  },
  {
   "id": "whiskeytown-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "wilderness",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Prohibited",
   "auto_status": "match"
  },
  {
   "id": "yosemite-norcal",
-  "last_checked": "2026-12-14",
-  "lapses_on": "2027-06-12",
+  "last_checked": "2026-12-21",
+  "lapses_on": "2027-06-19",
   "days_left": 180,
   "status": "Prohibited",
   "auto_status": "match"
