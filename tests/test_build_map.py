@@ -462,6 +462,23 @@ class NlcsBoundaryTest(unittest.TestCase):
         self.assertIn("blm_nlcs_norcal.geojson", wk.region_sources("norcal"))
 
 
+class QuoteMatchTest(unittest.TestCase):
+    """2026-12-22: scanned PDFs run words together ('ofany'), so quote_found also matches a fragment with spaces removed;
+    '…' still splits a quote that skips subsections. A fragment must still appear whole."""
+    def test_quote_found(self):
+        spec = importlib.util.spec_from_file_location("weekly_q", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        q = "No person shall engage or abet in the playing of any game"
+        self.assertTrue(wk.quote_found(q, "No person shall engage or abet in the playing ofany game involving"))
+        self.assertFalse(wk.quote_found(q, "No person shall engage in the playing of any game"))
+        self.assertTrue(wk.quote_found("prohibited: … (x) Unmanned Aircraft.", "prohibited: (a) x (w) y (x) Unmanned Aircraft. No"))
+        self.assertFalse(wk.quote_found("prohibited: (x) Unmanned Aircraft.", "prohibited: (a) x (w) y (x) Unmanned Aircraft. No"))
+        rows = {r["id"]: r for r in csv.DictReader(open(REPO / "data" / "rules.csv", newline=""))}
+        self.assertIn("City: … (x) Unmanned Aircraft.", rows["city-watsonville-parks"]["quote"])
+        self.assertIn("are prohibited: … (b) Camping", rows["fmfcd-basins"]["quote"])
+
+
 class WeeklyTimeBudgetTest(unittest.TestCase):
     """2026-12-08: the first statewide weekly run was cancelled at weekly.yml's 40-minute job limit, still inside
     'weekly.py fetch'. fetch and check now have time budgets: sources the budget doesn't reach keep last week's committed

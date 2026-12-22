@@ -553,10 +553,13 @@ def norm(s):
 
 
 def quote_found(quote, text):
-    """Every fragment of the quote (split on '...') must appear in the page text."""
+    """Every fragment of the quote (split on '...') must appear in the page text. Scanned PDFs often lose or add spaces
+    between words ('ofany', 'sk ate'), so a fragment also counts when it matches with all spaces removed; the fragment
+    still has to appear whole and in order, so nothing looser than the words themselves is accepted."""
     parts = [norm(p) for p in re.split(r"\.\.\.|…", quote) if norm(p)]
     t = norm(text)
-    return bool(parts) and all(p in t for p in parts)
+    t0 = t.replace(" ", "")
+    return bool(parts) and all(p in t or p.replace(" ", "") in t0 for p in parts)
 
 
 # Document-viewer pages (Laserfiche WebLink, Granicus, CivicPlus AgendaCenter) usually serve a viewer shell, not the
