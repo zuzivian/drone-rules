@@ -734,7 +734,9 @@ def report():
     # (data/research/overrides.json "aerodrome_spot"), so they don't hold the deploy, but they need eyes.
     apt_spot = load("sizes.json", {}).get("aerodrome_spot_conflicts", [])
     # Guard: auto-deploy only when nothing needs human eyes on the data itself.
-    guard = {"auto_deploy": not fetch_bad, "review_needed": bool(needs or review or apt_spot), "reasons": list(fetch_bad)}
+    # "date" is the report's file name (data/weekly/<date>.md). weekly.yml reads it from here for the commit message, held
+    # branch and PR/issue body instead of recomputing it, so a run that crosses Pacific midnight still finds the file.
+    guard = {"date": TODAY, "auto_deploy": not fetch_bad, "review_needed": bool(needs or review or apt_spot), "reasons": list(fetch_bad)}
     (STATE / "guard.json").write_text(json.dumps(guard))
     L = [f"# Weekly check, {TODAY}", "",
          f"**Auto-deploy:** {'yes' if guard['auto_deploy'] else 'held: ' + ', '.join(guard['reasons'])}  ",
