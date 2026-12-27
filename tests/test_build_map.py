@@ -942,6 +942,28 @@ class WeeklyPacificDateTest(unittest.TestCase):
         self.assertLessEqual(check_day, research_day)
 
 
+class WeeklyGuardDateTest(unittest.TestCase):
+    """weekly.yml reads the report's date from guard.json for the commit message, held branch and PR/issue --body-file
+    instead of recomputing it with `date`. A run that crossed midnight between the Report step and the later ones
+    recomputed a different date (2026-12-15: "open data/weekly/2026-12-15.md: no such file")."""
+    def test_report_writes_its_date_to_guard(self):
+        spec = importlib.util.spec_from_file_location("weekly_gd", REPO / "scripts" / "weekly.py")
+        wk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wk)
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        wk.ROOT, wk.STATE = tmp, tmp / "weekly"
+        (tmp / "data").mkdir(); wk.STATE.mkdir()
+        (tmp / "data" / "rules.csv").write_text("id,takeoff_landing,verified_on\n")
+        wk.TODAY = "2026-12-14"  # not today: report() must use TODAY, and guard.json must agree with the file it wrote
+        with contextlib.redirect_stdout(io.StringIO()):
+            wk.report()
+        guard = json.loads((wk.STATE / "guard.json").read_text())
+        self.assertEqual(guard["date"], "2026-12-14")
+        self.assertEqual([p.name for p in wk.STATE.glob("*.md")], [f"{guard['date']}.md"])
+        self.assertTrue((wk.STATE / f"{guard['date']}.md").read_text().startswith("# Weekly check, 2026-12-14"))
+
+
 class PageEditedRetrofitTest(unittest.TestCase):
     """Rule (c) applied to the 2026-12-08 run (#68): its check marked 26 edited pages "match" with the old rule. 22 are now
     page-edited (no freshness extension until re-verified); the 4 that freshness-3 re-verified after that check in real

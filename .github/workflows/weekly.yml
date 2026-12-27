@@ -72,6 +72,11 @@ jobs:
         id: guard
         run: |
           python -I scripts/weekly.py report > /dev/null
+          # The report's own date (its file name). Later steps use this instead of recomputing it, so a run that crosses
+          # Pacific midnight still finds data/weekly/<date>.md (2026-12-15: "open data/weekly/2026-12-15.md: no such file").
+          DATE=$(jq -r .date data/weekly/guard.json)
+          test -f "data/weekly/$DATE.md"
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
           echo "auto_deploy=$(jq -r .auto_deploy data/weekly/guard.json)" >> "$GITHUB_OUTPUT"
           echo "review_needed=$(jq -r .review_needed data/weekly/guard.json)" >> "$GITHUB_OUTPUT"
 
@@ -79,28 +84,31 @@ jobs:
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
           GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.guard.outputs.date }}
         run: |
           git config user.name "drone-rules-bot"
           git config user.email "drone-rules-bot@users.noreply.github.com"
           git add -A data app
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           if [ "${{ steps.guard.outputs.auto_deploy }}" = "true" ]; then
-            git commit -m "Weekly data refresh $(TZ=America/Los_Angeles date +%F)"
+            git commit -m "Weekly data refresh $DATE"
             git push
             if [ -n "$HOOK" ]; then curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy triggered"; fi
           else
-            BR="weekly/$(TZ=America/Los_Angeles date +%F)"
+            BR="weekly/$DATE"
             git checkout -b "$BR"
-            git commit -m "Weekly data refresh $(TZ=America/Los_Angeles date +%F) (held for review)"
+            git commit -m "Weekly data refresh $DATE (held for review)"
             git push -u origin "$BR"
-            gh pr create --title "Weekly data refresh $(TZ=America/Los_Angeles date +%F) (held)" --body-file "data/weekly/$(TZ=America/Los_Angeles date +%F).md"
+            gh pr create --title "Weekly data refresh $DATE (held)" --body-file "data/weekly/$DATE.md"
           fi
 
       - name: Summary issue
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.guard.outputs.date }}
         run: |
           gh label create weekly --color 1849a9 --description "Weekly maintenance report" 2>/dev/null || true
-          gh issue create --title "Weekly check $(TZ=America/Los_Angeles date +%F)" --label weekly --body-file "data/weekly/$(TZ=America/Los_Angeles date +%F).md"
+          gh issue create --title "Weekly check $DATE" --label weekly --body-file "data/weekly/$DATE.md"
 
       - uses: actions/upload-artifact@v4
         if: always()
